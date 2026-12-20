@@ -59,12 +59,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     
-    testOptions {
-        unitTests.all {
-            it.jvmArgs("-XX:+EnableDynamicAgentLoading")
-        }
-    }
-
     buildFeatures {
         compose = true
     }
@@ -77,20 +71,13 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.app.update)
-    implementation(libs.app.update.ktx)
     implementation(libs.app.review)
-    implementation(libs.app.review.ktx)
 
-    implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -102,7 +89,6 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
-    testImplementation(libs.mockito.kotlin)
     testImplementation(kotlin("test"))
 
     androidTestImplementation(libs.androidx.junit)
@@ -113,10 +99,4 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
-    // Graficos/Diagramas
-    implementation(libs.vico.compose.m3)
-    implementation(libs.vico.views)
-    implementation(libs.donut.views)
-    implementation(libs.donut.compose)
 }
