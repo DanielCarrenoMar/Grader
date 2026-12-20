@@ -73,8 +73,6 @@ android {
 dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.junit.ktx)
-    implementation(libs.androidx.room.testing.android)
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.hilt.android)
@@ -108,6 +106,8 @@ dependencies {
     testImplementation(kotlin("test"))
 
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.junit.ktx)
+    androidTestImplementation(libs.androidx.room.testing.android)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
