@@ -1,21 +1,12 @@
 package com.app.grader.infrastructure.database.repository
 
-import com.app.grader.infrastructure.database.dao.CourseDao
 import com.app.grader.infrastructure.database.dao.CourseStatistics
-import com.app.grader.infrastructure.database.dao.GradeDao
-import com.app.grader.infrastructure.database.dao.SemesterDao
-import com.app.grader.infrastructure.database.dao.SubGradeDao
-import com.app.grader.infrastructure.database.dao.TypeGradeDao
 import com.app.grader.infrastructure.database.entitites.TypeGradeEntity
-import com.app.grader.domain.repository.AppConfigRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.whenever
 
 /**
  * Unit tests for [LocalStorageRepositoryImpl.getCourseStatistics].
@@ -34,12 +25,12 @@ import org.mockito.kotlin.whenever
  */
 class CourseStatisticsRepositoryTest {
 
-    private val semesterDao: SemesterDao = mock()
-    private val courseDao: CourseDao = mock()
-    private val gradeDao: GradeDao = mock()
-    private val subGradeDao: SubGradeDao = mock()
-    private val typeGradeDao: TypeGradeDao = mock()
-    private val appConfigRepository: AppConfigRepository = mock()
+    private val semesterDao = FakeSemesterDao()
+    private val courseDao = FakeCourseDao()
+    private val gradeDao = FakeGradeDao()
+    private val subGradeDao = FakeSubGradeDao()
+    private val typeGradeDao = FakeTypeGradeDao()
+    private val appConfigRepository = FakeAppConfigRepository()
 
     private val repo = LocalStorageRepositoryImpl(
         semesterDao = semesterDao,
@@ -71,8 +62,8 @@ class CourseStatisticsRepositoryTest {
         evaluatedPercentage = evaluatedPercentage,
     )
 
-    private suspend fun stubDatabaseStatistics(courseId: Int = 1, stats: CourseStatistics) {
-        whenever(courseDao.getCourseStatistics(courseId)).thenReturn(stats)
+    private fun stubDatabaseStatistics(courseId: Int = 1, stats: CourseStatistics) {
+        courseDao.courseStatisticsById[courseId] = stats
     }
 
     @Test
@@ -81,9 +72,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -92,7 +81,7 @@ class CourseStatisticsRepositoryTest {
             // (100 - 60) * 20 / 100 = 8.0 remaining points on the 0..20 numeric scale.
             assertEquals(8.0, result.pendingPoints, 0.000001)
             assertEquals(60.0, result.totalPercentage.getPercentage(), 0.000001)
-            verify(courseDao).getCourseStatistics(1)
+            assertEquals(listOf(1), courseDao.getCourseStatisticsCalls)
         }
     }
 
@@ -102,9 +91,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 10, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 10, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -121,9 +108,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 100, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 100, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -138,9 +123,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 100, isDirectPercentage = true)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 100, isDirectPercentage = true)
 
             val result = repo.getCourseStatistics(1)
 
@@ -157,9 +140,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 100.0, accumulatePoints = 50.0, evaluatedPercentage = 100.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -174,9 +155,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 0.0, accumulatePoints = 0.0, evaluatedPercentage = 0.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -222,9 +201,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -241,9 +218,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 10, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 10, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -260,9 +235,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 100, isDirectPercentage = true)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 100, isDirectPercentage = true)
 
             val result = repo.getCourseStatistics(1)
 
@@ -279,9 +252,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 100.0, accumulatePoints = 100.0, evaluatedPercentage = 100.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesByCourseId[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseStatistics(1)
 
@@ -298,7 +269,7 @@ class CourseStatisticsRepositoryTest {
             stubDatabaseStatistics(
                 stats = dbStatistics(totalPercentage = 60.0, accumulatePoints = 45.0, evaluatedPercentage = 60.0)
             )
-            whenever(typeGradeDao.getTypeGradeFromCourseId(1)).thenReturn(null)
+            typeGradeDao.typeGradesByCourseId[1] = null
 
             assertThrows(IllegalStateException::class.java) {
                 runBlocking { repo.getCourseStatistics(1) }

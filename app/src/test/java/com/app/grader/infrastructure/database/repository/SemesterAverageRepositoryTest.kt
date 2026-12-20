@@ -1,13 +1,7 @@
 package com.app.grader.infrastructure.database.repository
 
 import com.app.grader.infrastructure.database.dao.CalculatedCourse
-import com.app.grader.infrastructure.database.dao.CourseDao
-import com.app.grader.infrastructure.database.dao.GradeDao
-import com.app.grader.infrastructure.database.dao.SemesterDao
-import com.app.grader.infrastructure.database.dao.SubGradeDao
-import com.app.grader.infrastructure.database.dao.TypeGradeDao
 import com.app.grader.infrastructure.database.entitites.TypeGradeEntity
-import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.GradeValue
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,10 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.whenever
 
 /**
  * Unit tests for [LocalStorageRepositoryImpl.getAverageFromSemester].
@@ -43,12 +33,12 @@ import org.mockito.kotlin.whenever
  */
 class SemesterAverageRepositoryTest {
 
-    private val semesterDao: SemesterDao = mock()
-    private val courseDao: CourseDao = mock()
-    private val gradeDao: GradeDao = mock()
-    private val subGradeDao: SubGradeDao = mock()
-    private val typeGradeDao: TypeGradeDao = mock()
-    private val appConfigRepository: AppConfigRepository = mock()
+    private val semesterDao = FakeSemesterDao()
+    private val courseDao = FakeCourseDao()
+    private val gradeDao = FakeGradeDao()
+    private val subGradeDao = FakeSubGradeDao()
+    private val typeGradeDao = FakeTypeGradeDao()
+    private val appConfigRepository = FakeAppConfigRepository()
 
     private val repo = LocalStorageRepositoryImpl(
         semesterDao = semesterDao,
@@ -73,19 +63,18 @@ class SemesterAverageRepositoryTest {
         active = true,
     )
 
-    private suspend fun stubDefaultTypeGrade(
+    private fun stubDefaultTypeGrade(
         max: Int = 20,
         minToPass: Double? = null,
         isDirectPercentage: Boolean = false,
     ) {
-        whenever(appConfigRepository.getDefaultTypeGradeId()).thenReturn(1)
-        whenever(typeGradeDao.getTypeGradeById(1)).thenReturn(
+        appConfigRepository.setDefaultTypeGradeId(1)
+        typeGradeDao.typeGradesById[1] =
             typeGradeEntity(max = max, minToPass = minToPass, isDirectPercentage = isDirectPercentage)
-        )
     }
 
-    private suspend fun stubDatabaseAverage(percentage: Double?, semesterId: Int? = 1) {
-        whenever(semesterDao.getAverageFromSemester(semesterId)).thenReturn(percentage)
+    private fun stubDatabaseAverage(percentage: Double?, semesterId: Int? = 1) {
+        semesterDao.averageBySemesterId[semesterId] = percentage
     }
 
     private fun course(
@@ -117,8 +106,8 @@ class SemesterAverageRepositoryTest {
             assertEquals(9.0, result.getValue()!!, 0.000001)
             assertEquals(20.0, result.getMax(), 0.000001)
             assertEquals(9.5, result.getMinToPass(), 0.000001)
-            verify(appConfigRepository).getDefaultTypeGradeId()
-            verify(semesterDao).getAverageFromSemester(1)
+            assertTrue(appConfigRepository.defaultTypeGradeIdCalls >= 1)
+            assertEquals(listOf<Int?>(1), semesterDao.getAverageCalls)
         }
     }
 
@@ -218,15 +207,15 @@ class SemesterAverageRepositoryTest {
 
             // Courses without a semester are queried with a null semester id.
             assertEquals(9.0, result.getValue()!!, 0.000001)
-            verify(semesterDao).getAverageFromSemester(null)
+            assertEquals(listOf<Int?>(null), semesterDao.getAverageCalls)
         }
     }
 
     @Test
     fun missingDefaultTypeGrade_throwsIllegalStateException() {
         runBlocking {
-            whenever(appConfigRepository.getDefaultTypeGradeId()).thenReturn(1)
-            whenever(typeGradeDao.getTypeGradeById(1)).thenReturn(null)
+            appConfigRepository.setDefaultTypeGradeId(1)
+            typeGradeDao.typeGradesById[1] = null
 
             assertThrows(IllegalStateException::class.java) {
                 runBlocking { repo.getAverageFromSemester(1) }
@@ -317,12 +306,10 @@ class SemesterAverageRepositoryTest {
     fun whenCourseAverageRounded_thenSemesterAverageIsWeightedByUcAfterConvertingEachCourseToTypeGradeScale() {
         runBlocking {
             stubDefaultTypeGrade(max = 20)
-            whenever(appConfigRepository.isRoundFinalCourseAverage()).thenReturn(true)
-            whenever(courseDao.getAllCoursesFromSemesterId(1)).thenReturn(
-                listOf(
-                    course(id = 1, uc = 3, average = 58.0),
-                    course(id = 2, uc = 1, average = 38.0),
-                )
+            appConfigRepository.setRoundFinalCourseAverage(true)
+            courseDao.coursesBySemesterId[1] = listOf(
+                course(id = 1, uc = 3, average = 58.0),
+                course(id = 2, uc = 1, average = 38.0),
             )
 
             val result = repo.getAverageFromSemester(1)
@@ -339,8 +326,8 @@ class SemesterAverageRepositoryTest {
     fun whenCourseAverageNotRounded_thenSemesterAverageIsWeightedByUcUsingRawTypeGradeValues() {
         runBlocking {
             stubDefaultTypeGrade(max = 20)
-            whenever(appConfigRepository.isRoundFinalCourseAverage()).thenReturn(false)
-            whenever(semesterDao.getAverageFromSemester(1)).thenReturn(50.0)
+            appConfigRepository.setRoundFinalCourseAverage(false)
+            semesterDao.averageBySemesterId[1] = 50.0
 
             val result = repo.getAverageFromSemester(1)
 
@@ -355,12 +342,10 @@ class SemesterAverageRepositoryTest {
     fun whenCourseAverageRounded_thenRoundingOccursAfterTypeGradeConversionAndNotBefore() {
         runBlocking {
             stubDefaultTypeGrade(max = 20)
-            whenever(appConfigRepository.isRoundFinalCourseAverage()).thenReturn(true)
-            whenever(courseDao.getAllCoursesFromSemesterId(1)).thenReturn(
-                listOf(
-                    course(id = 1, uc = 2, average = 64.999),
-                    course(id = 2, uc = 2, average = 60.0),
-                )
+            appConfigRepository.setRoundFinalCourseAverage(true)
+            courseDao.coursesBySemesterId[1] = listOf(
+                course(id = 1, uc = 2, average = 64.999),
+                course(id = 2, uc = 2, average = 60.0),
             )
 
             val result = repo.getAverageFromSemester(1)

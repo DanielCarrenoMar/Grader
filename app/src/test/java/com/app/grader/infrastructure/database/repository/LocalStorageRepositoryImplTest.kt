@@ -2,28 +2,13 @@ package com.app.grader.infrastructure.database.repository
 
 import com.app.grader.infrastructure.database.dao.CalculatedCourse
 import com.app.grader.infrastructure.database.dao.CalculatedGrade
-import com.app.grader.infrastructure.database.dao.CourseDao
-import com.app.grader.infrastructure.database.dao.CourseStatistics
-import com.app.grader.infrastructure.database.dao.GradeDao
-import com.app.grader.infrastructure.database.dao.SemesterDao
-import com.app.grader.infrastructure.database.dao.SubGradeDao
-import com.app.grader.infrastructure.database.dao.TypeGradeDao
 import com.app.grader.infrastructure.database.entitites.TypeGradeEntity
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.TypeGradeModel
-import com.app.grader.domain.repository.AppConfigRepository
-import com.app.grader.domain.types.GradeValue
 import com.app.grader.domain.types.Percentage
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
 import org.junit.Test
-import org.mockito.kotlin.any
-import org.mockito.kotlin.eq
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.whenever
 
 /**
  * Unit tests for percentage-sum validation in [LocalStorageRepositoryImpl].
@@ -35,12 +20,12 @@ import org.mockito.kotlin.whenever
  */
 class LocalStorageRepositoryImplTest {
 
-    private val semesterDao: SemesterDao = mock()
-    private val courseDao: CourseDao = mock()
-    private val gradeDao: GradeDao = mock()
-    private val subGradeDao: SubGradeDao = mock()
-    private val typeGradeDao: TypeGradeDao = mock()
-    private val appConfigRepository: AppConfigRepository = mock()
+    private val semesterDao = FakeSemesterDao()
+    private val courseDao = FakeCourseDao()
+    private val gradeDao = FakeGradeDao()
+    private val subGradeDao = FakeSubGradeDao()
+    private val typeGradeDao = FakeTypeGradeDao()
+    private val appConfigRepository = FakeAppConfigRepository()
 
     private val repo = LocalStorageRepositoryImpl(
         semesterDao = semesterDao,
@@ -86,20 +71,16 @@ class LocalStorageRepositoryImplTest {
     @Test
     fun getCourseById_resolvesAndStoresCourseTypeGradeModel() {
         runBlocking {
-            whenever(courseDao.getCourseFromId(1)).thenReturn(
-                CalculatedCourse(
-                    id = 1,
-                    semesterId = null,
-                    typeGradeId = 1,
-                    title = "Course",
-                    uc = 4,
-                    average = 75.0,
-                    totalWeightingPercentage = 50.0,
-                )
+            courseDao.coursesById[1] = CalculatedCourse(
+                id = 1,
+                semesterId = null,
+                typeGradeId = 1,
+                title = "Course",
+                uc = 4,
+                average = 75.0,
+                totalWeightingPercentage = 50.0,
             )
-            whenever(typeGradeDao.getTypeGradeById(1)).thenReturn(
-                typeGradeEntity(max = 20, isDirectPercentage = false)
-            )
+            typeGradeDao.typeGradesById[1] = typeGradeEntity(max = 20, isDirectPercentage = false)
 
             val result = repo.getCourseById(1)
 
@@ -110,14 +91,14 @@ class LocalStorageRepositoryImplTest {
     @Test
     fun saveGrade_succeedsWhenSumPlusNewAtMost100() {
         runBlocking {
-            whenever(gradeDao.getSumPercentageByCourseId(1)).thenReturn(60.0)
-            whenever(gradeDao.insertGrade(any())).thenReturn(42L)
+            gradeDao.sumPercentageByCourseId[1] = 60.0
+            gradeDao.nextInsertId = 42L
 
             val model = gradeModel(percentage = 40.0) // 60 + 40 = 100 OK
             val result = repo.saveGrade(model)
 
             assertEquals(42L, result)
-            verify(gradeDao).insertGrade(any())
+            assertEquals(1, gradeDao.insertedGrades.size)
         }
     }
 
@@ -127,15 +108,17 @@ class LocalStorageRepositoryImplTest {
             // Existing grades on the course: 60 + 60 = 120 (overweighted).
             // The current grade being updated has percentage 60.
             // Excluding it: 120 - 60 = 60. New percentage 40 → 60 + 40 = 100 OK.
-            whenever(gradeDao.getSumPercentageByCourseId(1)).thenReturn(120.0)
-            whenever(gradeDao.getGradeFromId(7)).thenReturn(currentGradeEntity(weightingPercentage = 60.0))
-            whenever(gradeDao.updateGradeById(eq(7), any(), any(), any(), any())).thenReturn(1)
+            gradeDao.sumPercentageByCourseId[1] = 120.0
+            gradeDao.gradesById[7] = currentGradeEntity(weightingPercentage = 60.0)
+            gradeDao.updateResult = 1
 
             val model = gradeModel(percentage = 40.0, id = 7, courseId = 1)
             val result = repo.updateGrade(model)
 
             assertEquals(true, result)
-            verify(gradeDao).updateGradeById(eq(7), any(), any(), any(), eq(40.0))
+            assertEquals(1, gradeDao.updatedGrades.size)
+            assertEquals(7, gradeDao.updatedGrades.single().gradeId)
+            assertEquals(40.0, gradeDao.updatedGrades.single().weightingPercentage, 0.0)
         }
     }
 }
