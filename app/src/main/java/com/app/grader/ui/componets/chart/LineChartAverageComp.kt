@@ -1,79 +1,107 @@
 package com.app.grader.ui.componets.chart
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
-import com.patrykandpatrick.vico.compose.cartesian.VicoZoomState
-import com.patrykandpatrick.vico.compose.cartesian.Zoom
-import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
-import com.patrykandpatrick.vico.compose.cartesian.data.lineSeries
-import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
-import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
-import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
-import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
-import com.patrykandpatrick.vico.compose.common.Fill
-import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun LineChartAverage(gradeSeries: List<Double>, modifier: Modifier = Modifier) {
-    val modelProducer = remember { CartesianChartModelProducer() }
-    LaunchedEffect(gradeSeries) {
-        modelProducer.runTransaction {
-            lineSeries { series(gradeSeries) }
+    val lineColor = MaterialTheme.colorScheme.secondary
+
+    Canvas(modifier = modifier) {
+        if (gradeSeries.isEmpty()) return@Canvas
+
+        val pointRadiusPx = 4.dp.toPx()
+        val lineWidthPx = 2.5.dp.toPx()
+        val padding = pointRadiusPx + lineWidthPx
+
+        val chartWidth = (size.width - padding * 2f).coerceAtLeast(0f)
+        val chartHeight = (size.height - padding * 2f).coerceAtLeast(0f)
+        val bottomY = size.height - padding
+
+        val minVal = gradeSeries.minOrNull() ?: 0.0
+        val maxVal = gradeSeries.maxOrNull() ?: 0.0
+        val range = maxVal - minVal
+
+        val points = gradeSeries.mapIndexed { index, value ->
+            val x = if (gradeSeries.size == 1) {
+                size.width / 2f
+            } else {
+                padding + (index.toFloat() / (gradeSeries.size - 1).toFloat()) * chartWidth
+            }
+            val normalizedY = if (range > 0.0) {
+                ((value - minVal) / range).toFloat()
+            } else {
+                0.5f
+            }
+            val y = padding + (1f - normalizedY) * chartHeight
+            Offset(x, y)
+        }
+
+        if (points.size > 1) {
+            val linePath = Path().apply {
+                moveTo(points.first().x, points.first().y)
+                for (i in 0 until points.lastIndex) {
+                    val current = points[i]
+                    val next = points[i + 1]
+                    val controlX = (current.x + next.x) / 2f
+                    cubicTo(
+                        x1 = controlX,
+                        y1 = current.y,
+                        x2 = controlX,
+                        y2 = next.y,
+                        x3 = next.x,
+                        y3 = next.y,
+                    )
+                }
+            }
+
+            val areaPath = Path().apply {
+                addPath(linePath)
+                lineTo(points.last().x, bottomY)
+                lineTo(points.first().x, bottomY)
+                close()
+            }
+
+            val topY = points.minOf { it.y }
+            drawPath(
+                path = areaPath,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        lineColor.copy(alpha = 0.4f),
+                        Color.Transparent,
+                    ),
+                    startY = topY,
+                    endY = bottomY,
+                ),
+            )
+
+            drawPath(
+                path = linePath,
+                color = lineColor,
+                style = Stroke(
+                    width = lineWidthPx,
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+        }
+
+        points.forEach { point ->
+            drawCircle(
+                color = lineColor,
+                radius = pointRadiusPx,
+                center = point,
+            )
         }
     }
-    JetpackComposeBasicLineChart(modelProducer, modifier)
-}
-
-@Composable
-private fun JetpackComposeBasicLineChart(
-    modelProducer: CartesianChartModelProducer,
-    modifier: Modifier = Modifier,
-) {
-    val lineColor = MaterialTheme.colorScheme.secondary
-    CartesianChartHost(
-        chart =
-            rememberCartesianChart(
-                rememberLineCartesianLayer(
-                    LineCartesianLayer.LineProvider.series(
-                        LineCartesianLayer.rememberLine(
-                            fill = LineCartesianLayer.LineFill.single(Fill(lineColor)),
-                            areaFill = LineCartesianLayer.AreaFill.single(
-                                Fill(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            lineColor.copy(alpha = 0.4f),
-                                            Color.Transparent,
-                                        )
-                                    )
-                                )
-                            ),
-                            pointProvider = LineCartesianLayer.PointProvider.single(
-                                LineCartesianLayer.Point(
-                                    rememberShapeComponent(
-                                        Fill(lineColor),
-                                        shape = RoundedCornerShape(50)
-                                    )
-                                )
-                            ),
-                            pointConnector = LineCartesianLayer.PointConnector.cubic(),
-                        )
-                    )
-                )
-            ),
-        modelProducer = modelProducer,
-        modifier = modifier,
-        zoomState = VicoZoomState(
-            zoomEnabled = false,
-            initialZoom = Zoom.Content,
-            minZoom = Zoom.fixed(0.1f),
-            maxZoom = Zoom.fixed(1f)
-        )
-    )
 }
