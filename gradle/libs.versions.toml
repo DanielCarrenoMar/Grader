@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.2"
+agp = "9.5.3"
 appUpdate = "2.1.0"
 appReview = "2.0.2"
 hiltAndroid = "2.59.2"
