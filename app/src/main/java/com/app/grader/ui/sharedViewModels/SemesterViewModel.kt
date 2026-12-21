@@ -93,15 +93,19 @@ open class SemesterViewModel(
         }
     }
 
+    protected open fun onCoursesUpdated(courses: List<CourseModel>) {}
+
     private fun getCoursesFromSemester(semesterId: Int?) {
         viewModelScope.launch {
             getCoursesFromSemesterUseCase(semesterId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        _courses.value = result.data!!
-                        _totalCourses.intValue = _courses.value.size
-                        _totalWeight.intValue = _courses.value.sumOf { it.uc }
+                        val loadedCourses = result.data!!
+                        _courses.value = loadedCourses
+                        _totalCourses.intValue = loadedCourses.size
+                        _totalWeight.intValue = loadedCourses.sumOf { it.uc }
                         _isLoading.value = false
+                        onCoursesUpdated(loadedCourses)
                     }
                     is Resource.Loading -> { _isLoading.value = true }
                     is Resource.Error -> {

@@ -27,6 +27,10 @@ import com.composables.icons.lucide.StarHalf
 import com.composables.icons.lucide.Sun
 import com.composables.icons.lucide.TextAlignStart
 import com.composables.icons.lucide.Trash2
+import com.composables.icons.lucide.TrendingDown
+import com.composables.icons.lucide.TrendingUp
+import com.composables.icons.lucide.Volume2
+import com.composables.icons.lucide.VolumeX
 import com.composables.icons.lucide.Weight
 
 object AppIcons {
@@ -55,5 +59,9 @@ object AppIcons {
     val StarHalf: ImageVector = Lucide.StarHalf
     val Sun: ImageVector = Lucide.Sun
     val Delete: ImageVector = Lucide.Trash2
+    val TrendingDown: ImageVector = Lucide.TrendingDown
+    val TrendingUp: ImageVector = Lucide.TrendingUp
+    val VolumeOn: ImageVector = Lucide.Volume2
+    val VolumeOff: ImageVector = Lucide.VolumeX
     val Weight: ImageVector = Lucide.Weight
 }

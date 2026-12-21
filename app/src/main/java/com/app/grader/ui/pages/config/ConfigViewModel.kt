@@ -38,6 +38,8 @@ class ConfigViewModel  @Inject constructor(
     val typeTheme = _typeTheme
     private val _isRoundFinalCourseAverage = mutableStateOf(appConfigRepository.isRoundFinalCourseAverage())
     val isRoundFinalCourseAverage = _isRoundFinalCourseAverage
+    private val _isSoundEffectsEnabled = mutableStateOf(appConfigRepository.isSoundEffectsEnabled())
+    val isSoundEffectsEnabled = _isSoundEffectsEnabled
 
     private val _typeGradeList = mutableStateOf<List<TypeGradeModel>>(emptyList())
     val typeGradeList = _typeGradeList
@@ -88,6 +90,7 @@ class ConfigViewModel  @Inject constructor(
     fun updateConfiguration() {
         _typeTheme.value = appConfigRepository.getTypeTheme()
         _isRoundFinalCourseAverage.value = appConfigRepository.isRoundFinalCourseAverage()
+        _isSoundEffectsEnabled.value = appConfigRepository.isSoundEffectsEnabled()
         _selectedTypeGradeId.intValue = appConfigRepository.getDefaultTypeGradeId()
         loadTypeGrades()
     }
@@ -99,6 +102,10 @@ class ConfigViewModel  @Inject constructor(
     fun setRoundFinalCourseAverage(isRoundFinalCourseAverage: Boolean) {
         _isRoundFinalCourseAverage.value = isRoundFinalCourseAverage
         appConfigRepository.setRoundFinalCourseAverage(isRoundFinalCourseAverage)
+    }
+    fun setSoundEffectsEnabled(enabled: Boolean) {
+        _isSoundEffectsEnabled.value = enabled
+        appConfigRepository.setSoundEffectsEnabled(enabled)
     }
     fun resetLaunchCount() {
         appConfigRepository.setLaunchCount(0)

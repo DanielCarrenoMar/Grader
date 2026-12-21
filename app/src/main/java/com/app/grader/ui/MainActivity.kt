@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.app.grader.core.audio.SoundEffectManager
 import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.ThemeType
 import com.app.grader.core.navigation.NavigationWrapper
@@ -17,9 +18,13 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var appConfigRepository: AppConfigRepository
 
+    @Inject
+    lateinit var soundEffectManager: SoundEffectManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        soundEffectManager.preload()
         setContent{
             NavigationGuideTheme (
                 isDarkTheme = when (appConfigRepository.getTypeTheme()){
@@ -31,5 +36,10 @@ class MainActivity : ComponentActivity() {
                 NavigationWrapper(appConfigRepository)
             }
         }
+    }
+
+    override fun onDestroy() {
+        soundEffectManager.release()
+        super.onDestroy()
     }
 }

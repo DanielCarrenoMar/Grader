@@ -36,7 +36,7 @@ fun CardContainer(
         }
     } else {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large),
         ) {

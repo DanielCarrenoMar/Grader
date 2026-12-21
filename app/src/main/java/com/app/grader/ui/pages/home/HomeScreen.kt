@@ -112,7 +112,8 @@ fun HomeScreen(
                     viewModel.totalAverage.value,
                     viewModel.grades.value,
                     viewModel.totalCourses.intValue,
-                    viewModel.totalWeight.intValue
+                    viewModel.totalWeight.intValue,
+                    courses = courses,
                 )
                 Spacer(modifier = Modifier.height(25.dp))
             }
@@ -157,8 +158,9 @@ fun HomeScreen(
                         }
                     }
                 } else {
-                    items(sortedCourses) { course ->
+                    items(sortedCourses, key = { it.id }) { course ->
                         val courseCardType = cardTypeFromCourse(course)
+                        val transitionToken = viewModel.changedCourseStateTokens.value[course.id]
                         CourseCard(
                             course,
                             appConfigRepository = viewModel.appConfigRepository,
@@ -168,7 +170,11 @@ fun HomeScreen(
                                 viewModel.selectDeleteCourse(course)
                                 showDeleteConfirmation.value = true
                             },
-                            type = courseCardType
+                            type = courseCardType,
+                            stateChangeToken = transitionToken,
+                            onStateChangeAnimationFinished = {
+                                transitionToken?.let { viewModel.consumeCourseTransition(course.id, it) }
+                            },
                         )
                         Spacer(Modifier.height(10.dp))
                     }

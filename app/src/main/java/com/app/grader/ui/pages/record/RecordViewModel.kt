@@ -5,10 +5,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.Resource
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.types.GradeValue
+import com.app.grader.domain.usecase.course.GetAllCoursesUseCase
 import com.app.grader.domain.usecase.grade.GetGradesFromSemesterLessThanUseCase
 import com.app.grader.domain.usecase.semester.DeleteSemesterByIdUseCase
 import com.app.grader.domain.usecase.semester.GetAllSemestersUseCase
@@ -33,6 +35,7 @@ class RecordViewModel @Inject constructor(
     private val getWeightFromSemesterUSeCase: GetWeightFromSemesterUseCase,
     private val getTotalSemesterStatisticsUseCase: GetTotalSemesterStatisticsUseCase,
     private val transferSemesterToSemesterUseCase: TransferSemesterToSemesterUseCase,
+    private val getAllCoursesUseCase: GetAllCoursesUseCase,
 ) : ViewModel() {
     private val _semesters = mutableStateOf<List<SemesterModel>>(emptyList())
     val semesters = _semesters
@@ -51,6 +54,9 @@ class RecordViewModel @Inject constructor(
 
     private val _grades = mutableStateOf<List<GradeModel>>(emptyList())
     val grades = _grades
+
+    private val _allCourses = mutableStateOf<List<CourseModel>>(emptyList())
+    val allCourses = _allCourses
 
     private val _deleteSemester = mutableStateOf(SemesterModel.DEFAULT)
     val deleteSemester = _deleteSemester
@@ -107,6 +113,19 @@ class RecordViewModel @Inject constructor(
                     is Resource.Loading -> {}
                     is Resource.Error -> {
                         Log.e("RecordViewModel", "Error getAllGradesLessActualSemester: ${result.message}")
+                    }
+                }
+            }
+        }
+        viewModelScope.launch {
+            getAllCoursesUseCase().collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        _allCourses.value = result.data ?: emptyList()
+                    }
+                    is Resource.Loading -> {}
+                    is Resource.Error -> {
+                        Log.e("RecordViewModel", "Error getAllCoursesUseCase: ${result.message}")
                     }
                 }
             }

@@ -161,6 +161,7 @@ internal class FakeTypeGradeDao : TypeGradeDao {
 internal class FakeAppConfigRepository : AppConfigRepository {
     private var storedThemeType: ThemeType = ThemeType.SYSTEM_DEFAULT
     private var storedRoundFinalCourseAverage: Boolean = false
+    private var storedSoundEffectsEnabled: Boolean = true
     private var storedDefaultTypeGradeId: Int = 1
     var defaultTypeGradeIdCalls: Int = 0
     private var storedLaunchCount: Int = 0
@@ -177,6 +178,11 @@ internal class FakeAppConfigRepository : AppConfigRepository {
     override fun isRoundFinalCourseAverage(): Boolean = storedRoundFinalCourseAverage
     override fun setRoundFinalCourseAverage(enabled: Boolean) {
         storedRoundFinalCourseAverage = enabled
+    }
+
+    override fun isSoundEffectsEnabled(): Boolean = storedSoundEffectsEnabled
+    override fun setSoundEffectsEnabled(enabled: Boolean) {
+        storedSoundEffectsEnabled = enabled
     }
 
     override fun getDefaultTypeGradeId(): Int {

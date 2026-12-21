@@ -166,7 +166,8 @@ fun RecordSemesterScreen(
                     viewModel.totalAverage.value,
                     viewModel.grades.value,
                     viewModel.totalCourses.intValue,
-                    viewModel.totalWeight.intValue
+                    viewModel.totalWeight.intValue,
+                    courses = courses,
                 )
                 Spacer(modifier = Modifier.height(25.dp))
             }

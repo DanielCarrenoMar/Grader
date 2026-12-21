@@ -2,13 +2,13 @@ package com.app.grader.ui.componets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,27 +25,38 @@ fun TitleIcon(
     iconId: Int,
     size: Dp = IconSmall,
     backgroundColor: Color = MaterialTheme.colorScheme.secondary,
-    text: @Composable ()->Unit)
-{
-    Row (
+    circleModifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
+    badgeOverlay: (@Composable BoxScope.() -> Unit)? = null,
+    text: @Composable () -> Unit,
+) {
+    Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .padding(end = 12.dp)
-                .size(26.dp)
-                .background(
-                    color = backgroundColor,
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
+                .size(26.dp),
+            contentAlignment = Alignment.Center,
         ) {
+            badgeOverlay?.invoke(this)
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .then(circleModifier)
+                    .background(
+                        color = backgroundColor,
+                        shape = CircleShape,
+                    ),
+            )
             Icon(
                 painter = painterResource(id = iconId),
                 contentDescription = iconName,
                 tint = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.size(size)
+                modifier = Modifier
+                    .size(size)
+                    .then(iconModifier),
             )
         }
         text()

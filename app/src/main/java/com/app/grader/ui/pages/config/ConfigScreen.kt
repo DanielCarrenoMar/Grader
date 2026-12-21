@@ -149,6 +149,16 @@ fun ConfigScreen(
                 icon = AppIcons.Layers,
                 text = "Usar porcentaje acumulativo como calificacion",
             )
+            SwitchCardComp(
+                checked = viewModel.isSoundEffectsEnabled.value,
+                onCheckedChange = {
+                    viewModel.setSoundEffectsEnabled(it)
+                },
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                iconColor = MaterialTheme.colorScheme.onSurface,
+                icon = if (viewModel.isSoundEffectsEnabled.value) AppIcons.VolumeOn else AppIcons.VolumeOff,
+                text = "Efectos de sonido",
+            )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             IconCardButton(
                 onClick = {

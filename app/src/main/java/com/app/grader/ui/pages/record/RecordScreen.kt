@@ -1,5 +1,6 @@
 package com.app.grader.ui.pages.record
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +23,15 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,7 +40,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
+import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
+import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.DeleteConfirmationComp
 import com.app.grader.ui.componets.FloatingMenuComp
@@ -46,7 +52,9 @@ import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.CurrentRecordSemesterCard
 import com.app.grader.ui.componets.card.RecordSemesterCard
+import com.app.grader.ui.componets.chart.ChartDetailPoint
 import com.app.grader.ui.componets.chart.LineChartAverage
+import com.app.grader.ui.componets.chart.LineChartDetailBottomSheet
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
@@ -113,7 +121,9 @@ fun RecordScreen(
                         viewModel.totalAverage.value,
                         viewModel.grades.value,
                         viewModel.totalWeight.intValue,
-                        viewModel.totalCourses.intValue
+                        viewModel.totalCourses.intValue,
+                        courses = viewModel.allCourses.value,
+                        semesters = viewModel.semesters.value,
                     )
                     Spacer(modifier = Modifier.height(25.dp))
                 }
@@ -208,7 +218,40 @@ fun RecordScreen(
 }
 
 @Composable
-fun InfoRecordCard(average: GradeValue, grades: List<GradeModel>, totalWeight: Int, coursesLength: Int) {
+fun InfoRecordCard(
+    average: GradeValue,
+    grades: List<GradeModel>,
+    totalWeight: Int,
+    coursesLength: Int,
+    courses: List<CourseModel> = emptyList(),
+    semesters: List<SemesterModel> = emptyList(),
+) {
+    var showChartDetail by remember { mutableStateOf(false) }
+    val coursesById = remember(courses) { courses.associateBy { it.id } }
+    val semesterTitlesById = remember(semesters) { semesters.associate { it.id to it.title } }
+    val detailPoints = remember(grades, coursesById, semesterTitlesById) {
+        grades
+            .filter { it.gradeValue.isNotBlank() }
+            .map { grade ->
+                val course = coursesById[grade.courseId]
+                val semesterTitle = course?.semesterId?.let { semesterTitlesById[it] }.orEmpty()
+                ChartDetailPoint(
+                    value = grade.gradeValue.getValue() ?: 0.0,
+                    displayLabel = grade.gradeValue.toString(),
+                    primaryLabel = course?.title.orEmpty(),
+                    secondaryLabel = semesterTitle,
+                )
+            }
+    }
+
+    if (showChartDetail) {
+        LineChartDetailBottomSheet(
+            title = "Evolución del historial",
+            points = detailPoints,
+            onDismiss = { showChartDetail = false },
+        )
+    }
+
     CardContainer { innerPading ->
         Column(
             modifier = Modifier
@@ -239,6 +282,10 @@ fun InfoRecordCard(average: GradeValue, grades: List<GradeModel>, totalWeight: I
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(80.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(enabled = detailPoints.isNotEmpty()) {
+                            showChartDetail = true
+                        }
                 ) {
                     if (grades.isNotEmpty()) {
                         LineChartAverage(

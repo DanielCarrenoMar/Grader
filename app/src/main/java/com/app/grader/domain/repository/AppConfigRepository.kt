@@ -9,6 +9,9 @@ interface AppConfigRepository {
     fun isRoundFinalCourseAverage(): Boolean
     fun setRoundFinalCourseAverage(enabled: Boolean)
 
+    fun isSoundEffectsEnabled(): Boolean
+    fun setSoundEffectsEnabled(enabled: Boolean)
+
     fun getDefaultTypeGradeId(): Int
     fun setDefaultTypeGradeId(id: Int)
 

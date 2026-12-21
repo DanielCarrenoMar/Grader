@@ -12,6 +12,7 @@ import javax.inject.Inject
 object AppConfig {
     const val PREFS_NAME = "app_config"
     const val ROUND_AVERAGE_ENABLE = "roundAverageEnable"
+    const val SOUND_EFFECTS_ENABLED = "soundEffectsEnabled"
     const val TYPE_THEME = "typeTheme"
     const val TYPE_GRADE = "typeGrade"
     const val DEFAULT_TYPE_GRADE_ID = "defaultTypeGradeId"
@@ -34,6 +35,14 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
     override fun setRoundFinalCourseAverage(enabled: Boolean) {
         sharedPreferences.edit { putBoolean(AppConfig.ROUND_AVERAGE_ENABLE, enabled) }
+    }
+
+    override fun isSoundEffectsEnabled(): Boolean {
+        return sharedPreferences.getBoolean(AppConfig.SOUND_EFFECTS_ENABLED, true)
+    }
+
+    override fun setSoundEffectsEnabled(enabled: Boolean) {
+        sharedPreferences.edit { putBoolean(AppConfig.SOUND_EFFECTS_ENABLED, enabled) }
     }
 
     override fun getTypeTheme(): ThemeType {
