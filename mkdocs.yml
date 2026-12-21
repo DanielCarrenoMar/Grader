@@ -49,4 +49,5 @@ markdown_extensions:
 nav:
   - 'Inicio': 'index.md'
   - 'Arquitectura': 'arquitectura.md'
+  - 'Diseño': 'diseno.md'
   - '¿Como Ejecutar?': 'ejecutar.md'
