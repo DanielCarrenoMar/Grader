@@ -4,6 +4,7 @@ import com.app.grader.infrastructure.database.dao.CalculatedGrade
 import com.app.grader.infrastructure.database.entitites.GradeEntity
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.domain.types.Percentage
+import java.util.Date
 
 data class GradeFieldError(
     val field: String,
@@ -22,6 +23,7 @@ open class GradeModel(
     val typeGradeModel: TypeGradeModel,
     val weight: Percentage,
     val id: Int = -1,
+    val createdAt: Date? = null,
 ){
     constructor() : this(
         courseId = -1,
@@ -89,13 +91,14 @@ open class GradeModel(
             weight: Percentage,
             typeGradeModel: TypeGradeModel,
             id: Int = -1,
+            createdAt: Date? = null,
         ): GradeModel {
             val gradeValueRaw = if (!typeGradeModel.isDirectPercentage) {
                 gradePercentage?.let { it * typeGradeModel.max / 100.0 }
             } else {
                 gradePercentage?.let { it * weight.getPercentage() / 100.0 }
             }
-            return GradeModel(courseId, title, description, gradeValueRaw, typeGradeModel, weight, id)
+            return GradeModel(courseId, title, description, gradeValueRaw, typeGradeModel, weight, id, createdAt)
         }
     }
 }
@@ -118,6 +121,7 @@ fun CalculatedGrade.toGradeModel(typeGradeModel: TypeGradeModel): GradeModel {
         gradePercentage = this.gradePercentage,
         weight = Percentage(this.weightingPercentage),
         typeGradeModel = typeGradeModel,
-        id = this.id
+        id = this.id,
+        createdAt = this.createdAt,
     )
 }

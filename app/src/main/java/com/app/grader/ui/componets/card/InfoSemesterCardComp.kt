@@ -29,9 +29,10 @@ import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.TitleIcon
-import com.app.grader.ui.componets.chart.ChartDetailPoint
+import com.app.grader.ui.componets.chart.ChartDetailMode
 import com.app.grader.ui.componets.chart.LineChartAverage
 import com.app.grader.ui.componets.chart.LineChartDetailBottomSheet
+import com.app.grader.ui.componets.chart.gradeToChartDetailPoint
 
 @Composable
 fun InfoSemesterCard(
@@ -43,17 +44,16 @@ fun InfoSemesterCard(
 ) {
     var showChartDetail by remember { mutableStateOf(false) }
     val courseTitlesById = remember(courses) { courses.associate { it.id to it.title } }
-    val detailPoints = remember(grades, courseTitlesById) {
+    val defaultMaxScale = average.getMax()
+    val detailPoints = remember(grades, courseTitlesById, defaultMaxScale) {
         grades
             .filter { it.gradeValue.isNotBlank() }
             .reversed()
             .map { grade ->
-                val pct = grade.gradeValue.getGradePercentage() ?: 0.0
-                ChartDetailPoint(
-                    value = pct,
-                    displayLabel = grade.gradeValue.toString(),
-                    primaryLabel = grade.title,
-                    secondaryLabel = courseTitlesById[grade.courseId].orEmpty(),
+                gradeToChartDetailPoint(
+                    grade = grade,
+                    courseTitle = courseTitlesById[grade.courseId].orEmpty(),
+                    defaultMaxScale = defaultMaxScale,
                 )
             }
     }
@@ -63,7 +63,7 @@ fun InfoSemesterCard(
         LineChartDetailBottomSheet(
             title = stringResource(R.string.chart_progression_detail_title),
             points = detailPoints,
-            deltaSuffix = "%",
+            mode = ChartDetailMode.CURRENT_PERIOD,
             onDismiss = { showChartDetail = false },
         )
     }

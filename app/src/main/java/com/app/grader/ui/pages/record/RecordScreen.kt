@@ -55,9 +55,10 @@ import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.CurrentRecordSemesterCard
 import com.app.grader.ui.componets.card.RecordSemesterCard
-import com.app.grader.ui.componets.chart.ChartDetailPoint
+import com.app.grader.ui.componets.chart.ChartDetailMode
 import com.app.grader.ui.componets.chart.LineChartAverage
 import com.app.grader.ui.componets.chart.LineChartDetailBottomSheet
+import com.app.grader.ui.componets.chart.gradeToChartDetailPoint
 import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
@@ -78,6 +79,8 @@ fun RecordScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val cannotTransferEmptyMsg = stringResource(R.string.record_cannot_transfer_empty)
+    val emptyCurrentFirstMsg = stringResource(R.string.record_empty_current_first)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(viewModel) {
@@ -181,12 +184,12 @@ fun RecordScreen(
                             if (viewModel.isTransferring.value) return@RecordSemesterCard
                             if (semester.size == 0) {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(context.getString(R.string.record_cannot_transfer_empty))
+                                    snackbarHostState.showSnackbar(cannotTransferEmptyMsg)
                                 }
                                 return@RecordSemesterCard
                             } else if (viewModel.currentSemester.value.size != 0) {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(context.getString(R.string.record_empty_current_first))
+                                    snackbarHostState.showSnackbar(emptyCurrentFirstMsg)
                                 }
                                 return@RecordSemesterCard
                             }
@@ -238,17 +241,16 @@ fun InfoRecordCard(
     var showChartDetail by remember { mutableStateOf(false) }
     val coursesById = remember(courses) { courses.associateBy { it.id } }
     val semesterTitlesById = remember(semesters) { semesters.associate { it.id to it.title } }
-    val detailPoints = remember(grades, coursesById, semesterTitlesById) {
+    val defaultMaxScale = average.getMax()
+    val detailPoints = remember(grades, coursesById, defaultMaxScale) {
         grades
             .filter { it.gradeValue.isNotBlank() }
             .map { grade ->
                 val course = coursesById[grade.courseId]
-                val semesterTitle = course?.semesterId?.let { semesterTitlesById[it] }.orEmpty()
-                ChartDetailPoint(
-                    value = grade.gradeValue.getValue() ?: 0.0,
-                    displayLabel = grade.gradeValue.toString(),
-                    primaryLabel = course?.title.orEmpty(),
-                    secondaryLabel = semesterTitle,
+                gradeToChartDetailPoint(
+                    grade = grade,
+                    courseTitle = course?.title.orEmpty(),
+                    defaultMaxScale = defaultMaxScale,
                 )
             }
     }
@@ -257,6 +259,7 @@ fun InfoRecordCard(
         LineChartDetailBottomSheet(
             title = stringResource(R.string.chart_record_evolution_title),
             points = detailPoints,
+            mode = ChartDetailMode.ALL_PERIODS,
             onDismiss = { showChartDetail = false },
         )
     }

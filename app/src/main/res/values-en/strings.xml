@@ -45,6 +45,19 @@
     <string name="chart_not_enough_grades">Not enough grades</string>
     <string name="chart_largest_rise">Largest rise  +%1$s%2$s</string>
     <string name="chart_largest_drop">Largest drop  %1$s%2$s</string>
+    <string name="chart_most_positive_title">Highest absolute contribution</string>
+    <string name="chart_most_negative_title">Lowest absolute contribution</string>
+    <string name="chart_upper_outlier_title">Upper outlier</string>
+    <string name="chart_lower_outlier_title">Lower outlier</string>
+    <string name="chart_most_significant_title">Most significant grade</string>
+    <string name="chart_highlight_weight_meta">%1$s%% weight · Earned %2$s%%</string>
+    <string name="chart_detail_course_label">Course</string>
+    <string name="chart_detail_evaluation_label">Evaluation</string>
+    <string name="chart_detail_absolute_label">Absolute value</string>
+    <string name="chart_detail_absolute_value">%1$s (%2$s × %3$s%%)</string>
+    <string name="chart_detail_date_label">Date</string>
+    <string name="chart_detail_close_cd">Close point detail</string>
+    <string name="chart_tap_hint">Tap a highlighted point to view details</string>
 
     <!-- All Grades -->
     <string name="all_grades_empty">No grades yet</string>

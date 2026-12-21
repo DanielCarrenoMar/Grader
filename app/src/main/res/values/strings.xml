@@ -45,6 +45,19 @@
     <string name="chart_not_enough_grades">No hay suficientes calificaciones</string>
     <string name="chart_largest_rise">Mayor subida  +%1$s%2$s</string>
     <string name="chart_largest_drop">Mayor caída  %1$s%2$s</string>
+    <string name="chart_most_positive_title">Mayor aporte absoluto</string>
+    <string name="chart_most_negative_title">Menor aporte absoluto</string>
+    <string name="chart_upper_outlier_title">Caso borde superior</string>
+    <string name="chart_lower_outlier_title">Caso borde inferior</string>
+    <string name="chart_most_significant_title">Nota más significativa</string>
+    <string name="chart_highlight_weight_meta">%1$s%% de peso · Aporte %2$s%%</string>
+    <string name="chart_detail_course_label">Materia</string>
+    <string name="chart_detail_evaluation_label">Evaluación</string>
+    <string name="chart_detail_absolute_label">Valor absoluto</string>
+    <string name="chart_detail_absolute_value">%1$s (%2$s × %3$s%%)</string>
+    <string name="chart_detail_date_label">Fecha</string>
+    <string name="chart_detail_close_cd">Cerrar detalle del punto</string>
+    <string name="chart_tap_hint">Toca un punto destacado para ver su detalle</string>
 
     <!-- All Grades -->
     <string name="all_grades_empty">Aún no hay calificaciones</string>

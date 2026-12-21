@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,7 +65,9 @@ fun RecordSemesterScreen(
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showDeleteSelfConfirmation by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val cannotTransferEmptyMsg = stringResource(R.string.record_cannot_transfer_empty)
+    val emptyCurrentFirstMsg = stringResource(R.string.record_empty_current_first)
+    val addCourseFirstMsg = stringResource(R.string.home_add_course_first)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(viewModel) {
@@ -139,13 +140,13 @@ fun RecordSemesterScreen(
                     // Guard against duplicate transfer while a transfer is in flight.
                     if (viewModel.isTransferring.value) return@MenuAction
                     if (viewModel.semester.value.size <= 0) coroutineScope.launch {
-                        snackbarHostState.showSnackbar(context.getString(R.string.record_cannot_transfer_empty))
+                        snackbarHostState.showSnackbar(cannotTransferEmptyMsg)
                         return@launch
                     }
                     viewModel.onGetSizeOfActualSemester{ size ->
                         if (size > 0) {
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar(context.getString(R.string.record_empty_current_first))
+                                snackbarHostState.showSnackbar(emptyCurrentFirstMsg)
                             }
                             return@onGetSizeOfActualSemester
                         }
@@ -250,7 +251,7 @@ fun RecordSemesterScreen(
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(context.getString(R.string.home_add_course_first))
+                            snackbarHostState.showSnackbar(addCourseFirstMsg)
                         }
                     } else {
                         navigateToEditGrade(semesterId, -1, -1)
