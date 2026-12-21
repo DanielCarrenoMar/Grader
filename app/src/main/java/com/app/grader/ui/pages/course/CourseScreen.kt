@@ -71,6 +71,7 @@ import com.app.grader.ui.componets.GradeBottomSheet
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
 import com.app.grader.ui.componets.MenuAction
+import com.app.grader.ui.componets.SwipeBackContainer
 import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.GradeCardComp
@@ -150,31 +151,41 @@ fun CourseScreen(
     val isCalculationActive = viewModel.isCalculationModeActive.value
     val showCalculatorButton = neededGrades.canShowCalculator || isCalculationActive
     val isDirectPercentage = viewModel.course.value.typeGradeModel.isDirectPercentage
+    val handleNavigateBack: () -> Unit = {
+        viewModel.deactivateCalculationMode()
+        navigateBack()
+    }
+    val canSwipeBack = !viewModel.isEditingGrade.value &&
+        !showBottomSheet &&
+        !showDeleteGradeConfirmation &&
+        !showDeleteSelfConfirmation &&
+        !showQuickEditInfoDialog
 
-    HeaderBack(
-        title = {
-            Text(
-                text = viewModel.course.value.title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        snackbarHostState = snackbarHostState,
-        navigateBack = {
-            viewModel.deactivateCalculationMode()
-            navigateBack()
-        },
-        actions = listOf(
-            MenuAction(stringResource(R.string.action_edit)) {
-                viewModel.deactivateCalculationMode()
-                navigateToEditCourse(-1, courseId)
+    SwipeBackContainer(
+        enabled = canSwipeBack,
+        onNavigateBack = handleNavigateBack,
+    ) {
+        HeaderBack(
+            title = {
+                Text(
+                    text = viewModel.course.value.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             },
-            MenuAction(stringResource(R.string.action_delete)) { showDeleteSelfConfirmation = true },
-        )
-    ) { innerPadding ->
+            snackbarHostState = snackbarHostState,
+            navigateBack = handleNavigateBack,
+            actions = listOf(
+                MenuAction(stringResource(R.string.action_edit)) {
+                    viewModel.deactivateCalculationMode()
+                    navigateToEditCourse(-1, courseId)
+                },
+                MenuAction(stringResource(R.string.action_delete)) { showDeleteSelfConfirmation = true },
+            )
+        ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -401,6 +412,7 @@ fun CourseScreen(
                     },
                 )
             )
+        }
         }
     }
 }
