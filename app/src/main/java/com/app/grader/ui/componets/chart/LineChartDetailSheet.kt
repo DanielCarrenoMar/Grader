@@ -34,17 +34,15 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.app.grader.R
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.theme.AppIcons
-import com.app.grader.ui.theme.Error500
-import com.app.grader.ui.theme.SuccessDark
-import com.app.grader.ui.theme.SuccessLight
 import kotlin.math.abs
 
 data class ChartDetailPoint(
@@ -129,14 +127,12 @@ fun LineChartDetailBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val analysis = remember(points) { analyzeChartPoints(points) }
 
-    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val riseColor = if (isDarkSurface) SuccessDark else SuccessLight
-    val dropColor = Error500
+    val riseColor = MaterialTheme.colorScheme.tertiary
+    val dropColor = MaterialTheme.colorScheme.error
     val lineColor = MaterialTheme.colorScheme.secondary
     val labelColor = MaterialTheme.colorScheme.onSurface
     val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(
-        fontSize = 11.sp,
+    val labelStyle = MaterialTheme.typography.bodySmall.copy(
         fontWeight = FontWeight.SemiBold,
         color = labelColor,
     )
@@ -168,7 +164,7 @@ fun LineChartDetailBottomSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "No hay suficientes calificaciones",
+                        text = stringResource(R.string.chart_not_enough_grades),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     )
@@ -368,7 +364,7 @@ fun LineChartDetailBottomSheet(
                             HighlightSummaryRow(
                                 icon = AppIcons.TrendingUp,
                                 accentColor = riseColor,
-                                title = "Mayor subida  +${GradeValue.formatText(rise.delta)}$deltaSuffix",
+                                title = stringResource(R.string.chart_largest_rise, GradeValue.formatText(rise.delta), deltaSuffix),
                                 value = rise.point.displayLabel,
                                 primaryLabel = rise.point.primaryLabel,
                                 secondaryLabel = rise.point.secondaryLabel,
@@ -378,7 +374,7 @@ fun LineChartDetailBottomSheet(
                             HighlightSummaryRow(
                                 icon = AppIcons.TrendingDown,
                                 accentColor = dropColor,
-                                title = "Mayor caída  ${GradeValue.formatText(drop.delta)}$deltaSuffix",
+                                title = stringResource(R.string.chart_largest_drop, GradeValue.formatText(drop.delta), deltaSuffix),
                                 value = drop.point.displayLabel,
                                 primaryLabel = drop.point.primaryLabel,
                                 secondaryLabel = drop.point.secondaryLabel,

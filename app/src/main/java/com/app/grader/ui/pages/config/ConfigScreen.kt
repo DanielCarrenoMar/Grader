@@ -26,7 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.app.grader.R
+import com.app.grader.core.locale.AppLanguage
+import com.app.grader.core.locale.AppLocaleManager
 import com.app.grader.ui.componets.DropdownSelectorComp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -40,7 +44,6 @@ import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.theme.AppIcons
-import com.app.grader.ui.theme.Error500
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +52,7 @@ fun ConfigScreen(
     navigateToAllGrades: () -> Unit,
     navigateToRecord: () -> Unit,
     navigateToTypeGrades: () -> Unit,
+    navigateToThemePalette: () -> Unit,
     viewModel: ConfigViewModel = hiltViewModel(),
 ) {
     val showDeleteConfirmation = remember { mutableStateOf(false) }
@@ -71,13 +75,13 @@ fun ConfigScreen(
                 )
             },
             { showDeleteConfirmation.value = false },
-            "Esta opción borrara TODOS los datos de la app.",
+            stringResource(R.string.delete_all_confirm),
             enabled = !viewModel.isDeletingAll.value,
         )
     }
 
     HeaderMenu(
-        "Ajustes",
+        stringResource(R.string.nav_settings),
         navigateToHome,
         navigateToAllGrades,
         navigateToRecord,
@@ -93,16 +97,15 @@ fun ConfigScreen(
         ) {
             Spacer(Modifier.height(10.dp))
             SelectorCard(
-                title = "Tema",
+                title = stringResource(R.string.config_theme_title),
                 items = listOf(
-                    SelectorItem("Usar mi tema del sistema", ThemeType.SYSTEM_DEFAULT.name),
-                    SelectorItem("Tema Claro", ThemeType.LIGHT.name),
-                    SelectorItem("Tema Oscuro", ThemeType.DARK.name),
+                    SelectorItem(stringResource(R.string.config_theme_system), ThemeType.SYSTEM_DEFAULT.name),
+                    SelectorItem(stringResource(R.string.config_theme_light), ThemeType.LIGHT.name),
+                    SelectorItem(stringResource(R.string.config_theme_dark), ThemeType.DARK.name),
                 ),
                 current = viewModel.typeTheme.value.name,
                 onSelect = {
                     viewModel.setTypeTheme(ThemeType.valueOf(it))
-                    viewModel.restartApp(context)
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
@@ -112,8 +115,31 @@ fun ConfigScreen(
                     ThemeType.SYSTEM_DEFAULT -> if (isSystemInDarkTheme()) AppIcons.Moon else AppIcons.Sun
                 },
             )
+            IconCardButton(
+                onClick = navigateToThemePalette,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                iconColor = MaterialTheme.colorScheme.primary,
+                icon = AppIcons.Palette,
+                text = stringResource(R.string.config_palette_button),
+            )
             SelectorCard(
-                title = "Tipo de calificación",
+                title = stringResource(R.string.config_language_title),
+                items = listOf(
+                    SelectorItem(stringResource(R.string.config_language_system), AppLanguage.SYSTEM.tag),
+                    SelectorItem(stringResource(R.string.config_language_spanish), AppLanguage.SPANISH.tag),
+                    SelectorItem(stringResource(R.string.config_language_english), AppLanguage.ENGLISH.tag),
+                ),
+                current = AppLanguage.fromTag(viewModel.languageTag.value).tag,
+                onSelect = { selectedTag ->
+                    viewModel.setLanguageTag(selectedTag)
+                    AppLocaleManager.applyLanguage(context, selectedTag)
+                },
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                iconColor = MaterialTheme.colorScheme.onSurface,
+                icon = AppIcons.Languages,
+            )
+            SelectorCard(
+                title = stringResource(R.string.config_type_grade_title),
                 items = viewModel.typeGradeList.value.map { SelectorItem(it.title, it.id.toString()) },
                 current = viewModel.selectedTypeGradeId.intValue.toString(),
                 onSelect = { viewModel.setSelectedTypeGradeId(it.toInt()) },
@@ -126,7 +152,7 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
                 icon = AppIcons.Edit,
-                text = "Escalas de calificación",
+                text = stringResource(R.string.type_grades_title),
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SwitchCardComp(
@@ -137,7 +163,7 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = AppIcons.Round,
-                text = "Redondear promedio para asignaturas finalizadas",
+                text = stringResource(R.string.config_round_average),
             )
             SwitchCardComp(
                 checked = viewModel.isDirectPercentage.value,
@@ -147,7 +173,7 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = AppIcons.Layers,
-                text = "Usar porcentaje acumulativo como calificacion",
+                text = stringResource(R.string.config_direct_percentage),
             )
             SwitchCardComp(
                 checked = viewModel.isSoundEffectsEnabled.value,
@@ -157,7 +183,7 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = if (viewModel.isSoundEffectsEnabled.value) AppIcons.VolumeOn else AppIcons.VolumeOff,
-                text = "Efectos de sonido",
+                text = stringResource(R.string.config_sound_effects),
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             IconCardButton(
@@ -169,7 +195,7 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
                 icon = AppIcons.Heart,
-                text = "¿Te gusto la app? ¡Calificanos!",
+                text = stringResource(R.string.config_rate_app),
             )
             IconCardButton(
                 onClick = {
@@ -180,36 +206,37 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
                 icon = AppIcons.Exclamation,
-                text = "Reportar bug o sugerencia",
+                text = stringResource(R.string.config_report_bug),
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             IconCardButton(
                 onClick = { showDeleteConfirmation.value = true },
-                contentColor = Error500,
+                contentColor = MaterialTheme.colorScheme.error,
                 icon = AppIcons.Delete,
-                text = "Eliminar todos los datos de la app",
+                text = stringResource(R.string.config_delete_all),
             )
             if (isDebugBuild) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 DebugHelper.DebugOptionsComp()
+                val resetToastMsg = stringResource(R.string.config_reset_launch_count_toast)
                 IconCardButton(
                     onClick = {
                         viewModel.resetLaunchCount()
-                        Toast.makeText(context, "Launch count reiniciado a 0", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resetToastMsg, Toast.LENGTH_SHORT).show()
                     },
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     iconColor = MaterialTheme.colorScheme.primary,
                     icon = AppIcons.Settings,
-                    text = "Reiniciar launch count (dev)",
+                    text = stringResource(R.string.config_reset_launch_count),
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
             Text(
-                text = "Grader $versionName",
+                text = stringResource(R.string.config_version, versionName.orEmpty()),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "Creado por @DanielCarrenoMar en colaboración con @Kobalt09, @Queik5450, @Bloodbay8 y @davijuan69",
+                text = stringResource(R.string.config_credits),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

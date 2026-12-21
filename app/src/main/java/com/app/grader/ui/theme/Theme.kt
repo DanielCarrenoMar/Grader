@@ -4,40 +4,48 @@ import android.app.Activity
 import android.os.Build
 import android.view.Window
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.app.grader.domain.model.AppColorPalette
 
-private val LightColorScheme = lightColorScheme(
-    primary = PrimaryLight,
-    secondary = Secondary400,
-    background = BackgroundLight,
-    inverseSurface = BackgroundLightInvert,
-    surfaceVariant = BackgroundLightVar,
-    onBackground = Neutral900,
-    tertiary = SuccessLight,
-    error = Error500,
-    surface = Shadow50,
-    onSurface = Neutral600,
+val LocalAppColorPalette = staticCompositionLocalOf { AppColorPalette.default() }
+
+fun AppColorPalette.toLightColorScheme(): ColorScheme = lightColorScheme(
+    primary = Color(primaryLight),
+    secondary = Color(secondary400),
+    background = Color(backgroundLight),
+    inverseSurface = Color(backgroundLightInvert),
+    surfaceVariant = Color(backgroundLightVar),
+    onBackground = Color(neutral900),
+    tertiary = Color(successLight),
+    error = Color(error500),
+    surface = Color(shadow50),
+    onSurface = Color(neutral600),
 )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryDark,
-    secondary = Secondary200,
-    background = BackgroundDark,
-    inverseSurface = BackgroundDarkInvert,
-    surfaceVariant = BackgroundDarkVar,
-    onBackground = Shadow50,
-    tertiary = SuccessDark,
-    error = Error500,
-    surface = SurfaceDark,
-    onSurface = Neutral200,
+fun AppColorPalette.toDarkColorScheme(): ColorScheme = darkColorScheme(
+    primary = Color(primaryDark),
+    secondary = Color(secondary200),
+    background = Color(backgroundDark),
+    inverseSurface = Color(backgroundDarkInvert),
+    surfaceVariant = Color(backgroundDarkVar),
+    onBackground = Color(shadow50),
+    tertiary = Color(successDark),
+    error = Color(error500),
+    surface = Color(surfaceDark),
+    onSurface = Color(neutral200),
 )
 
 val replyShapes = Shapes(
@@ -59,24 +67,28 @@ fun setStatusBarColor(window: Window, color: Int) {
 @Composable
 fun NavigationGuideTheme(
     isDarkTheme: Boolean = isSystemInDarkTheme(),
+    palette: AppColorPalette = AppColorPalette.default(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        isDarkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = remember(isDarkTheme, palette) {
+        if (isDarkTheme) palette.toDarkColorScheme() else palette.toLightColorScheme()
     }
 
     val view = LocalView.current
-    SideEffect {
-        val window = (view.context as Activity).window
-        setStatusBarColor(window, colorScheme.background.toArgb())
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkTheme
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            setStatusBarColor(window, colorScheme.background.toArgb())
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkTheme
+        }
     }
 
-    MaterialTheme(
-        shapes = replyShapes,
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalAppColorPalette provides palette) {
+        MaterialTheme(
+            shapes = replyShapes,
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

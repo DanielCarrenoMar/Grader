@@ -22,9 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.app.grader.R
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.ui.componets.chart.CircleCourse
 import com.app.grader.ui.theme.AppIcons
@@ -80,7 +82,7 @@ fun RecordSemesterCard(
                             enabled = transferEnabled,
                             text = {
                                 Text(
-                                    "Transferir al registro actual",
+                                    stringResource(R.string.record_transfer_to_current),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.primary
@@ -91,7 +93,7 @@ fun RecordSemesterCard(
                             onClick = { onEdit();expanded = false },
                             text = {
                                 Text(
-                                    "Editar",
+                                    stringResource(R.string.action_edit),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.primary
@@ -102,7 +104,7 @@ fun RecordSemesterCard(
                             onClick = { onDelete();expanded = false },
                             text = {
                                 Text(
-                                    "Eliminar",
+                                    stringResource(R.string.action_delete),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.primary
@@ -130,7 +132,7 @@ fun RecordSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = if (semester.size == 1) " asignatura" else " asignaturas",
+                    text = " " + stringResource(if (semester.size == 1) R.string.label_course_singular else R.string.label_course_plural),
                     modifier = Modifier
                         .padding(start = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -144,7 +146,7 @@ fun RecordSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Peso",
+                    text = stringResource(R.string.label_weight),
                     modifier = Modifier
                         .padding(start = 4.dp),
                     style = MaterialTheme.typography.bodySmall,

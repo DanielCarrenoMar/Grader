@@ -13,6 +13,9 @@ object AllGrades
 object Config
 
 @Serializable
+object ThemePalette
+
+@Serializable
 object TypeGrades
 
 @Serializable

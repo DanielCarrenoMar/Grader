@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.app.grader.R
@@ -114,27 +115,27 @@ fun HeaderMenu(
                             contentDescription = "logo",
                             modifier = Modifier.size(70.dp),
                         )
-                        Text("Grader", style = MaterialTheme.typography.titleLarge,
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.secondary)
                     }
                     HorizontalDivider()
                     MyNavigationDrawerItem(
-                        title = "Asignaturas",
+                        title = stringResource(R.string.nav_courses),
                         icon = AppIcons.Home,
                         onClick = navigateHome
                     )
                     MyNavigationDrawerItem(
-                        title = "Calificaciones",
+                        title = stringResource(R.string.nav_grades),
                         icon = AppIcons.Star,
                         onClick = navigateAllGrades
                     )
                     MyNavigationDrawerItem(
-                        title = "Registros Académicos",
+                        title = stringResource(R.string.nav_records),
                         icon = AppIcons.BookOpen,
                         onClick = navigateRecord
                     )
                     MyNavigationDrawerItem(
-                        title = "Ajustes",
+                        title = stringResource(R.string.nav_settings),
                         icon = AppIcons.Settings,
                         onClick = navigateConfig
                     )

@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -86,12 +87,12 @@ fun HomeScreen(
                 }
             },
             { showDeleteConfirmation.value = false },
-            "¿Realmente desea eliminar ${viewModel.deleteCourse.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.deleteCourse.value.title),
             enabled = !viewModel.isDeleting.value,
         )
     }
     HeaderMenu(
-        "Asignaturas",
+        stringResource(R.string.nav_courses),
         null,
         navigateToAllGrades,
         navigateToRecord,
@@ -152,7 +153,7 @@ fun HomeScreen(
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Aún no hay asignaturas",
+                                text = stringResource(R.string.home_empty_courses),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -184,19 +185,20 @@ fun HomeScreen(
                 Spacer(Modifier.height(80.dp))
             }
         }
+        val addCourseFirstMsg = stringResource(R.string.home_add_course_first)
         FloatingMenuComp(
             listOf(
                 FloatingMenuCompItem(
-                    "Asignatura",
+                    stringResource(R.string.label_course),
                     AppIcons.GraduationCap
                 ) { navigateToEditCourse(-1, -1) },
                 FloatingMenuCompItem(
-                    "Calificación",
+                    stringResource(R.string.label_grade),
                     AppIcons.Star
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Por favor agrega una asignatura primero")
+                            snackbarHostState.showSnackbar(addCourseFirstMsg)
                         }
                     } else {
                         navigateToEditGrade(-1, -1, -1)

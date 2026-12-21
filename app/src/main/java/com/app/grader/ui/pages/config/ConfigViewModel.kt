@@ -36,6 +36,8 @@ class ConfigViewModel  @Inject constructor(
 ): ViewModel() {
     private val _typeTheme = mutableStateOf(appConfigRepository.getTypeTheme())
     val typeTheme = _typeTheme
+    private val _languageTag = mutableStateOf(appConfigRepository.getLanguageTag())
+    val languageTag = _languageTag
     private val _isRoundFinalCourseAverage = mutableStateOf(appConfigRepository.isRoundFinalCourseAverage())
     val isRoundFinalCourseAverage = _isRoundFinalCourseAverage
     private val _isSoundEffectsEnabled = mutableStateOf(appConfigRepository.isSoundEffectsEnabled())
@@ -89,6 +91,7 @@ class ConfigViewModel  @Inject constructor(
     }
     fun updateConfiguration() {
         _typeTheme.value = appConfigRepository.getTypeTheme()
+        _languageTag.value = appConfigRepository.getLanguageTag()
         _isRoundFinalCourseAverage.value = appConfigRepository.isRoundFinalCourseAverage()
         _isSoundEffectsEnabled.value = appConfigRepository.isSoundEffectsEnabled()
         _selectedTypeGradeId.intValue = appConfigRepository.getDefaultTypeGradeId()
@@ -98,6 +101,11 @@ class ConfigViewModel  @Inject constructor(
     fun setTypeTheme(themeType: ThemeType) {
         _typeTheme.value = themeType
         appConfigRepository.setTypeTheme(themeType)
+    }
+
+    fun setLanguageTag(tag: String) {
+        _languageTag.value = tag
+        appConfigRepository.setLanguageTag(tag)
     }
     fun setRoundFinalCourseAverage(isRoundFinalCourseAverage: Boolean) {
         _isRoundFinalCourseAverage.value = isRoundFinalCourseAverage

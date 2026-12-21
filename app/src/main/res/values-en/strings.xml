@@ -1,0 +1,206 @@
+<resources>
+    <string name="app_name">Grader</string>
+    <string name="salute_message">Hello %1$s</string>
+
+    <!-- Navigation / Drawer -->
+    <string name="nav_courses">Courses</string>
+    <string name="nav_grades">Grades</string>
+    <string name="nav_records">Academic Records</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_create">Create</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_deleting">Deleting…</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_understood">Got it</string>
+    <string name="action_add">Add</string>
+    <string name="action_reset">Reset</string>
+    <string name="label_weight">Weight</string>
+    <string name="label_course_singular">course</string>
+    <string name="label_course_plural">courses</string>
+    <string name="label_course">Course</string>
+    <string name="label_grade">Grade</string>
+    <string name="label_record">Record</string>
+    <string name="label_current_record">Current Record</string>
+    <string name="label_untitled">Untitled</string>
+    <string name="label_points_short">Pts</string>
+
+    <!-- Delete Confirmation -->
+    <string name="delete_confirm_default">Do you really want to delete this item?</string>
+    <string name="delete_confirm_item">Do you really want to delete %1$s?</string>
+    <string name="delete_all_confirm">This option will delete ALL app data.</string>
+
+    <!-- Home & Semester Cards -->
+    <string name="home_empty_courses">No courses yet</string>
+    <string name="home_add_course_first">Please add a course first</string>
+    <string name="card_progression">Progression</string>
+    <string name="card_no_grades">No grades yet</string>
+    <string name="card_your_average">Your Average</string>
+    <string name="chart_progression_detail_title">Progression details</string>
+    <string name="chart_record_evolution_title">Record evolution</string>
+    <string name="chart_not_enough_grades">Not enough grades</string>
+    <string name="chart_largest_rise">Largest rise  +%1$s%2$s</string>
+    <string name="chart_largest_drop">Largest drop  %1$s%2$s</string>
+
+    <!-- All Grades -->
+    <string name="all_grades_empty">No grades yet</string>
+
+    <!-- Course Screen -->
+    <string name="course_average">Average</string>
+    <string name="course_accumulated_pct" formatted="false">%. Earned</string>
+    <string name="course_accumulated_pts">Earned Pts.</string>
+    <string name="course_pending_pct" formatted="false">%. Remaining</string>
+    <string name="course_pending_pts">Remaining Pts.</string>
+    <string name="course_quick_edit_title">Quick edit</string>
+    <string name="course_quick_edit_message">Press and hold a grade to enter quick edit mode.</string>
+    <string name="course_quick_edit_info_cd">Quick edit information</string>
+    <string name="course_needed_grades_prompt">What do I need to pass?</string>
+    <string name="course_needed_grades_cd">Calculate what I need to pass</string>
+    <string name="course_grades_full_percentage" formatted="false">Grade weights already add up to 100%</string>
+
+    <!-- Edit Course -->
+    <string name="edit_course_weight_info">Represents the weight this course has in your average calculation.</string>
+    <string name="edit_course_weight_info_cd">Weight information</string>
+    <string name="edit_course_weight_placeholder">Weight (optional)</string>
+    <string name="edit_course_scale_label">Scale</string>
+    <string name="edit_course_scale_loading">Loading scales…</string>
+    <string name="edit_course_scale_cd">Select grading scale</string>
+    <string name="edit_course_manage_scales">Manage scales</string>
+
+    <!-- Edit Grade -->
+    <string name="edit_grade_placeholder_range">Add grade 0-%1$s</string>
+    <string name="edit_grade_placeholder">Add grade</string>
+    <string name="edit_grade_select_course_cd">Select course</string>
+    <string name="edit_grade_title_placeholder">Add title (optional)</string>
+    <string name="edit_grade_description_placeholder">Add description (optional)</string>
+    <string name="edit_grade_scale_mismatch_title">Change grading scale to %1$s</string>
+    <string name="edit_grade_scale_mismatch_course_only">Change for this course only</string>
+    <string name="edit_grade_scale_mismatch_all">Change for all courses and default</string>
+
+    <!-- Records & Transfer -->
+    <string name="record_final_average">Final Average</string>
+    <string name="record_save_to_record">Save to records</string>
+    <string name="record_transfer_to_current">Transfer to current record</string>
+    <string name="record_create_new">Create new</string>
+    <string name="record_save_current_semester">Save current semester</string>
+    <string name="record_cannot_transfer_empty">You cannot transfer an empty record</string>
+    <string name="record_empty_current_first">You must clear the current record first</string>
+    <string name="transfer_courses_heading">Courses to be transferred</string>
+
+    <!-- Type Grades -->
+    <string name="type_grades_title">Grading scales</string>
+    <string name="type_grades_delete_confirm">Courses using \"%1$s\" will switch to the system default scale.</string>
+    <string name="type_grades_create_cd">Create scale</string>
+    <string name="type_grades_default_badge">Default</string>
+    <string name="type_grades_system_badge">System</string>
+    <string name="type_grades_default_min_suffix">%1$s (default)</string>
+    <string name="type_grades_range_summary">Range: 0 - %1$d  •  Min: %2$s</string>
+    <string name="type_grades_edit_cd">Edit scale</string>
+    <string name="type_grades_delete_cd">Delete scale</string>
+    <string name="edit_type_grade_new_title">New scale</string>
+    <string name="edit_type_grade_edit_title">Edit scale</string>
+    <string name="edit_type_grade_min_info_title">Minimum to pass</string>
+    <string name="edit_type_grade_min_info_message">Represents the minimum grade needed to pass with this scale. If left empty, half of the maximum grade is used.</string>
+    <string name="edit_type_grade_min_info_cd">Minimum to pass information</string>
+    <string name="edit_type_grade_name_placeholder">Scale name (e.g. Base 5)</string>
+    <string name="edit_type_grade_max_placeholder">Maximum grade (e.g. 5)</string>
+    <string name="edit_type_grade_min_placeholder">Minimum to pass (optional)</string>
+
+    <!-- Initial Config -->
+    <string name="onboarding_welcome_title">Let\'s set up your experience!</string>
+    <string name="onboarding_welcome_desc">All of these settings can be changed anytime from the Settings page.</string>
+    <string name="onboarding_type_grade_title">Grading scale</string>
+    <string name="onboarding_type_grade_desc">Select the scale used to grade courses at your institution.</string>
+    <string name="onboarding_min_pass_title">Is there a minimum to pass?</string>
+    <string name="onboarding_min_pass_desc">Represents the minimum accumulated grade required to pass a course.</string>
+    <string name="onboarding_direct_pct_title">Are your grades based on percentages?</string>
+    <string name="onboarding_direct_pct_desc" formatted="false">Directly adds the percentages earned on each assignment (e.g. 8% out of 10% possible) instead of using the standard grading scale.</string>
+    <string name="onboarding_rounding_title">Are final grades rounded?</string>
+    <string name="onboarding_rounding_desc">Rounds the final grade of a completed course to the nearest whole number (e.g. 8.6 becomes 9), affecting your overall average.</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_finish">Finish</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_skip">Skip</string>
+
+    <!-- Config Screen -->
+    <string name="config_theme_title">Theme</string>
+    <string name="config_theme_system">Use system theme</string>
+    <string name="config_theme_light">Light Theme</string>
+    <string name="config_theme_dark">Dark Theme</string>
+    <string name="config_palette_button">Color palette</string>
+    <string name="config_language_title">Language</string>
+    <string name="config_language_system">System language</string>
+    <string name="config_language_spanish">Español</string>
+    <string name="config_language_english">English</string>
+    <string name="config_type_grade_title">Grading scale</string>
+    <string name="config_round_average">Round average for finished courses</string>
+    <string name="config_direct_percentage">Use cumulative percentage as grade</string>
+    <string name="config_sound_effects">Sound effects</string>
+    <string name="config_rate_app">Enjoying the app? Rate us!</string>
+    <string name="config_report_bug">Report a bug or suggestion</string>
+    <string name="config_delete_all">Delete all app data</string>
+    <string name="config_reset_launch_count">Reset launch count (dev)</string>
+    <string name="config_reset_launch_count_toast">Launch count reset to 0</string>
+    <string name="config_version">Grader %1$s</string>
+    <string name="config_credits">Created by @DanielCarrenoMar in collaboration with @Kobalt09, @Queik5450, @Bloodbay8 and @davijuan69</string>
+
+    <!-- Theme Palette Screen -->
+    <string name="palette_title">Color palette</string>
+    <string name="palette_copy_to_custom">Copy to custom</string>
+    <string name="palette_reset_custom">Reset custom</string>
+    <string name="palette_preview">Preview</string>
+    <string name="palette_chip_primary">Primary</string>
+    <string name="palette_chip_secondary">Secondary</string>
+    <string name="palette_chip_pass">Pass</string>
+    <string name="palette_chip_warning">Warning</string>
+    <string name="palette_chip_error">Error</string>
+    <string name="palette_presets_section">Predefined templates</string>
+    <string name="palette_preset_default">Grader (Default)</string>
+    <string name="palette_preset_ocean">Ocean</string>
+    <string name="palette_preset_forest">Forest</string>
+    <string name="palette_preset_sunset">Sunset</string>
+    <string name="palette_preset_rose">Rose</string>
+    <string name="palette_preset_monochrome">Monochrome</string>
+    <string name="palette_custom_title">Custom palette</string>
+    <string name="palette_token_editor_title">Token editor</string>
+    <string name="palette_token_editor_subtitle">Tap any color to customize it</string>
+    <string name="palette_group_brand">Primary &amp; Secondary</string>
+    <string name="palette_group_states">States</string>
+    <string name="palette_group_light_bg">Light backgrounds</string>
+    <string name="palette_group_dark_bg">Dark backgrounds</string>
+    <string name="palette_group_surfaces">Surfaces &amp; Shadows</string>
+    <string name="palette_group_neutrals">Neutrals</string>
+    <string name="palette_hex_label">HEX (#RRGGBB)</string>
+
+    <!-- Errors & Validation -->
+    <string name="error_unknown">Unknown error</string>
+    <string name="error_validation">Validation error</string>
+    <string name="error_weighting_overflow" formatted="false">Grade weights exceed 100%</string>
+    <string name="error_grade_range">Grade (%1$s) must be between 0 and %2$s.</string>
+    <string name="error_grade_invalid_number">Grade must be a valid number.</string>
+    <string name="error_percentage_invalid_number">Percentage must be a valid number.</string>
+    <string name="error_select_course">Select a course</string>
+    <string name="error_loading_type_grade">Loading grading scale</string>
+    <string name="error_save_in_progress">Save in progress</string>
+    <string name="error_saving_grade">Error saving grade</string>
+    <string name="error_saving_subgrade">Error saving sub-grade</string>
+    <string name="error_deleting_subgrades">Error deleting sub-grades</string>
+    <string name="error_updating_grade">Error updating grade</string>
+    <string name="error_weight_positive">Weight must be greater than 0</string>
+    <string name="error_no_courses_to_transfer">No courses to transfer</string>
+    <string name="error_scale_not_found">Selected scale was not found.</string>
+    <string name="error_scale_at_least_one">At least one grading scale must exist.</string>
+    <string name="error_deleting_scale">Error deleting scale.</string>
+    <string name="error_creating_scale">Error creating scale.</string>
+    <string name="error_updating_scale">Error updating scale.</string>
+    <string name="error_cannot_delete_system_scale">System scales cannot be deleted.</string>
+    <string name="error_type_grade_name_required">Scale name is required.</string>
+    <string name="error_type_grade_max_integer">Maximum grade must be a whole number greater than 0.</string>
+    <string name="error_type_grade_max_positive">Maximum grade must be greater than 0.</string>
+    <string name="error_type_grade_min_range">Minimum to pass must be between 0 and %1$s.</string>
+</resources>

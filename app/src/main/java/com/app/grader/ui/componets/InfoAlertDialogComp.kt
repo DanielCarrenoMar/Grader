@@ -8,14 +8,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.app.grader.ui.theme.Shadow50
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.app.grader.R
+import com.app.grader.ui.theme.LocalAppColorPalette
 
 @Composable
 fun InfoAlertDialogComp(
     title: String,
     message: String,
     onDismiss: () -> Unit,
-    confirmText: String = "Entendido",
+    confirmText: String = stringResource(R.string.action_understood),
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -26,7 +29,7 @@ fun InfoAlertDialogComp(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    contentColor = Shadow50
+                    contentColor = Color(LocalAppColorPalette.current.shadow50)
                 ),
             ) {
                 Text(confirmText)

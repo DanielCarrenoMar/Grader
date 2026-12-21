@@ -24,11 +24,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.app.grader.R
+import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
@@ -45,6 +49,7 @@ fun EditTypeGradeScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     var showMinToPassInfoDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(typeGradeId) {
@@ -53,8 +58,8 @@ fun EditTypeGradeScreen(
 
     if (showMinToPassInfoDialog) {
         InfoAlertDialogComp(
-            title = "Mínimo para aprobar",
-            message = "Representa la nota mínima que se necesita para aprobar con esta escala. Si se deja vacío se usa la mitad de la nota máxima.",
+            title = stringResource(R.string.edit_type_grade_min_info_title),
+            message = stringResource(R.string.edit_type_grade_min_info_message),
             onDismiss = { showMinToPassInfoDialog = false },
         )
     }
@@ -63,7 +68,7 @@ fun EditTypeGradeScreen(
         snackbarHostState = snackbarHostState,
         title = {
             Text(
-                text = if (typeGradeId == -1) "Nueva escala" else "Editar escala",
+                text = stringResource(if (typeGradeId == -1) R.string.edit_type_grade_new_title else R.string.edit_type_grade_edit_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -73,7 +78,7 @@ fun EditTypeGradeScreen(
         },
         leadingItem = {
             ButtonState(
-                text = if (typeGradeId == -1) "Crear" else "Guardar",
+                text = stringResource(if (typeGradeId == -1) R.string.action_create else R.string.action_save),
                 isLoading = viewModel.isSaving.value,
                 modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
                 onClick = {
@@ -82,7 +87,7 @@ fun EditTypeGradeScreen(
                         onSuccess = navigateBack,
                         onError = { message ->
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar(message)
+                                snackbarHostState.showSnackbar(localizeDomainError(context, message))
                             }
                         },
                     )
@@ -101,7 +106,7 @@ fun EditTypeGradeScreen(
         ) {
             Spacer(Modifier.height(10.dp))
             EditScreenInputComp(
-                placeHolderText = "Nombre de la escala (ej. Base 5)",
+                placeHolderText = stringResource(R.string.edit_type_grade_name_placeholder),
                 value = viewModel.title.value,
                 onValueChange = viewModel::setTitle,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -111,7 +116,7 @@ fun EditTypeGradeScreen(
                 maxLines = 1,
             )
             EditScreenInputComp(
-                placeHolderText = "Nota máxima (ej. 5)",
+                placeHolderText = stringResource(R.string.edit_type_grade_max_placeholder),
                 value = viewModel.maxText.value,
                 onValueChange = viewModel::setMaxText,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -121,7 +126,7 @@ fun EditTypeGradeScreen(
                 maxLines = 1,
             )
             EditScreenInputComp(
-                placeHolderText = "Mínimo para aprobar (opcional)",
+                placeHolderText = stringResource(R.string.edit_type_grade_min_placeholder),
                 value = viewModel.minToPassText.value,
                 onValueChange = viewModel::setMinToPassText,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -134,7 +139,7 @@ fun EditTypeGradeScreen(
                         IconButton(onClick = { showMinToPassInfoDialog = true }) {
                             Icon(
                                 imageVector = AppIcons.Info,
-                                contentDescription = "Información sobre Mínimo para aprobar",
+                                contentDescription = stringResource(R.string.edit_type_grade_min_info_cd),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }

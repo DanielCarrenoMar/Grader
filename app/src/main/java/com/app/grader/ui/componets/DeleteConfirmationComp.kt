@@ -10,15 +10,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
-import com.app.grader.ui.theme.Error500
-import com.app.grader.ui.theme.Shadow50
+import com.app.grader.R
+import com.app.grader.ui.theme.LocalAppColorPalette
 
 @Composable
 fun DeleteConfirmationComp(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    description: String = "¿Realmente desea eliminar este elemento?",
+    description: String = stringResource(R.string.delete_confirm_default),
     enabled: Boolean = true,
 ) {
     AlertDialog(
@@ -28,7 +30,7 @@ fun DeleteConfirmationComp(
         },
         title = {
                     Text(
-                        text = "Eliminar",
+                        text = stringResource(R.string.action_delete),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -45,12 +47,12 @@ fun DeleteConfirmationComp(
                 onClick = onConfirm,
                 enabled = enabled,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Error500,
-                    contentColor = Shadow50
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = Color(LocalAppColorPalette.current.shadow50)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (enabled) "Eliminar" else "Eliminando...")
+                Text(stringResource(if (enabled) R.string.action_delete else R.string.action_deleting))
             }
         },
         dismissButton = {
@@ -59,10 +61,10 @@ fun DeleteConfirmationComp(
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    contentColor = Shadow50
+                    contentColor = Color(LocalAppColorPalette.current.shadow50)
                 ),
             ) {
-                Text("Cancelar")
+                Text(stringResource(R.string.action_cancel))
             }
         },
         properties = DialogProperties(dismissOnBackPress = enabled, dismissOnClickOutside = enabled)

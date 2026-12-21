@@ -39,9 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.app.grader.R
 import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconMedium
 
@@ -110,7 +112,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
             ) {
                 Icon(
                     imageVector = AppIcons.Add,
-                    contentDescription = "Agregar",
+                    contentDescription = stringResource(R.string.action_add),
                     tint = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.size(25.dp).rotate(rotation)
                 )

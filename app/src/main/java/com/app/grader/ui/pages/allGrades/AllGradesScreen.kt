@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -75,12 +76,12 @@ fun AllGradesScreen(
                 )
             },
             { showDeleteConfirmation.value = false },
-            "¿Realmente desea eliminar ${viewModel.showGrade.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.showGrade.value.title),
             enabled = !viewModel.isDeleting.value,
         )
     }
     HeaderMenu(
-        "Calificaciones",
+        stringResource(R.string.nav_grades),
         navigateToHome,
         null,
         navigateToRecord ,
@@ -165,7 +166,7 @@ fun AllGradesScreen(
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Aún no hay califaciones",
+                                text = stringResource(R.string.all_grades_empty),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }

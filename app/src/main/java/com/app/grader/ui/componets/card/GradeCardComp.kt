@@ -27,11 +27,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.app.grader.core.lib.getColorForGrade
+import com.app.grader.core.lib.gradeColor
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.chart.CircleGrade
@@ -101,7 +101,7 @@ fun GradeCardComp(
                         {
                             Text(
                                 text = suggestedGradeValue.toString(),
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                                style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.alpha(0.45f),
                                 maxLines = 1,
@@ -113,12 +113,12 @@ fun GradeCardComp(
                         keyboardType = KeyboardType.Number
                     ),
                     shape = MaterialTheme.shapes.extraLarge,
-                    textStyle = MaterialTheme.typography.labelLarge.copy(
-                        fontSize = 16.sp,
+                    textStyle = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = getColorForGrade(grade.gradeValue)
+                        unfocusedBorderColor = gradeColor(grade.gradeValue)
                     )
                 )
             } else {

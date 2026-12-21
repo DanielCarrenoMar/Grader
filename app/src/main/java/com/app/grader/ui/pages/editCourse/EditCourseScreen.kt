@@ -27,6 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
+import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
@@ -57,6 +60,7 @@ fun EditCourseScreen(
     ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var showPesoInfoDialog by remember { mutableStateOf(false) }
     LaunchedEffect(viewModel) {
@@ -72,8 +76,8 @@ fun EditCourseScreen(
 
     if (showPesoInfoDialog) {
         InfoAlertDialogComp(
-            title = "Peso",
-            message = "Representa la ponderación que tendrá en el cálculo del promedio.",
+            title = stringResource(R.string.label_weight),
+            message = stringResource(R.string.edit_course_weight_info),
             onDismiss = { showPesoInfoDialog = false }
         )
     }
@@ -82,7 +86,7 @@ fun EditCourseScreen(
         snackbarHostState = snackbarHostState,
         title = {
             Text(
-                text = "Asignatura",
+                text = stringResource(R.string.label_course),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -92,7 +96,7 @@ fun EditCourseScreen(
         },
         leadingItem = {
             ButtonState(
-                text = if (courseId == -1) "Crear" else "Guardar",
+                text = stringResource(if (courseId == -1) R.string.action_create else R.string.action_save),
                 isLoading = viewModel.isSaving.value,
                 modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
                 onClick = {
@@ -111,7 +115,7 @@ fun EditCourseScreen(
 
                     }catch (e: InvalidParameterException){
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(e.message?: "Error desconocido")
+                            snackbarHostState.showSnackbar(localizeDomainError(context, e.message))
                         }
                     }
                 }
@@ -129,7 +133,7 @@ fun EditCourseScreen(
         ) {
             Spacer(Modifier.height(10.dp))
             EditScreenInputComp(
-                placeHolderText = "Sin título",
+                placeHolderText = stringResource(R.string.label_untitled),
                 value = viewModel.showTitle.value,
                 onValueChange = {
                     viewModel.showTitle.value = it
@@ -143,7 +147,7 @@ fun EditCourseScreen(
                 maxLines = 1
             )
             EditScreenInputComp(
-                placeHolderText = "Ponderación (opcional)",
+                placeHolderText = stringResource(R.string.edit_course_weight_placeholder),
                 value = viewModel.showUc.value,
                 onValueChange = {
                     viewModel.showUc.value = it
@@ -154,14 +158,14 @@ fun EditCourseScreen(
                 suffix = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Peso",
+                            text = stringResource(R.string.label_weight),
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(start = 5.dp)
                         )
                         IconButton(onClick = { showPesoInfoDialog = true }) {
                             Icon(
                                 imageVector = AppIcons.Info,
-                                contentDescription = "Información sobre Peso",
+                                contentDescription = stringResource(R.string.edit_course_weight_info_cd),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -175,10 +179,10 @@ fun EditCourseScreen(
             } ?: viewModel.typeGradeList.value.firstOrNull()
             DropdownSelectorComp(
                 items = viewModel.typeGradeList.value,
-                selectedText = selectedTypeGrade?.title ?: "Cargando escalas...",
-                label = "Escala",
+                selectedText = selectedTypeGrade?.title ?: stringResource(R.string.edit_course_scale_loading),
+                label = stringResource(R.string.edit_course_scale_label),
                 leadingIcon = AppIcons.List,
-                contentDescription = "Seleccionar escala de calificación",
+                contentDescription = stringResource(R.string.edit_course_scale_cd),
                 itemLabel = { it.title },
                 isItemSelected = { it.id == selectedTypeGrade?.id },
                 enabled = viewModel.typeGradeList.value.isNotEmpty(),
@@ -189,7 +193,7 @@ fun EditCourseScreen(
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = navigateToTypeGrades) {
-                    Text("Administrar escalas")
+                    Text(stringResource(R.string.edit_course_manage_scales))
                 }
             }
             Spacer(modifier = Modifier.weight(1f))

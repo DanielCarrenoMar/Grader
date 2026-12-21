@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.app.grader.core.lib.getColorForGrade
+import com.app.grader.core.lib.gradeColor
 import com.app.grader.domain.types.GradeValue
 
 @Composable
@@ -25,7 +25,7 @@ fun CircleCourse(
     if (radius < 0.dp) throw IllegalArgumentException("Radius must be positive")
     if (strokeWith > radius) throw IllegalArgumentException("Stroke width must be less than radius")
 
-    val colorOnBase = getColorForGrade(gradeValue)
+    val colorOnBase = gradeColor(gradeValue)
     val textGrade = when {
         gradeValue.isBlank() -> "--"
         else -> gradeValue.toString()

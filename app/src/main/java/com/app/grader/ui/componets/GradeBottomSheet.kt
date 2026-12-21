@@ -18,15 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.app.grader.R
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.chart.CircleGrade
 import com.app.grader.ui.theme.AppIcons
-import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +58,7 @@ fun GradeBottomSheet(
                     CircleGrade(
                         gradeValue = showGrade.gradeValue,
                         radius = 25.dp,
-                        fontSize = 18.sp
+                        textStyle = MaterialTheme.typography.labelLarge,
                     )
                     Text(
                         text = showGrade.title,
@@ -94,7 +94,7 @@ fun GradeBottomSheet(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Ptos",
+                                text = stringResource(R.string.label_points_short),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.tertiary
                             )
@@ -118,14 +118,14 @@ fun GradeBottomSheet(
                     onClick = editOnClick,
                     contentColor = MaterialTheme.colorScheme.onBackground,
                     icon = AppIcons.Edit,
-                    text = "Editar"
+                    text = stringResource(R.string.action_edit)
                 )
                 HorizontalDivider(modifier = Modifier.alpha(0.5f))
                 IconCardButton(
                     onClick = deleteOnClick,
-                    contentColor = Error500,
+                    contentColor = MaterialTheme.colorScheme.error,
                     icon = AppIcons.Delete,
-                    text = "Eliminar"
+                    text = stringResource(R.string.action_delete)
                 )
                 Spacer(Modifier.height(60.dp))
             }

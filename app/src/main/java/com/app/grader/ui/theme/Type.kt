@@ -1,6 +1,5 @@
 package com.app.grader.ui.theme
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -18,8 +17,26 @@ val QuickSandsFont = FontFamily(
     Font(R.font.quicksand_light, FontWeight.Light, FontStyle.Normal),
 )
 
-// Set of Material typography styles to start with
+// Set of Material typography styles
 val Typography = Typography(
+    headlineLarge = TextStyle(
+        fontFamily = QuickSandsFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 48.sp,
+        lineHeight = 54.sp,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = QuickSandsFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = QuickSandsFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+    ),
     titleLarge = TextStyle(
         fontFamily = QuickSandsFont,
         fontWeight = FontWeight.SemiBold,
@@ -32,11 +49,17 @@ val Typography = Typography(
         fontSize = 20.sp,
         lineHeight = 24.sp,
     ),
+    titleSmall = TextStyle(
+        fontFamily = QuickSandsFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+    ),
     bodySmall = TextStyle(
         fontFamily = QuickSandsFont,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
-        lineHeight = 24.sp,
+        lineHeight = 20.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = QuickSandsFont,

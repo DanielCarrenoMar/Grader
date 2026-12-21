@@ -1,12 +1,11 @@
 package com.app.grader.core.lib
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.types.GradeValue
-import com.app.grader.ui.theme.Error500
-import com.app.grader.ui.theme.Neutral100
-import com.app.grader.ui.theme.SuccessLight
-import com.app.grader.ui.theme.Warning
+import com.app.grader.ui.theme.LocalAppColorPalette
 
 fun interpolateColors(colors: List<Color>, fraction: Float): Color {
     require(colors.isNotEmpty()) { "Color list must not be empty" }
@@ -29,16 +28,28 @@ fun interpolatedColor(fraction: Float, start: Color, end: Color): Color {
     return lerp(start, end, fraction.coerceIn(0f, 1f))
 }
 
-fun getColorForGrade(gradeValue: GradeValue): Color {
-    if (gradeValue.isBlank()) return Neutral100
+fun getColorForGrade(
+    gradeValue: GradeValue,
+    palette: AppColorPalette = AppColorPalette.default(),
+): Color {
+    if (gradeValue.isBlank()) return Color(palette.neutral100)
 
-    return  interpolateColors(
+    val warning = Color(palette.warning)
+    val error = Color(palette.error500)
+    val success = Color(palette.successLight)
+
+    return interpolateColors(
         listOf(
-            interpolatedColor(0.55f, Warning, Error500),
-            Warning,
-            interpolatedColor(0.20f, SuccessLight, Warning),
-            SuccessLight
+            interpolatedColor(0.55f, warning, error),
+            warning,
+            interpolatedColor(0.20f, success, warning),
+            success
         ),
         gradeValue.getGradeRating()
     )
+}
+
+@Composable
+fun gradeColor(gradeValue: GradeValue): Color {
+    return getColorForGrade(gradeValue, LocalAppColorPalette.current)
 }

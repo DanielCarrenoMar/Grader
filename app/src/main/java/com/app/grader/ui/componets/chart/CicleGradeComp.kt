@@ -10,26 +10,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.app.grader.core.lib.getColorForGrade
+import com.app.grader.core.lib.gradeColor
 import com.app.grader.domain.types.GradeValue
 
 @Composable
 fun CircleGrade(
     modifier: Modifier = Modifier,
     gradeValue: GradeValue,
-    fontSize: TextUnit = 16.sp,
+    textStyle: TextStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+    symbolTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
     radius: Dp = 40.dp,
     isPercentage: Boolean = false,
     suggestedGradeValue: GradeValue? = null,
 ) {
     if (radius < 0.dp) throw IllegalArgumentException("Radius must be positive")
 
-    val colorOnBase = getColorForGrade(gradeValue)
+    val colorOnBase = gradeColor(gradeValue)
     val isShowingSuggestion = gradeValue.isBlank() && suggestedGradeValue != null
     val textGrade = when {
         isShowingSuggestion -> suggestedGradeValue.toString()
@@ -57,16 +58,15 @@ fun CircleGrade(
         ) {
             Text(
                 textGrade,
-                style = MaterialTheme.typography.labelLarge,
+                style = textStyle,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.surface,
-                fontSize = fontSize
             )
             if (showPercentageSymbol) {
                 Text(
                     text = "%",
+                    style = symbolTextStyle,
                     color = MaterialTheme.colorScheme.surface,
-                    fontSize = fontSize * 0.65f
                 )
             }
         }

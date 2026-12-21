@@ -21,9 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.app.grader.R
 import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
@@ -61,7 +61,7 @@ fun InfoSemesterCard(
 
     if (showChartDetail) {
         LineChartDetailBottomSheet(
-            title = "Detalle de progresión",
+            title = stringResource(R.string.chart_progression_detail_title),
             points = detailPoints,
             deltaSuffix = "%",
             onDismiss = { showChartDetail = false },
@@ -86,7 +86,7 @@ fun InfoSemesterCard(
                         iconName = "chart mixed",
                         iconId = R.drawable.chart_mixed
                     ) {
-                        Text(text = "Progresión", style = MaterialTheme.typography.labelLarge)
+                        Text(text = stringResource(R.string.card_progression), style = MaterialTheme.typography.labelLarge)
                     }
                     Box(
                         modifier = Modifier
@@ -103,7 +103,7 @@ fun InfoSemesterCard(
                             Modifier.fillMaxSize()
                         )
                         else Text(
-                            text = "No hay calificaciones",
+                            text = stringResource(R.string.card_no_grades),
                             style = MaterialTheme.typography.titleSmall
                         )
                     }
@@ -118,12 +118,11 @@ fun InfoSemesterCard(
                     ) {
                         Text(
                             text = if (average.isNotBlank()) average.toString() else "--",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.secondary,
-                            fontSize = 32.sp,
                         )
                         Text(
-                            text = "Tu Promedio",
+                            text = stringResource(R.string.card_your_average),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -140,7 +139,7 @@ fun InfoSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = if (coursesLength == 1) " asignatura" else " asignaturas",
+                    text = " " + stringResource(if (coursesLength == 1) R.string.label_course_singular else R.string.label_course_plural),
                     modifier = Modifier
                         .padding(start = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -154,7 +153,7 @@ fun InfoSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Peso",
+                    text = stringResource(R.string.label_weight),
                     modifier = Modifier
                         .padding(start = 4.dp),
                     style = MaterialTheme.typography.bodySmall,

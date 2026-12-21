@@ -35,6 +35,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,12 +44,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.app.grader.R
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.types.GradeValue
+import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.DeleteConfirmationComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.theme.AppIcons
-import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 import kotlinx.coroutines.launch
 
@@ -60,6 +63,7 @@ fun TypeGradesScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var pendingDelete by remember { mutableStateOf<TypeGradeModel?>(null) }
@@ -78,12 +82,12 @@ fun TypeGradesScreen(
                     onSuccess = { pendingDelete = null },
                     onError = { message ->
                         pendingDelete = null
-                        coroutineScope.launch { snackbarHostState.showSnackbar(message) }
+                        coroutineScope.launch { snackbarHostState.showSnackbar(localizeDomainError(context, message)) }
                     },
                 )
             },
             onDismiss = { pendingDelete = null },
-            description = "Las asignaturas que usen \"${target.title}\" se cambiarán a la escala predeterminada del sistema.",
+            description = stringResource(R.string.type_grades_delete_confirm, target.title),
             enabled = !viewModel.isDeleting.value,
         )
     }
@@ -92,7 +96,7 @@ fun TypeGradesScreen(
         snackbarHostState = snackbarHostState,
         title = {
             Text(
-                text = "Escalas de calificación",
+                text = stringResource(R.string.type_grades_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -149,7 +153,7 @@ fun TypeGradesScreen(
             ) {
                 Icon(
                     imageVector = AppIcons.Add,
-                    contentDescription = "Crear escala",
+                    contentDescription = stringResource(R.string.type_grades_create_cd),
                     modifier = Modifier.size(IconLarge),
                 )
             }
@@ -200,23 +204,24 @@ private fun TypeGradeItemCard(
                     )
                     if (isDefault) {
                         ScaleBadge(
-                            text = "Predeterminada",
+                            text = stringResource(R.string.type_grades_default_badge),
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     if (typeGrade.isFromSystem) {
                         ScaleBadge(
-                            text = "Sistema",
+                            text = stringResource(R.string.type_grades_system_badge),
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                val minText = typeGrade.minToPass?.let(GradeValue::formatText) ?: "${GradeValue.formatText(typeGrade.max / 2.0)} (por defecto)"
+                val minText = typeGrade.minToPass?.let(GradeValue::formatText)
+                    ?: stringResource(R.string.type_grades_default_min_suffix, GradeValue.formatText(typeGrade.max / 2.0))
                 Text(
-                    text = "Rango: 0 - ${typeGrade.max}  •  Mínimo: $minText",
+                    text = stringResource(R.string.type_grades_range_summary, typeGrade.max, minText),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -227,15 +232,15 @@ private fun TypeGradeItemCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         imageVector = AppIcons.Edit,
-                        contentDescription = "Editar escala",
+                        contentDescription = stringResource(R.string.type_grades_edit_cd),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
                         imageVector = AppIcons.Delete,
-                        contentDescription = "Eliminar escala",
-                        tint = Error500,
+                        contentDescription = stringResource(R.string.type_grades_delete_cd),
+                        tint = MaterialTheme.colorScheme.error,
                     )
                 }
             }

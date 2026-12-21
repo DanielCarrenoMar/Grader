@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.app.grader.R
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
@@ -47,7 +49,7 @@ fun EditSemesterScreen(
     HeaderBack(
         title = {
             Text(
-                text = "Registro",
+                text = stringResource(R.string.label_record),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -57,7 +59,7 @@ fun EditSemesterScreen(
         },
         leadingItem = {
             ButtonState(
-                text = if (semesterId == -1) "Crear" else "Guardar",
+                text = stringResource(if (semesterId == -1) R.string.action_create else R.string.action_save),
                 isLoading = viewModel.isSaving.value,
                 modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
                 onClick = {
@@ -81,7 +83,7 @@ fun EditSemesterScreen(
         ) {
             Spacer(Modifier.height(10.dp))
             EditScreenInputComp(
-                placeHolderText = "Agregar título (opcional)",
+                placeHolderText = stringResource(R.string.edit_grade_title_placeholder),
                 value = viewModel.showTitle.value,
                 onValueChange = {
                     viewModel.showTitle.value = it

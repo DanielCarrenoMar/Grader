@@ -23,9 +23,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.app.grader.R
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.ui.componets.chart.CircleCourse
 import com.app.grader.ui.theme.AppIcons
@@ -83,7 +85,7 @@ fun CurrentRecordSemesterCard(
                             onClick = { onTransfer();expanded = false },
                             text = {
                                 Text(
-                                    "Guardar en el registro",
+                                    stringResource(R.string.record_save_to_record),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.primary
@@ -111,7 +113,7 @@ fun CurrentRecordSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = if (semester.size == 1) " asignatura" else " asignaturas",
+                    text = " " + stringResource(if (semester.size == 1) R.string.label_course_singular else R.string.label_course_plural),
                     modifier = Modifier
                         .padding(start = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
@@ -125,7 +127,7 @@ fun CurrentRecordSemesterCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Peso",
+                    text = stringResource(R.string.label_weight),
                     modifier = Modifier
                         .padding(start = 4.dp),
                     style = MaterialTheme.typography.bodySmall,

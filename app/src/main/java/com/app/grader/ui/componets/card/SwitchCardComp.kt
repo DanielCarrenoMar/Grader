@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 
 @Composable
@@ -34,8 +33,8 @@ fun SwitchCardComp(
         colors = CardColors(
             containerColor = Color.Transparent,
             contentColor = contentColor,
-            disabledContainerColor = Error500,
-            disabledContentColor = Error500
+            disabledContainerColor = MaterialTheme.colorScheme.error,
+            disabledContentColor = MaterialTheme.colorScheme.error
         )
     ) {
         Row(

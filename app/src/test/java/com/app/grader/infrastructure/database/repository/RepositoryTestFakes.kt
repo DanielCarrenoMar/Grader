@@ -1,6 +1,11 @@
 package com.app.grader.infrastructure.database.repository
 
+import com.app.grader.domain.model.AppColorPalette
+import com.app.grader.domain.model.PalettePreset
 import com.app.grader.domain.repository.AppConfigRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.app.grader.domain.types.ThemeType
 import com.app.grader.infrastructure.database.dao.CalculatedCourse
 import com.app.grader.infrastructure.database.dao.CalculatedGrade
@@ -160,6 +165,15 @@ internal class FakeTypeGradeDao : TypeGradeDao {
 
 internal class FakeAppConfigRepository : AppConfigRepository {
     private var storedThemeType: ThemeType = ThemeType.SYSTEM_DEFAULT
+    private val _themeTypeFlow = MutableStateFlow(storedThemeType)
+    override val themeTypeFlow: StateFlow<ThemeType> = _themeTypeFlow.asStateFlow()
+
+    private var storedSelectedPaletteId: String = PalettePreset.DEFAULT.id
+    private var storedCustomPalette: AppColorPalette = AppColorPalette.default()
+    private val _colorPaletteFlow = MutableStateFlow(AppColorPalette.default())
+    override val colorPaletteFlow: StateFlow<AppColorPalette> = _colorPaletteFlow.asStateFlow()
+
+    private var storedLanguageTag: String = ""
     private var storedRoundFinalCourseAverage: Boolean = false
     private var storedSoundEffectsEnabled: Boolean = true
     private var storedDefaultTypeGradeId: Int = 1
@@ -173,6 +187,34 @@ internal class FakeAppConfigRepository : AppConfigRepository {
     override fun getTypeTheme(): ThemeType = storedThemeType
     override fun setTypeTheme(themeType: ThemeType) {
         storedThemeType = themeType
+        _themeTypeFlow.value = themeType
+    }
+
+    override fun getSelectedPaletteId(): String = storedSelectedPaletteId
+    override fun setSelectedPaletteId(paletteId: String) {
+        storedSelectedPaletteId = paletteId
+        _colorPaletteFlow.value = getActiveColorPalette()
+    }
+
+    override fun getCustomColorPalette(): AppColorPalette = storedCustomPalette
+    override fun setCustomColorPalette(palette: AppColorPalette) {
+        storedCustomPalette = palette
+        if (storedSelectedPaletteId == PalettePreset.CUSTOM_ID) {
+            _colorPaletteFlow.value = palette
+        }
+    }
+
+    override fun getActiveColorPalette(): AppColorPalette {
+        return if (storedSelectedPaletteId == PalettePreset.CUSTOM_ID) {
+            storedCustomPalette
+        } else {
+            PalettePreset.fromId(storedSelectedPaletteId)?.palette ?: AppColorPalette.default()
+        }
+    }
+
+    override fun getLanguageTag(): String = storedLanguageTag
+    override fun setLanguageTag(languageTag: String) {
+        storedLanguageTag = languageTag
     }
 
     override fun isRoundFinalCourseAverage(): Boolean = storedRoundFinalCourseAverage

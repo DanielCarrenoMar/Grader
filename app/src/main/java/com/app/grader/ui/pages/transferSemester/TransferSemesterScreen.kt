@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,7 @@ fun TransferSemesterScreen(
     HeaderBack(
         title = {
             Text(
-                text = "Registro",
+                text = stringResource(R.string.label_record),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -61,7 +62,7 @@ fun TransferSemesterScreen(
         },
         leadingItem = {
             ButtonState(
-                text = "Guardar",
+                text = stringResource(R.string.action_save),
                 isLoading = viewModel.isTransferring.value || viewModel.isSaving.value,
                 modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
                 onClick = {
@@ -84,7 +85,7 @@ fun TransferSemesterScreen(
             item {
                 Spacer(Modifier.height(10.dp))
                 EditScreenInputComp(
-                    placeHolderText = "Sin título",
+                    placeHolderText = stringResource(R.string.label_untitled),
                     value = viewModel.showTitle.value,
                     onValueChange = {
                         viewModel.showTitle.value = it
@@ -107,7 +108,7 @@ fun TransferSemesterScreen(
                         iconName = "star",
                         iconId = R.drawable.star
                     ) {
-                        Text(text = "Asignaturas que se transferiran", style = MaterialTheme.typography.labelLarge)
+                        Text(text = stringResource(R.string.transfer_courses_heading), style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 Spacer(Modifier.height(25.dp))

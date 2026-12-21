@@ -32,14 +32,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
+import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.SemesterModel
@@ -73,6 +75,7 @@ fun RecordScreen(
     val showDeleteConfirmation = remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(viewModel) {
@@ -92,13 +95,13 @@ fun RecordScreen(
                 }
             },
             { showDeleteConfirmation.value = false },
-            "¿Realmente desea eliminar ${viewModel.deleteSemester.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.deleteSemester.value.title),
             enabled = !viewModel.isDeleting.value,
         )
     }
 
     HeaderMenu(
-        "Registros Académicos",
+        stringResource(R.string.nav_records),
         navigateToHome,
         navigateToAllGrades,
         null,
@@ -148,7 +151,7 @@ fun RecordScreen(
             } else {
                 item {
                     CurrentRecordSemesterCard(
-                        viewModel.currentSemester.value,
+                        viewModel.currentSemester.value.copy(title = stringResource(R.string.label_current_record)),
                         onClick =  { navigateToHome() },
                         onTransfer =  {
                             try {
@@ -156,7 +159,7 @@ fun RecordScreen(
                                 navigateToTransferSemester()
                             } catch (e: InvalidParameterException) {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(e.message ?: "Error desconocido")
+                                    snackbarHostState.showSnackbar(localizeDomainError(context, e.message))
                                 }
                             }
                         }
@@ -172,12 +175,12 @@ fun RecordScreen(
                             if (viewModel.isTransferring.value) return@RecordSemesterCard
                             if (semester.size == 0) {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("No puedes transferir un registro vacío")
+                                    snackbarHostState.showSnackbar(context.getString(R.string.record_cannot_transfer_empty))
                                 }
                                 return@RecordSemesterCard
                             } else if (viewModel.currentSemester.value.size != 0) {
                                 coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("Debes vaciar el registro actual primero")
+                                    snackbarHostState.showSnackbar(context.getString(R.string.record_empty_current_first))
                                 }
                                 return@RecordSemesterCard
                             }
@@ -196,11 +199,11 @@ fun RecordScreen(
         FloatingMenuComp(
             listOf(
                 FloatingMenuCompItem(
-                    "Crear nuevo",
+                    stringResource(R.string.record_create_new),
                     AppIcons.Star
                 ) { navigateToEditSemester(-1) },
                 FloatingMenuCompItem(
-                    "Guardar semestre actual",
+                    stringResource(R.string.record_save_current_semester),
                     AppIcons.GraduationCap
                 ) {
                     try {
@@ -208,7 +211,7 @@ fun RecordScreen(
                         navigateToTransferSemester()
                     } catch (e: InvalidParameterException) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(e.message ?: "Error desconocido")
+                            snackbarHostState.showSnackbar(localizeDomainError(context, e.message))
                         }
                     }
                 },
@@ -246,7 +249,7 @@ fun InfoRecordCard(
 
     if (showChartDetail) {
         LineChartDetailBottomSheet(
-            title = "Evolución del historial",
+            title = stringResource(R.string.chart_record_evolution_title),
             points = detailPoints,
             onDismiss = { showChartDetail = false },
         )
@@ -263,7 +266,7 @@ fun InfoRecordCard(
                 iconName = "chart mixed",
                 iconId = R.drawable.chart_mixed
             ) {
-                Text(text = "Promedio Final", style = MaterialTheme.typography.labelLarge)
+                Text(text = stringResource(R.string.record_final_average), style = MaterialTheme.typography.labelLarge)
             }
             Column(
                 modifier = Modifier
@@ -274,9 +277,8 @@ fun InfoRecordCard(
             ) {
                 Text(
                     text = if (average.isNotBlank()) average.toString() else "--",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.secondary,
-                    fontSize = 48.sp,
                 )
                 Box(
                     modifier = Modifier
@@ -305,7 +307,7 @@ fun InfoRecordCard(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = if (coursesLength == 1) " asignatura" else " asignaturas",
+                        text = " " + stringResource(if (coursesLength == 1) R.string.label_course_singular else R.string.label_course_plural),
                         modifier = Modifier
                             .padding(start = 2.dp),
                         style = MaterialTheme.typography.bodySmall,
@@ -319,7 +321,7 @@ fun InfoRecordCard(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Peso",
+                        text = stringResource(R.string.label_weight),
                         modifier = Modifier
                             .padding(start = 4.dp),
                         style = MaterialTheme.typography.bodySmall,

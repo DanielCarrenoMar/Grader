@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -118,7 +119,7 @@ fun CourseScreen(
                 )
             },
             { showDeleteGradeConfirmation = false },
-            "¿Realmente desea eliminar ${viewModel.showGrade.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.showGrade.value.title),
             enabled = !viewModel.isDeletingGrade.value,
         )
     }
@@ -129,14 +130,14 @@ fun CourseScreen(
                 viewModel.deleteSelf(navigateBack)
             },
             { showDeleteSelfConfirmation = false },
-            "¿Realmente desea eliminar ${viewModel.course.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.course.value.title),
             enabled = !viewModel.isDeletingCourse.value,
         )
     }
     if (showQuickEditInfoDialog) {
         InfoAlertDialogComp(
-            title = "Edición rápida",
-            message = "Mantén pulsada una calificación para entrar en edición rápida.",
+            title = stringResource(R.string.course_quick_edit_title),
+            message = stringResource(R.string.course_quick_edit_message),
             onDismiss = { showQuickEditInfoDialog = false }
         )
     }
@@ -167,11 +168,11 @@ fun CourseScreen(
             navigateBack()
         },
         actions = listOf(
-            MenuAction("Editar") {
+            MenuAction(stringResource(R.string.action_edit)) {
                 viewModel.deactivateCalculationMode()
                 navigateToEditCourse(-1, courseId)
             },
-            MenuAction("Eliminar") { showDeleteSelfConfirmation = true },
+            MenuAction(stringResource(R.string.action_delete)) { showDeleteSelfConfirmation = true },
         )
     ) { innerPadding ->
         Box(
@@ -216,7 +217,7 @@ fun CourseScreen(
                             iconId = R.drawable.book
                         ) {
                             Text(
-                                text = "Calificaciones",
+                                text = stringResource(R.string.nav_grades),
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Spacer(Modifier.width(6.dp))
@@ -235,7 +236,7 @@ fun CourseScreen(
                                     modifier = Modifier.height(36.dp),
                                 ) {
                                     Text(
-                                        text = "Guardar",
+                                        text = stringResource(R.string.action_save),
                                         style = MaterialTheme.typography.labelMedium,
                                     )
                                 }
@@ -264,7 +265,7 @@ fun CourseScreen(
                                         IconButton(onClick = { viewModel.toggleCalculationMode() }) {
                                             Icon(
                                                 imageVector = AppIcons.Question,
-                                                contentDescription = "Calcular cuánto me falta para aprobar",
+                                                contentDescription = stringResource(R.string.course_needed_grades_cd),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -284,7 +285,7 @@ fun CourseScreen(
                                                     shadowElevation = 4.dp,
                                                 ) {
                                                     Text(
-                                                        text = "¿Cuánto me falta para aprobar?",
+                                                        text = stringResource(R.string.course_needed_grades_prompt),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.Medium,
                                                         color = MaterialTheme.colorScheme.primary,
@@ -299,7 +300,7 @@ fun CourseScreen(
                                 IconButton(onClick = { showQuickEditInfoDialog = true }) {
                                     Icon(
                                         imageVector = AppIcons.Info,
-                                        contentDescription = "Información sobre Edición rápida",
+                                        contentDescription = stringResource(R.string.course_quick_edit_info_cd),
                                         tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -333,7 +334,7 @@ fun CourseScreen(
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 Text(
-                                    text = "Aún no hay calificaciones",
+                                    text = stringResource(R.string.all_grades_empty),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -386,15 +387,16 @@ fun CourseScreen(
                 )
             }
         }
+        val fullPercentageMsg = stringResource(R.string.course_grades_full_percentage)
         if (!viewModel.isEditingGrade.value) {
             FloatingMenuComp(
                 listOf(
-                    FloatingMenuCompItem("Calificación", AppIcons.Star) {
+                    FloatingMenuCompItem(stringResource(R.string.label_grade), AppIcons.Star) {
                         if (viewModel.totalPercentage.value.getPercentage() < 100.0) {
                             viewModel.deactivateCalculationMode()
                             navigateToEditGrade(viewModel.course.value.semesterId ?: -1, courseId, -1)
                         } else coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Los porcentajes de las calificaciones ya suman 100%")
+                            snackbarHostState.showSnackbar(fullPercentageMsg)
                         }
                     },
                 )
@@ -432,7 +434,7 @@ fun InfoCourseCard(
                 iconName = "chart pie",
                 iconId = R.drawable.chart_pie
             ) {
-                Text(text = "Promedio", style = MaterialTheme.typography.labelLarge)
+                Text(text = stringResource(R.string.course_average), style = MaterialTheme.typography.labelLarge)
             }
             Row(
                 modifier = Modifier
@@ -463,7 +465,7 @@ fun InfoCourseCard(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (isDirectPercentage) "%. Acumulado" else "Ptos. Acumulados",
+                                    text = stringResource(if (isDirectPercentage) R.string.course_accumulated_pct else R.string.course_accumulated_pts),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.tertiary
                                 )
@@ -478,7 +480,7 @@ fun InfoCourseCard(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (isDirectPercentage) "%. Por Evaluar" else "Ptos. Por Evaluar",
+                                    text = stringResource(if (isDirectPercentage) R.string.course_pending_pct else R.string.course_pending_pts),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.secondary
                                 )
@@ -496,7 +498,7 @@ fun InfoCourseCard(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Peso",
+                            text = stringResource(R.string.label_weight),
                             modifier = Modifier
                                 .padding(start = 8.dp),
                             style = MaterialTheme.typography.bodySmall,

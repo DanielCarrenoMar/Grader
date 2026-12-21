@@ -38,11 +38,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.app.grader.R
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.pages.config.SelectorCard
@@ -118,13 +120,13 @@ private fun WelcomePage() {
     ) {
         Icon(
             imageVector = AppIcons.Settings,
-            contentDescription = "Configuración",
+            contentDescription = stringResource(R.string.nav_settings),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(80.dp)
         )
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "¡Configuremos tu experiencia!",
+            text = stringResource(R.string.onboarding_welcome_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Left,
@@ -133,7 +135,7 @@ private fun WelcomePage() {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "Todas estas configuraciones se pueden modificar en cualquier momento desde la página de Ajustes.",
+            text = stringResource(R.string.onboarding_welcome_desc),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Left,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -146,11 +148,11 @@ private fun WelcomePage() {
 private fun TypeGradePage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
         icon = AppIcons.List,
-        title = "Tipo de calificación",
-        description = "Selecciona en base a qué número se entrega la nota de las asignaturas en tu institución.",
+        title = stringResource(R.string.onboarding_type_grade_title),
+        description = stringResource(R.string.onboarding_type_grade_desc),
     ) {
         SelectorCard(
-            title = "Tipo de calificación",
+            title = stringResource(R.string.onboarding_type_grade_title),
             items = viewModel.typeGradeList.value.map { SelectorItem(it.title, it.id.toString()) },
             current = viewModel.selectedTypeGradeId.intValue.toString(),
             onSelect = { viewModel.setSelectedTypeGradeId(it.toInt()) },
@@ -166,11 +168,11 @@ private fun MinToPassPage(viewModel: InitialConfigViewModel) {
 
     StepPageLayout(
         icon = AppIcons.Check,
-        title = "¿Hay un mínimo para aprobar?",
-        description = "Representa la nota mínima que se necesita acumulada para aprobar la asignatura.",
+        title = stringResource(R.string.onboarding_min_pass_title),
+        description = stringResource(R.string.onboarding_min_pass_desc),
     ) {
         EditScreenInputComp(
-            placeHolderText = "Mínimo para aprobar (opcional)",
+            placeHolderText = stringResource(R.string.edit_type_grade_min_placeholder),
             value = viewModel.minToPassInput.value,
             onValueChange = viewModel::setMinToPass,
             leadingIcon = AppIcons.Check,
@@ -186,8 +188,8 @@ private fun MinToPassPage(viewModel: InitialConfigViewModel) {
 private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
         icon = AppIcons.Layers,
-        title = "¿Tus calificaciones se basan en porcentajes?",
-        description = "Suma directamente los porcentajes que ganas en cada tarea (ej. sacas 8% de un 10% posible) en lugar de usar la escala de notas habitual."
+        title = stringResource(R.string.onboarding_direct_pct_title),
+        description = stringResource(R.string.onboarding_direct_pct_desc)
     ) {
         SwitchCardComp(
             checked = viewModel.isDirectPercentage.value,
@@ -195,7 +197,7 @@ private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurface,
             icon = AppIcons.Layers,
-            text = "Usar porcentaje acumulativo como calificación",
+            text = stringResource(R.string.config_direct_percentage),
         )
     }
 }
@@ -204,8 +206,8 @@ private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
 private fun RoundingPage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
         icon = AppIcons.Round,
-        title = "¿Se redondean las notas finales?",
-        description = "Ajusta la nota definitiva de la materia al número entero más cercano (ej. de 8.6 pasa a 9), lo que cambia tu promedio general.",
+        title = stringResource(R.string.onboarding_rounding_title),
+        description = stringResource(R.string.onboarding_rounding_desc),
     ) {
         SwitchCardComp(
             checked = viewModel.isRoundFinalCourseAverage.value,
@@ -213,7 +215,7 @@ private fun RoundingPage(viewModel: InitialConfigViewModel) {
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurface,
             icon = AppIcons.Round,
-            text = "Redondear promedio para asignaturas finalizadas",
+            text = stringResource(R.string.config_round_average),
         )
     }
 }
@@ -290,11 +292,13 @@ private fun NavigationButtons(
             modifier = Modifier.fillMaxWidth().height(50.dp),
         ) {
             Text(
-                text = when {
-                    isFirstPage -> "Comenzar"
-                    isLastPage -> "Finalizar"
-                    else -> "Siguiente"
-                }
+                text = stringResource(
+                    when {
+                        isFirstPage -> R.string.onboarding_start
+                        isLastPage -> R.string.onboarding_finish
+                        else -> R.string.onboarding_next
+                    }
+                )
             )
         }
 
@@ -306,14 +310,14 @@ private fun NavigationButtons(
         ) {
             if (!isFirstPage) {
                 OutlinedButton(onClick = onPrevious) {
-                    Text("Atrás")
+                    Text(stringResource(R.string.onboarding_back))
                 }
             } else {
                 Spacer(Modifier.width(1.dp))
             }
 
             TextButton(onClick = onSkip) {
-                Text("Omitir")
+                Text(stringResource(R.string.onboarding_skip))
             }
         }
     }

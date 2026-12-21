@@ -14,13 +14,16 @@ import com.composables.icons.lucide.GraduationCap
 import com.composables.icons.lucide.Heart
 import com.composables.icons.lucide.House
 import com.composables.icons.lucide.Info
+import com.composables.icons.lucide.Languages
 import com.composables.icons.lucide.Layers
 import com.composables.icons.lucide.List
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Menu
 import com.composables.icons.lucide.Moon
+import com.composables.icons.lucide.Palette
 import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.Plus
+import com.composables.icons.lucide.RotateCcw
 import com.composables.icons.lucide.Settings
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.StarHalf
@@ -48,10 +51,13 @@ object AppIcons {
     val Heart: ImageVector = Lucide.Heart
     val Home: ImageVector = Lucide.House
     val Info: ImageVector = Lucide.Info
+    val Languages: ImageVector = Lucide.Languages
     val Layers: ImageVector = Lucide.Layers
     val Moon: ImageVector = Lucide.Moon
+    val Palette: ImageVector = Lucide.Palette
     val Edit: ImageVector = Lucide.Pencil
     val Add: ImageVector = Lucide.Plus
+    val Reset: ImageVector = Lucide.RotateCcw
     val Question: ImageVector = Lucide.CircleQuestionMark
     val List: ImageVector = Lucide.List
     val Round: ImageVector = Lucide.ArrowLeftRight

@@ -47,21 +47,24 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.app.grader.R
+import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.theme.AppIcons
-import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
-import com.app.grader.ui.theme.Shadow50
+import com.app.grader.ui.theme.LocalAppColorPalette
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,6 +83,7 @@ fun EditGradeScreen(
     var descriptionFocused by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
     val activity = LocalActivity.current
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -97,7 +101,7 @@ fun EditGradeScreen(
                         if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
                             navigateBack()
                         } else if (error != null) {
-                            snackbarHostState.showSnackbar(error)
+                            snackbarHostState.showSnackbar(localizeDomainError(context, error))
                         }
                     }
                 }
@@ -109,7 +113,7 @@ fun EditGradeScreen(
                         if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
                             navigateBack()
                         } else if (error != null) {
-                            snackbarHostState.showSnackbar(error)
+                            snackbarHostState.showSnackbar(localizeDomainError(context, error))
                         }
                     }
                 }
@@ -141,7 +145,7 @@ fun EditGradeScreen(
     HeaderBack(
         title = {
             Text(
-                text = "Calificación",
+                text = stringResource(R.string.label_grade),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -151,7 +155,7 @@ fun EditGradeScreen(
         },
         leadingItem = {
             ButtonState(
-                text = if (gradeId == -1) "Crear" else "Guardar",
+                text = stringResource(if (gradeId == -1) R.string.action_create else R.string.action_save),
                 isLoading = isSubmitting,
                 modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
                 onClick = {
@@ -160,7 +164,7 @@ fun EditGradeScreen(
                         if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
                             navigateBack()
                         } else if (error != null) {
-                            snackbarHostState.showSnackbar(error)
+                            snackbarHostState.showSnackbar(localizeDomainError(context, error))
                         }
                     }
                 }
@@ -183,7 +187,7 @@ fun EditGradeScreen(
                 Spacer(Modifier.height(10.dp))
                 EditScreenInputComp(
                     enabled = uiState.subGrades.isEmpty(),
-                    placeHolderText = "Agregar calificación 0-${uiState.max}",
+                    placeHolderText = stringResource(R.string.edit_grade_placeholder_range, uiState.max),
                     value = uiState.gradeValue,
                     onValueChange = {
                         viewModel.setGrade(it)
@@ -237,7 +241,7 @@ fun EditGradeScreen(
                         .height(animatedHeight)
                         .padding(start = 5.dp)
                         .focusRequester(focusRequester),
-                    placeHolderText = "Agregar calificación",
+                    placeHolderText = stringResource(R.string.edit_grade_placeholder),
                     value = uiState.subGradeTexts.getOrNull(index).orEmpty(),
                     onValueChange = {
                         if (index in viewModel.uiState.value.subGrades.indices) viewModel.setSubGrade(
@@ -275,7 +279,7 @@ fun EditGradeScreen(
                     items = uiState.courses,
                     selectedText = uiState.course.title,
                     leadingIcon = AppIcons.GraduationCap,
-                    contentDescription = "Seleccionar asignatura",
+                    contentDescription = stringResource(R.string.edit_grade_select_course_cd),
                     itemLabel = { it.title },
                     isItemSelected = { it.id == uiState.course.id },
                     onItemSelected = { option ->
@@ -304,7 +308,7 @@ fun EditGradeScreen(
                 Spacer(modifier = Modifier.height(30.dp))
                 HorizontalDivider(modifier = Modifier.alpha(0.5f))
                 EditScreenInputComp(
-                    placeHolderText = "Agregar título (opcional)",
+                    placeHolderText = stringResource(R.string.edit_grade_title_placeholder),
                     value = uiState.title,
                     onValueChange = {
                         viewModel.setTitle(it)
@@ -324,7 +328,7 @@ fun EditGradeScreen(
                         .onFocusEvent { focusState ->
                             descriptionFocused = focusState.isFocused
                         },
-                    placeHolderText = "Agregar descripcción (opcional)",
+                    placeHolderText = stringResource(R.string.edit_grade_description_placeholder),
                     value = uiState.description,
                     onValueChange = {
                         viewModel.setDescription(it)
@@ -350,7 +354,7 @@ private fun ScaleMismatchDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Cambiar tipo de nota a $suggestedScaleTitle",
+                text = stringResource(R.string.edit_grade_scale_mismatch_title, suggestedScaleTitle),
                 style = MaterialTheme.typography.titleLarge,
             )
         },
@@ -363,29 +367,29 @@ private fun ScaleMismatchDialog(
                     onClick = onChangeCourseOnly,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        contentColor = Shadow50,
+                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
                     ),
                 ) {
-                    Text("Cambiar solo en esta asignatura")
+                    Text(stringResource(R.string.edit_grade_scale_mismatch_course_only))
                 }
                 Button(
                     onClick = onChangeAllAndDefault,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        contentColor = Shadow50,
+                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
                     ),
                 ) {
-                    Text("Cambiar para todas las asignaturas y predeterminada")
+                    Text(stringResource(R.string.edit_grade_scale_mismatch_all))
                 }
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Error500,
-                        contentColor = Shadow50,
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
                     ),
                 ) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         },

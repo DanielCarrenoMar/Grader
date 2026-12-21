@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
@@ -287,7 +288,7 @@ fun CourseCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Peso",
+                        text = stringResource(R.string.label_weight),
                         modifier = Modifier
                             .padding(start = 8.dp),
                         style = MaterialTheme.typography.bodySmall,
@@ -333,7 +334,7 @@ fun CourseCard(
                                     onClick = { onEdit();expanded = false },
                                     text = {
                                         Text(
-                                            "Editar",
+                                            stringResource(R.string.action_edit),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.primary
@@ -344,7 +345,7 @@ fun CourseCard(
                                 DropdownMenuItem(
                                     onClick = {onDelete();expanded = false},
                                     text = {
-                                        Text("Eliminar", style = MaterialTheme.typography.labelMedium,
+                                        Text(stringResource(R.string.action_delete), style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
                                     }
                                 )

@@ -28,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -64,6 +66,7 @@ fun RecordSemesterScreen(
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showDeleteSelfConfirmation by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(viewModel) {
@@ -92,7 +95,7 @@ fun RecordSemesterScreen(
                 )
             },
             { showDeleteConfirmation = false },
-            "¿Realmente desea eliminar ${viewModel.deleteCourse.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.deleteCourse.value.title),
             enabled = !viewModel.isDeleting.value,
         )
     }
@@ -100,7 +103,7 @@ fun RecordSemesterScreen(
         DeleteConfirmationComp(
             { viewModel.deleteSelf(navigateBack) },
             { showDeleteSelfConfirmation = false },
-            "¿Realmente desea eliminar ${viewModel.semester.value.title}?",
+            stringResource(R.string.delete_confirm_item, viewModel.semester.value.title),
             enabled = !viewModel.isDeletingSemester.value,
         )
     }
@@ -119,18 +122,18 @@ fun RecordSemesterScreen(
         navigateBack = navigateBack,
         actions = listOf(
             MenuAction(
-                label = "Transferir al registro actual",
+                label = stringResource(R.string.record_transfer_to_current),
                 onClick = {
                     // Guard against duplicate transfer while a transfer is in flight.
                     if (viewModel.isTransferring.value) return@MenuAction
                     if (viewModel.semester.value.size <= 0) coroutineScope.launch {
-                        snackbarHostState.showSnackbar("No puedes transferir un registro vacío")
+                        snackbarHostState.showSnackbar(context.getString(R.string.record_cannot_transfer_empty))
                         return@launch
                     }
                     viewModel.onGetSizeOfActualSemester{ size ->
                         if (size > 0) {
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Debes vaciar el registro actual primero")
+                                snackbarHostState.showSnackbar(context.getString(R.string.record_empty_current_first))
                             }
                             return@onGetSizeOfActualSemester
                         }
@@ -139,8 +142,8 @@ fun RecordSemesterScreen(
                 },
                 enabled = !viewModel.isTransferring.value,
             ),
-            MenuAction("Editar") { navigateToEditSemester(semesterId) },
-            MenuAction("Eliminar") { showDeleteSelfConfirmation = true },
+            MenuAction(stringResource(R.string.action_edit)) { navigateToEditSemester(semesterId) },
+            MenuAction(stringResource(R.string.action_delete)) { showDeleteSelfConfirmation = true },
         ),
         topAppBarColors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -208,7 +211,7 @@ fun RecordSemesterScreen(
                             )
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Aún no hay asignaturas",
+                                text = stringResource(R.string.home_empty_courses),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -238,16 +241,16 @@ fun RecordSemesterScreen(
         FloatingMenuComp(
             listOf(
                 FloatingMenuCompItem(
-                    "Asignatura",
+                    stringResource(R.string.label_course),
                     AppIcons.GraduationCap
                 ) { navigateToEditCourse(semesterId, -1) },
                 FloatingMenuCompItem(
-                    "Calificación",
+                    stringResource(R.string.label_grade),
                     AppIcons.Star
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Por favor agrega una asignatura primero")
+                            snackbarHostState.showSnackbar(context.getString(R.string.home_add_course_first))
                         }
                     } else {
                         navigateToEditGrade(semesterId, -1, -1)
