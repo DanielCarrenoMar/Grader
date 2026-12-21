@@ -13,9 +13,9 @@ Origen: [plan-implementacion.md](../plan-implementacion.md) (19 tareas aprobadas
 
 ```mermaid
 flowchart TD
-    F1["Fase 1: Quick Wins (Baja)<br/>Tareas 3, 4, 6, 17"]
-    F2["Fase 2: Tipos de nota / TypeGrade (Media)<br/>Tareas 7 -> 9 -> 10"]
-    F3["Fase 3: CourseScreen y Edición Rápida (Media)<br/>Tareas 12 + 13 -> 1"]
+    F1["Fase 1: Quick Wins (Baja) — ✅ Completada<br/>Tareas 3, 4, 6, 17"]
+    F2["Fase 2: Tipos de nota / TypeGrade (Media) — ✅ Completada<br/>Tareas 7 -> 9 -> 10"]
+    F3["Fase 3: CourseScreen y Edición Rápida (Media) — ✅ Completada<br/>Tareas 12 + 13 -> 1"]
     F4["Fase 4: Feedback, Animaciones y Gráficos (Baja-Media)<br/>Tareas 5 + 15, 21, 14"]
     F5["Fase 5: Sistema y Tema Global (Media-Alta)<br/>Tareas 20 -> 18 -> 16"]
     F6["Fase 6: Datos Locales y Google Drive (Alta)<br/>Tarea 11 -> Tarea 2"]
@@ -33,14 +33,14 @@ flowchart TD
 
 ## Índice de archivos
 
-| Fase | Archivo | Tareas | Dificultad | Dependencias clave |
-|---|---|---|---|---|
-| **1** | [fase-1-quick-wins.md](fase-1-quick-wins.md) | 3, 4, 6, 17 | Baja | Ninguna (pueden hacerse en paralelo) |
-| **2** | [fase-2-tipos-de-nota.md](fase-2-tipos-de-nota.md) | 7, 9, 10 | Media | **6** (estilo dropdown compartido); **9** mueve `minToPass` antes de **10** y **1** |
-| **3** | [fase-3-course-screen-edicion.md](fase-3-course-screen-edicion.md) | 12, 13, 1 | Media | **12 + 13** juntas; **1** usa `minToPass` de la **9** |
-| **4** | [fase-4-feedback-y-animaciones.md](fase-4-feedback-y-animaciones.md) | 5, 15, 21, 14 | Baja–Media | **5 + 15** coordinadas; **21** usa estado de `CourseScreen` |
-| **5** | [fase-5-sistema-y-tema.md](fase-5-sistema-y-tema.md) | 20, 18, 16 | Media–Alta | Conviene ejecutar al final de cambios de UI para evitar retrabajo |
-| **6** | [fase-6-datos-y-drive.md](fase-6-datos-y-drive.md) | 11, 2 | Alta | **11** define el JSON/esquema usado por **2**; incluye datos de **9**, **16** y **18** |
+| Fase | Archivo | Estado | Tareas | Dificultad | Dependencias clave |
+|---|---|---|---|---|---|
+| **1** | [fase-1-quick-wins.md](fase-1-quick-wins.md) | ✅ Completada | 3, 4, 6, 17 | Baja | Ninguna (pueden hacerse en paralelo) |
+| **2** | [fase-2-tipos-de-nota.md](fase-2-tipos-de-nota.md) | ✅ Completada | 7, 9, 10 | Media | **6** (estilo dropdown compartido); **9** mueve `minToPass` antes de **10** y **1** |
+| **3** | [fase-3-course-screen-edicion.md](fase-3-course-screen-edicion.md) | ✅ Completada | 12, 13, 1 | Media | **12 + 13** juntas; **1** usa `minToPass` de la **9** |
+| **4** | [fase-4-feedback-y-animaciones.md](fase-4-feedback-y-animaciones.md) | Pendiente | 5, 15, 21, 14 | Baja–Media | **5 + 15** coordinadas; **21** usa estado de `CourseScreen` |
+| **5** | [fase-5-sistema-y-tema.md](fase-5-sistema-y-tema.md) | Pendiente | 20, 18, 16 | Media–Alta | Conviene ejecutar al final de cambios de UI para evitar retrabajo |
+| **6** | [fase-6-datos-y-drive.md](fase-6-datos-y-drive.md) | Pendiente | 11, 2 | Alta | **11** define el JSON/esquema usado por **2**; incluye datos de **9**, **16** y **18** |
 
 ---
 

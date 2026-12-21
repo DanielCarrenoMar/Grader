@@ -1,5 +1,6 @@
 # Fase 2 — Tipos de nota (`TypeGrade`)
 
+**Estado:** ✅ Completada  
 **Dificultad:** Media  
 **Orden interno recomendado:** `Tarea 7` → `Tarea 9` → `Tarea 10`  
 **Dependencias:**
@@ -8,7 +9,7 @@
 
 ---
 
-## Tarea 7 — Habilitar selector de tipo de nota al crear/editar asignatura
+## ✅ Tarea 7 — Habilitar selector de tipo de nota al crear/editar asignatura
 - **Dificultad:** Baja–Media
 - **Dependencias:** Estilo de dropdown de la **Tarea 6**.
 - **Origen:** *"Terminar que se pueda elegir el tipo de nota desde la UI al crear/editar asignatura"*
@@ -17,7 +18,7 @@
   - Descomentar y estilizar el `ExposedDropdownMenuBox` para que coincida con el diseño de `EditScreenInputComp` (icono izquierdo, ancho completo), compartiendo el mismo estilo de dropdown que la Tarea 6.
   - Al editar una asignatura que ya tiene notas, **no se modifican los valores guardados** (ya se almacenan como porcentaje respecto a la nota máxima); solo cambia la escala/tipo de nota para su visualización y cálculo.
 
-## Tarea 9 — CRUD de tipos de notas personalizadas (`TypeGrade`)
+## ✅ Tarea 9 — CRUD de tipos de notas personalizadas (`TypeGrade`)
 - **Dificultad:** Media–Alta
 - **Dependencias:** Conviene hacerla justo después de habilitar el selector en la **Tarea 7**.
 - **Origen:** *"Poder editar crear y eliminar tipos de notas personalizadas"*
@@ -33,7 +34,7 @@
   - **`minToPass` pasa a ser propiedad de cada tipo de nota**, retirándose de la configuración general (`ConfigScreen` / `AppConfigRepository`).
 - **Migración/impacto:** Revisar los lugares que actualmente leen `minToPass` desde `AppConfigRepository` para que usen el `minToPass` del `TypeGrade` de la asignatura (o del tipo por defecto para promedios globales).
 
-## Tarea 10 — Detectar nota fuera de escala y sugerir cambiar `TypeGrade`
+## ✅ Tarea 10 — Detectar nota fuera de escala y sugerir cambiar `TypeGrade`
 - **Dificultad:** Media
 - **Dependencias:** Depende de las **Tareas 7 y 9** (lista completa de escalas y asignación por asignatura).
 - **Origen:** *"Que cuando pongas una nota de una escala que no es te pregunté para cambiar"*

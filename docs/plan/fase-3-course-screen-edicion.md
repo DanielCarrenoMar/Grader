@@ -1,5 +1,6 @@
 # Fase 3 — `CourseScreen` y edición rápida
 
+**Estado:** ✅ Completada  
 **Dificultad:** Media  
 **Orden interno recomendado:** `Tarea 12` + `Tarea 13` (juntas) → `Tarea 1`  
 **Dependencias:**
@@ -8,7 +9,7 @@
 
 ---
 
-## Tarea 12 — Barra compacta de definitiva visible durante la edición rápida
+## ✅ Tarea 12 — Barra compacta de definitiva visible durante la edición rápida
 - **Dificultad:** Media
 - **Dependencias:** Ninguna (implementar junto con la **Tarea 13**).
 - **Origen:** *"Si hay muchas calificaciones en la edición rápida no se puede ver la definitiva"*
@@ -17,7 +18,7 @@
   - Mostrar una barra compacta sticky (encima de la lista de calificaciones o anclada encima del teclado con `imePadding()`) con el promedio/definitiva en tiempo real (más acumulado/pendiente).
   - Permitir que el usuario vea cómo cambia su definitiva al editar incluso con muchas calificaciones o el teclado abierto.
 
-## Tarea 13 — Botones Aceptar y Cancelar en la edición rápida de notas
+## ✅ Tarea 13 — Botones Aceptar y Cancelar en la edición rápida de notas
 - **Dificultad:** Media
 - **Dependencias:** Integrada en la barra compacta de la **Tarea 12**.
 - **Origen:** *"Botón cancelar y aceptar los cambios de la edición rápida de notas"*
@@ -27,7 +28,7 @@
   - **Ubicación:** Integrados en la misma barra compacta sticky de la **Tarea 12** (definitiva + botones Cancelar / Aceptar).
   - Si el usuario pulsa "Atrás" o toca fuera de la lista con cambios sin guardar, se **cancela y descarta** automáticamente.
 
-## Tarea 1 — Calculadora interactiva "Cuánto me falta para aprobar" en la asignatura
+## ✅ Tarea 1 — Calculadora interactiva "Cuánto me falta para aprobar" en la asignatura
 - **Dificultad:** Media–Alta
 - **Dependencias:** `minToPass` por `TypeGrade` (**Tarea 9**).
 - **Origen:** *"Si tienes registradas el 100% de las calificaciones y alguna estaba vacía y no has pasado la materia que te salga un botón para calcular que necesitas para pasar la materia. Mostrar varias combinaciones"*
