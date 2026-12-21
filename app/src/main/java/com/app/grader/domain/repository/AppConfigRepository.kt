@@ -1,23 +1,29 @@
 ﻿package com.app.grader.domain.repository
 
-import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.types.ThemeType
 import kotlinx.coroutines.flow.StateFlow
 
 interface AppConfigRepository {
-    val themeTypeFlow: StateFlow<ThemeType>
-    val colorPaletteFlow: StateFlow<AppColorPalette>
+    val selectedThemePaletteIdFlow: StateFlow<Int>
 
+    fun getSelectedThemePaletteId(): Int
+    fun setSelectedThemePaletteId(paletteId: Int)
+
+    /**
+     * Deprecado desde la versión 2.2.0: el modo claro/oscuro ahora es un atributo (`isDark`)
+     * de cada paleta almacenada en la base de datos Room (`theme_palette`).
+     * Usa [getSelectedThemePaletteId] y [setSelectedThemePaletteId] en su lugar.
+     */
+    @Deprecated("Replaced by selectedThemePaletteId in Room (theme_palette). Deprecated in version 2.2.0.")
     fun getTypeTheme(): ThemeType
+
+    /**
+     * Deprecado desde la versión 2.2.0: el modo claro/oscuro ahora es un atributo (`isDark`)
+     * de cada paleta almacenada en la base de datos Room (`theme_palette`).
+     * Usa [getSelectedThemePaletteId] y [setSelectedThemePaletteId] en su lugar.
+     */
+    @Deprecated("Replaced by selectedThemePaletteId in Room (theme_palette). Deprecated in version 2.2.0.")
     fun setTypeTheme(themeType: ThemeType)
-
-    fun getSelectedPaletteId(): String
-    fun setSelectedPaletteId(paletteId: String)
-
-    fun getCustomColorPalette(): AppColorPalette
-    fun setCustomColorPalette(palette: AppColorPalette)
-
-    fun getActiveColorPalette(): AppColorPalette
 
     fun getLanguageTag(): String
     fun setLanguageTag(languageTag: String)

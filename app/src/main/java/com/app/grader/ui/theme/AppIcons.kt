@@ -1,73 +1,88 @@
 package com.app.grader.ui.theme
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.composables.icons.lucide.ArrowLeft
-import com.composables.icons.lucide.ArrowLeftRight
-import com.composables.icons.lucide.BookOpen
-import com.composables.icons.lucide.Bookmark
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.ChevronDown
-import com.composables.icons.lucide.CircleAlert
-import com.composables.icons.lucide.CircleQuestionMark
-import com.composables.icons.lucide.EllipsisVertical
-import com.composables.icons.lucide.GraduationCap
-import com.composables.icons.lucide.Heart
-import com.composables.icons.lucide.House
-import com.composables.icons.lucide.Info
-import com.composables.icons.lucide.Languages
-import com.composables.icons.lucide.Layers
-import com.composables.icons.lucide.List
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Menu
-import com.composables.icons.lucide.Moon
-import com.composables.icons.lucide.Palette
-import com.composables.icons.lucide.Pencil
-import com.composables.icons.lucide.Plus
-import com.composables.icons.lucide.RotateCcw
-import com.composables.icons.lucide.Settings
-import com.composables.icons.lucide.Star
-import com.composables.icons.lucide.StarHalf
-import com.composables.icons.lucide.Sun
-import com.composables.icons.lucide.TextAlignStart
-import com.composables.icons.lucide.Trash2
-import com.composables.icons.lucide.TrendingDown
-import com.composables.icons.lucide.TrendingUp
-import com.composables.icons.lucide.Volume2
-import com.composables.icons.lucide.VolumeX
-import com.composables.icons.lucide.Weight
+import com.composables.icons.materialsymbols.MaterialSymbols
+import com.composables.icons.materialsymbols.rounded.Add
+import com.composables.icons.materialsymbols.rounded.Arrow_back
+import com.composables.icons.materialsymbols.rounded.Bookmark
+import com.composables.icons.materialsymbols.rounded.Check
+import com.composables.icons.materialsymbols.rounded.Content_copy
+import com.composables.icons.materialsymbols.rounded.Dark_mode
+import com.composables.icons.materialsymbols.rounded.Delete
+import com.composables.icons.materialsymbols.rounded.Edit
+import com.composables.icons.materialsymbols.rounded.Error
+import com.composables.icons.materialsymbols.rounded.Favorite
+import com.composables.icons.materialsymbols.rounded.Format_align_left
+import com.composables.icons.materialsymbols.rounded.Help
+import com.composables.icons.materialsymbols.rounded.Home
+import com.composables.icons.materialsymbols.rounded.Info
+import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
+import com.composables.icons.materialsymbols.rounded.Layers
+import com.composables.icons.materialsymbols.rounded.Light_mode
+import com.composables.icons.materialsymbols.rounded.List
+import com.composables.icons.materialsymbols.rounded.Menu
+import com.composables.icons.materialsymbols.rounded.Menu_book
+import com.composables.icons.materialsymbols.rounded.More_vert
+import com.composables.icons.materialsymbols.rounded.Palette
+import com.composables.icons.materialsymbols.rounded.Restart_alt
+import com.composables.icons.materialsymbols.rounded.School
+import com.composables.icons.materialsymbols.rounded.Settings
+import com.composables.icons.materialsymbols.rounded.Star
+import com.composables.icons.materialsymbols.rounded.Star_half
+import com.composables.icons.materialsymbols.rounded.Swap_horiz
+import com.composables.icons.materialsymbols.rounded.Translate
+import com.composables.icons.materialsymbols.rounded.Trending_down
+import com.composables.icons.materialsymbols.rounded.Trending_up
+import com.composables.icons.materialsymbols.rounded.Volume_off
+import com.composables.icons.materialsymbols.rounded.Volume_up
+import com.composables.icons.materialsymbols.rounded.Weight
+import com.composables.icons.materialsymbols.roundedfilled.Edit as EditFilledIcon
+import com.composables.icons.materialsymbols.roundedfilled.Layers as LayersFilledIcon
+import com.composables.icons.materialsymbols.roundedfilled.List as ListFilledIcon
+import com.composables.icons.materialsymbols.roundedfilled.Palette as PaletteFilledIcon
+import com.composables.icons.materialsymbols.roundedfilled.Star as StarFilledIcon
 
 object AppIcons {
-    val AlignStart: ImageVector = Lucide.TextAlignStart
-    val ArrowLeft: ImageVector = Lucide.ArrowLeft
-    val Menu: ImageVector = Lucide.Menu
-    val BookOpen: ImageVector = Lucide.BookOpen
-    val Bookmark: ImageVector = Lucide.Bookmark
-    val Check: ImageVector = Lucide.Check
-    val ChevronDown: ImageVector = Lucide.ChevronDown
-    val Settings: ImageVector = Lucide.Settings
-    val MoreVertical: ImageVector = Lucide.EllipsisVertical
-    val GraduationCap: ImageVector = Lucide.GraduationCap
-    val Exclamation: ImageVector = Lucide.CircleAlert
-    val Heart: ImageVector = Lucide.Heart
-    val Home: ImageVector = Lucide.House
-    val Info: ImageVector = Lucide.Info
-    val Languages: ImageVector = Lucide.Languages
-    val Layers: ImageVector = Lucide.Layers
-    val Moon: ImageVector = Lucide.Moon
-    val Palette: ImageVector = Lucide.Palette
-    val Edit: ImageVector = Lucide.Pencil
-    val Add: ImageVector = Lucide.Plus
-    val Reset: ImageVector = Lucide.RotateCcw
-    val Question: ImageVector = Lucide.CircleQuestionMark
-    val List: ImageVector = Lucide.List
-    val Round: ImageVector = Lucide.ArrowLeftRight
-    val Star: ImageVector = Lucide.Star
-    val StarHalf: ImageVector = Lucide.StarHalf
-    val Sun: ImageVector = Lucide.Sun
-    val Delete: ImageVector = Lucide.Trash2
-    val TrendingDown: ImageVector = Lucide.TrendingDown
-    val TrendingUp: ImageVector = Lucide.TrendingUp
-    val VolumeOn: ImageVector = Lucide.Volume2
-    val VolumeOff: ImageVector = Lucide.VolumeX
-    val Weight: ImageVector = Lucide.Weight
+    // Outlined (para elementos cliqueables / interactivos - color primary)
+    val AlignStart: ImageVector = MaterialSymbols.Rounded.Format_align_left
+    val ArrowLeft: ImageVector = MaterialSymbols.Rounded.Arrow_back
+    val Menu: ImageVector = MaterialSymbols.Rounded.Menu
+    val BookOpen: ImageVector = MaterialSymbols.Rounded.Menu_book
+    val Bookmark: ImageVector = MaterialSymbols.Rounded.Bookmark
+    val Check: ImageVector = MaterialSymbols.Rounded.Check
+    val ChevronDown: ImageVector = MaterialSymbols.Rounded.Keyboard_arrow_down
+    val Copy: ImageVector = MaterialSymbols.Rounded.Content_copy
+    val Settings: ImageVector = MaterialSymbols.Rounded.Settings
+    val MoreVertical: ImageVector = MaterialSymbols.Rounded.More_vert
+    val GraduationCap: ImageVector = MaterialSymbols.Rounded.School
+    val Exclamation: ImageVector = MaterialSymbols.Rounded.Error
+    val Heart: ImageVector = MaterialSymbols.Rounded.Favorite
+    val Home: ImageVector = MaterialSymbols.Rounded.Home
+    val Info: ImageVector = MaterialSymbols.Rounded.Info
+    val Languages: ImageVector = MaterialSymbols.Rounded.Translate
+    val Layers: ImageVector = MaterialSymbols.Rounded.Layers
+    val Moon: ImageVector = MaterialSymbols.Rounded.Dark_mode
+    val Palette: ImageVector = MaterialSymbols.Rounded.Palette
+    val Edit: ImageVector = MaterialSymbols.Rounded.Edit
+    val Add: ImageVector = MaterialSymbols.Rounded.Add
+    val Reset: ImageVector = MaterialSymbols.Rounded.Restart_alt
+    val Question: ImageVector = MaterialSymbols.Rounded.Help
+    val List: ImageVector = MaterialSymbols.Rounded.List
+    val Round: ImageVector = MaterialSymbols.Rounded.Swap_horiz
+    val Star: ImageVector = MaterialSymbols.Rounded.Star
+    val StarHalf: ImageVector = MaterialSymbols.Rounded.Star_half
+    val Sun: ImageVector = MaterialSymbols.Rounded.Light_mode
+    val Delete: ImageVector = MaterialSymbols.Rounded.Delete
+    val TrendingDown: ImageVector = MaterialSymbols.Rounded.Trending_down
+    val TrendingUp: ImageVector = MaterialSymbols.Rounded.Trending_up
+    val VolumeOn: ImageVector = MaterialSymbols.Rounded.Volume_up
+    val VolumeOff: ImageVector = MaterialSymbols.Rounded.Volume_off
+    val Weight: ImageVector = MaterialSymbols.Rounded.Weight
+
+    // Filled / Solid (para elementos no cliqueables / informativos - color secondary)
+    val PaletteFilled: ImageVector = MaterialSymbols.RoundedFilled.PaletteFilledIcon
+    val LayersFilled: ImageVector = MaterialSymbols.RoundedFilled.LayersFilledIcon
+    val EditFilled: ImageVector = MaterialSymbols.RoundedFilled.EditFilledIcon
+    val ListFilled: ImageVector = MaterialSymbols.RoundedFilled.ListFilledIcon
+    val StarFilled: ImageVector = MaterialSymbols.RoundedFilled.StarFilledIcon
 }

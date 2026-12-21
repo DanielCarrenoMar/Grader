@@ -1,12 +1,15 @@
 package com.app.grader.infrastructure.database.repository
 
 import com.app.grader.domain.model.AppColorPalette
-import com.app.grader.domain.model.PalettePreset
 import com.app.grader.domain.repository.AppConfigRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import com.app.grader.domain.types.ThemeType
+import com.app.grader.infrastructure.database.dao.ThemePaletteDao
+import com.app.grader.infrastructure.database.entitites.ThemePaletteEntity
 import com.app.grader.infrastructure.database.dao.CalculatedCourse
 import com.app.grader.infrastructure.database.dao.CalculatedGrade
 import com.app.grader.infrastructure.database.dao.CourseAverage
@@ -163,15 +166,36 @@ internal class FakeTypeGradeDao : TypeGradeDao {
     override suspend fun deleteTypeGradeFromId(typeGradeId: Int): Int = 0
 }
 
-internal class FakeAppConfigRepository : AppConfigRepository {
-    private var storedThemeType: ThemeType = ThemeType.SYSTEM_DEFAULT
-    private val _themeTypeFlow = MutableStateFlow(storedThemeType)
-    override val themeTypeFlow: StateFlow<ThemeType> = _themeTypeFlow.asStateFlow()
+internal class FakeThemePaletteDao : ThemePaletteDao {
+    private val palettes = mutableListOf<ThemePaletteEntity>()
 
-    private var storedSelectedPaletteId: String = PalettePreset.DEFAULT.id
-    private var storedCustomPalette: AppColorPalette = AppColorPalette.default()
-    private val _colorPaletteFlow = MutableStateFlow(AppColorPalette.default())
-    override val colorPaletteFlow: StateFlow<AppColorPalette> = _colorPaletteFlow.asStateFlow()
+    override suspend fun getAllThemePalettes(): List<ThemePaletteEntity> = palettes.toList()
+    override fun observeAllThemePalettes(): Flow<List<ThemePaletteEntity>> = flowOf(palettes.toList())
+    override suspend fun getThemePaletteById(id: Int): ThemePaletteEntity? = palettes.firstOrNull { it.id == id }
+    override fun observeThemePaletteById(id: Int): Flow<ThemePaletteEntity?> = flowOf(palettes.firstOrNull { it.id == id })
+    override suspend fun insertThemePalette(entity: ThemePaletteEntity): Long {
+        val nextId = (palettes.maxOfOrNull { it.id } ?: 0) + 1
+        palettes.add(entity.copy(id = nextId))
+        return nextId.toLong()
+    }
+    override suspend fun updateThemePalette(entity: ThemePaletteEntity): Int {
+        val index = palettes.indexOfFirst { it.id == entity.id }
+        if (index == -1) return 0
+        palettes[index] = entity
+        return 1
+    }
+    override suspend fun deleteThemePaletteById(id: Int): Int {
+        return if (palettes.removeAll { it.id == id }) 1 else 0
+    }
+}
+
+internal class FakeAppConfigRepository : AppConfigRepository {
+    private var storedSelectedPaletteId: Int = AppColorPalette.DEFAULT_LIGHT_ID
+    private val _selectedThemePaletteIdFlow = MutableStateFlow(storedSelectedPaletteId)
+    override val selectedThemePaletteIdFlow: StateFlow<Int> = _selectedThemePaletteIdFlow.asStateFlow()
+
+    @Suppress("DEPRECATION")
+    private var storedThemeType: ThemeType = ThemeType.LIGHT
 
     private var storedLanguageTag: String = ""
     private var storedRoundFinalCourseAverage: Boolean = false
@@ -184,32 +208,18 @@ internal class FakeAppConfigRepository : AppConfigRepository {
     private var storedLastReviewAskedTime: Long = 0L
     private var storedReviewCompleted: Boolean = false
 
+    override fun getSelectedThemePaletteId(): Int = storedSelectedPaletteId
+    override fun setSelectedThemePaletteId(paletteId: Int) {
+        storedSelectedPaletteId = paletteId
+        _selectedThemePaletteIdFlow.value = paletteId
+    }
+
+    @Deprecated("Replaced by selectedThemePaletteId in Room (theme_palette). Deprecated in version 2.2.0.")
     override fun getTypeTheme(): ThemeType = storedThemeType
+
+    @Deprecated("Replaced by selectedThemePaletteId in Room (theme_palette). Deprecated in version 2.2.0.")
     override fun setTypeTheme(themeType: ThemeType) {
         storedThemeType = themeType
-        _themeTypeFlow.value = themeType
-    }
-
-    override fun getSelectedPaletteId(): String = storedSelectedPaletteId
-    override fun setSelectedPaletteId(paletteId: String) {
-        storedSelectedPaletteId = paletteId
-        _colorPaletteFlow.value = getActiveColorPalette()
-    }
-
-    override fun getCustomColorPalette(): AppColorPalette = storedCustomPalette
-    override fun setCustomColorPalette(palette: AppColorPalette) {
-        storedCustomPalette = palette
-        if (storedSelectedPaletteId == PalettePreset.CUSTOM_ID) {
-            _colorPaletteFlow.value = palette
-        }
-    }
-
-    override fun getActiveColorPalette(): AppColorPalette {
-        return if (storedSelectedPaletteId == PalettePreset.CUSTOM_ID) {
-            storedCustomPalette
-        } else {
-            PalettePreset.fromId(storedSelectedPaletteId)?.palette ?: AppColorPalette.default()
-        }
     }
 
     override fun getLanguageTag(): String = storedLanguageTag

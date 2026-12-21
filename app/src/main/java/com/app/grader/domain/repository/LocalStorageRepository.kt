@@ -1,6 +1,8 @@
 package com.app.grader.domain.repository
 
+import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.model.CourseModel
+import kotlinx.coroutines.flow.Flow
 import com.app.grader.domain.model.CourseStatisticsModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.SemesterModel
@@ -72,4 +74,12 @@ interface LocalStorageRepository {
     suspend fun deleteSubGradeById(subGradeId: Int): Boolean
     suspend fun getSubGradeById(subGradeId: Int): SubGradeModel?
     suspend fun updateSubGrade(subGradeModel: SubGradeModel): Boolean
+
+    suspend fun getAllThemePalettes(): List<AppColorPalette>
+    fun observeAllThemePalettes(): Flow<List<AppColorPalette>>
+    suspend fun getThemePaletteById(paletteId: Int): AppColorPalette?
+    fun observeThemePaletteById(paletteId: Int): Flow<AppColorPalette?>
+    suspend fun saveThemePalette(palette: AppColorPalette): Long
+    suspend fun updateThemePalette(palette: AppColorPalette): Boolean
+    suspend fun deleteThemePaletteById(paletteId: Int): Boolean
 }

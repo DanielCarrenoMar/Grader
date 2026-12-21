@@ -15,7 +15,9 @@ import com.app.grader.infrastructure.database.MIGRATION_4_5
 import com.app.grader.infrastructure.database.MIGRATION_7_8
 import com.app.grader.infrastructure.database.MIGRATION_8_9
 import com.app.grader.infrastructure.database.MIGRATION_9_10
+import com.app.grader.infrastructure.database.MIGRATION_10_11
 import com.app.grader.infrastructure.database.migration6To7
+import com.app.grader.infrastructure.database.seedThemePalettes
 import com.app.grader.infrastructure.database.seedTypeGrade
 
 @Module
@@ -30,13 +32,14 @@ class DataBaseModule {
             override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 super.onCreate(db)
                 seedTypeGrade(db)
+                seedThemePalettes(db)
             }
         }
         return Room.databaseBuilder(
             appContext,
             AppDatabase::class.java, "grader_database"
         ).addCallback(seedCallback)
-            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, migration6To7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, migration6To7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
             .build()
     }
     @Singleton
@@ -58,4 +61,8 @@ class DataBaseModule {
     @Singleton
     @Provides
     fun provideTypeGradeDao(db: AppDatabase) = db.getTypeGradeDao()
+
+    @Singleton
+    @Provides
+    fun provideThemePaletteDao(db: AppDatabase) = db.getThemePaletteDao()
 }

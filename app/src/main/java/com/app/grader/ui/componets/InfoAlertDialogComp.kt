@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.app.grader.R
-import com.app.grader.ui.theme.LocalAppColorPalette
 
 @Composable
 fun InfoAlertDialogComp(
@@ -29,7 +28,7 @@ fun InfoAlertDialogComp(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    contentColor = Color(LocalAppColorPalette.current.shadow50)
+                    contentColor = Color.White
                 ),
             ) {
                 Text(confirmText)

@@ -421,3 +421,42 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         }
     }
 }
+
+/**
+ * Migración 10 → 11:
+ * Crea la tabla `theme_palette` para almacenar paletas de colores personalizadas
+ * con su tipo (`is_dark`) y siembra únicamente las plantillas del sistema
+ * Grader Claro (id=1) y Grader Oscuro (id=2).
+ */
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.beginTransaction()
+        try {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS theme_palette (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    title TEXT NOT NULL,
+                    is_dark INTEGER NOT NULL,
+                    is_from_system INTEGER NOT NULL,
+                    primary_color INTEGER NOT NULL,
+                    secondary_color INTEGER NOT NULL,
+                    success_color INTEGER NOT NULL,
+                    warning_color INTEGER NOT NULL,
+                    error_color INTEGER NOT NULL,
+                    background_color INTEGER NOT NULL,
+                    surface_color INTEGER NOT NULL,
+                    surface_variant_color INTEGER NOT NULL,
+                    inverse_surface_color INTEGER NOT NULL,
+                    on_background_color INTEGER NOT NULL,
+                    on_surface_color INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            seedThemePalettes(db)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+}

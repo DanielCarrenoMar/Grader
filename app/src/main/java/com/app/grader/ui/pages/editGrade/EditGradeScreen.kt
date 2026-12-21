@@ -367,7 +367,7 @@ private fun ScaleMismatchDialog(
                     onClick = onChangeCourseOnly,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
+                        contentColor = androidx.compose.ui.graphics.Color.White,
                     ),
                 ) {
                     Text(stringResource(R.string.edit_grade_scale_mismatch_course_only))
@@ -376,7 +376,7 @@ private fun ScaleMismatchDialog(
                     onClick = onChangeAllAndDefault,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
+                        contentColor = androidx.compose.ui.graphics.Color.White,
                     ),
                 ) {
                     Text(stringResource(R.string.edit_grade_scale_mismatch_all))
@@ -386,7 +386,7 @@ private fun ScaleMismatchDialog(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = androidx.compose.ui.graphics.Color(LocalAppColorPalette.current.shadow50),
+                        contentColor = androidx.compose.ui.graphics.Color.White,
                     ),
                 ) {
                     Text(stringResource(R.string.action_cancel))

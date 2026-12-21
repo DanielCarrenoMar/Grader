@@ -38,6 +38,7 @@ class SemesterAverageRepositoryTest {
     private val gradeDao = FakeGradeDao()
     private val subGradeDao = FakeSubGradeDao()
     private val typeGradeDao = FakeTypeGradeDao()
+    private val themePaletteDao = FakeThemePaletteDao()
     private val appConfigRepository = FakeAppConfigRepository()
 
     private val repo = LocalStorageRepositoryImpl(
@@ -46,6 +47,7 @@ class SemesterAverageRepositoryTest {
         gradeDao = gradeDao,
         subGradeDao = subGradeDao,
         typeGradeDao = typeGradeDao,
+        themePaletteDao = themePaletteDao,
         appConfigRepository = appConfigRepository,
     )
 

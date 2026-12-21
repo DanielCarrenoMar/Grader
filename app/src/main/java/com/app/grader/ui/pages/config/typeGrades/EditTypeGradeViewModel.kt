@@ -1,4 +1,4 @@
-package com.app.grader.ui.pages.typeGrades
+package com.app.grader.ui.pages.config.typeGrades
 
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
@@ -8,6 +8,7 @@ import com.app.grader.domain.model.Resource
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.GradeValue
+import com.app.grader.domain.usecase.typeGrade.DeleteTypeGradeByIdUseCase
 import com.app.grader.domain.usecase.typeGrade.GetAllTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.SaveTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.UpdateTypeGradeUseCase
@@ -21,6 +22,7 @@ class EditTypeGradeViewModel @Inject constructor(
     private val getAllTypeGradeUseCase: GetAllTypeGradeUseCase,
     private val saveTypeGradeUseCase: SaveTypeGradeUseCase,
     private val updateTypeGradeUseCase: UpdateTypeGradeUseCase,
+    private val deleteTypeGradeByIdUseCase: DeleteTypeGradeByIdUseCase,
     private val appConfigRepository: AppConfigRepository,
 ) : ViewModel() {
 
@@ -45,6 +47,12 @@ class EditTypeGradeViewModel @Inject constructor(
     private val _isSaving = mutableStateOf(false)
     val isSaving = _isSaving
 
+    private val _isDeleting = mutableStateOf(false)
+    val isDeleting = _isDeleting
+
+    private val _isFromSystem = mutableStateOf(false)
+    val isFromSystem = _isFromSystem
+
     private var loadedTypeGradeId: Int? = null
     private var editingTypeGrade: TypeGradeModel? = null
     private var defaultDirectPercentage: Boolean = false
@@ -63,6 +71,7 @@ class EditTypeGradeViewModel @Inject constructor(
                         val target = list.firstOrNull { it.id == typeGradeId }
                         if (target != null) {
                             editingTypeGrade = target
+                            _isFromSystem.value = target.isFromSystem
                             _title.value = target.title
                             _maxText.value = target.max.toString()
                             _minToPassText.value = target.minToPass?.let(GradeValue::formatText) ?: ""
@@ -158,6 +167,30 @@ class EditTypeGradeViewModel @Inject constructor(
                         }
                         is Resource.Loading -> {}
                     }
+                }
+            }
+        }
+    }
+
+    fun deleteTypeGrade(
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        val target = editingTypeGrade ?: return
+        if (_isDeleting.value || target.isFromSystem) return
+        _isDeleting.value = true
+        viewModelScope.launch {
+            deleteTypeGradeByIdUseCase(target.id).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        _isDeleting.value = false
+                        onSuccess()
+                    }
+                    is Resource.Error -> {
+                        _isDeleting.value = false
+                        onError(result.message ?: "Error al eliminar la escala.")
+                    }
+                    is Resource.Loading -> {}
                 }
             }
         }

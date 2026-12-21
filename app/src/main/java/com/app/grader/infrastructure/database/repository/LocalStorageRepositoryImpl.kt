@@ -27,6 +27,12 @@ import com.app.grader.domain.model.toSubGradeModel
 import com.app.grader.domain.repository.LocalStorageRepository
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.domain.types.Percentage
+import com.app.grader.domain.model.AppColorPalette
+import com.app.grader.infrastructure.database.dao.ThemePaletteDao
+import com.app.grader.infrastructure.database.entitites.toEntity
+import com.app.grader.infrastructure.database.entitites.toModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import com.app.grader.infrastructure.database.dao.CalculatedCourse
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -37,6 +43,7 @@ class LocalStorageRepositoryImpl @Inject constructor(
     private val gradeDao: GradeDao,
     private val subGradeDao: SubGradeDao,
     private val typeGradeDao: TypeGradeDao,
+    private val themePaletteDao: ThemePaletteDao,
     private val appConfigRepository: AppConfigRepository,
 ) : LocalStorageRepository {
 
@@ -396,5 +403,33 @@ class LocalStorageRepositoryImpl @Inject constructor(
             subGradeModel.gradeValue.getGradePercentage(),
         )
         return result == 1
+    }
+
+    override suspend fun getAllThemePalettes(): List<AppColorPalette> {
+        return themePaletteDao.getAllThemePalettes().map { it.toModel() }
+    }
+
+    override fun observeAllThemePalettes(): Flow<List<AppColorPalette>> {
+        return themePaletteDao.observeAllThemePalettes().map { list -> list.map { it.toModel() } }
+    }
+
+    override suspend fun getThemePaletteById(paletteId: Int): AppColorPalette? {
+        return themePaletteDao.getThemePaletteById(paletteId)?.toModel()
+    }
+
+    override fun observeThemePaletteById(paletteId: Int): Flow<AppColorPalette?> {
+        return themePaletteDao.observeThemePaletteById(paletteId).map { it?.toModel() }
+    }
+
+    override suspend fun saveThemePalette(palette: AppColorPalette): Long {
+        return themePaletteDao.insertThemePalette(palette.toEntity())
+    }
+
+    override suspend fun updateThemePalette(palette: AppColorPalette): Boolean {
+        return themePaletteDao.updateThemePalette(palette.toEntity()) == 1
+    }
+
+    override suspend fun deleteThemePaletteById(paletteId: Int): Boolean {
+        return themePaletteDao.deleteThemePaletteById(paletteId) == 1
     }
 }

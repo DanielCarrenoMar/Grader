@@ -30,13 +30,13 @@ fun interpolatedColor(fraction: Float, start: Color, end: Color): Color {
 
 fun getColorForGrade(
     gradeValue: GradeValue,
-    palette: AppColorPalette = AppColorPalette.default(),
+    palette: AppColorPalette = AppColorPalette.defaultLight(),
 ): Color {
-    if (gradeValue.isBlank()) return Color(palette.neutral100)
+    if (gradeValue.isBlank()) return Color(palette.onSurfaceColor).copy(alpha = 0.35f)
 
-    val warning = Color(palette.warning)
-    val error = Color(palette.error500)
-    val success = Color(palette.successLight)
+    val warning = Color(palette.warningColor)
+    val error = Color(palette.errorColor)
+    val success = Color(palette.successColor)
 
     return interpolateColors(
         listOf(

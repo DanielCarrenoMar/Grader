@@ -1,4 +1,4 @@
-package com.app.grader.ui.pages.typeGrades
+package com.app.grader.ui.pages.config.typeGrades
 
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,6 +29,10 @@ class TypeGradesViewModel @Inject constructor(
 
     private val _isDeleting = mutableStateOf(false)
     val isDeleting = _isDeleting
+
+    val selectedTypeGrade: TypeGradeModel?
+        get() = _typeGradeList.value.firstOrNull { it.id == _defaultTypeGradeId.intValue }
+            ?: _typeGradeList.value.firstOrNull()
 
     init {
         loadTypeGrades()
@@ -63,10 +67,7 @@ class TypeGradesViewModel @Inject constructor(
         onError: (String) -> Unit,
     ) {
         if (_isDeleting.value) return
-        if (typeGrade.isFromSystem) {
-            onError("No se pueden eliminar las escalas del sistema.")
-            return
-        }
+        if (typeGrade.isFromSystem) return
         _isDeleting.value = true
         viewModelScope.launch {
             deleteTypeGradeByIdUseCase(typeGrade.id).collect { result ->

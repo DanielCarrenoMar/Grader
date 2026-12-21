@@ -2,26 +2,32 @@
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import androidx.core.content.edit
 import com.app.grader.domain.model.AppColorPalette
-import com.app.grader.domain.model.PalettePreset
-import com.app.grader.domain.types.TypeGrade
 import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.ThemeType
+import com.app.grader.domain.types.TypeGrade
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 object AppConfig {
     const val PREFS_NAME = "app_config"
     const val ROUND_AVERAGE_ENABLE = "roundAverageEnable"
     const val SOUND_EFFECTS_ENABLED = "soundEffectsEnabled"
+    const val SELECTED_THEME_PALETTE_ID = "selectedThemePaletteId"
+
+    /**
+     * Deprecado desde la versión 2.2.0: se reemplazó por [SELECTED_THEME_PALETTE_ID],
+     * ya que el modo claro/oscuro ahora pertenece a cada paleta en Room (`theme_palette.is_dark`).
+     * Se conserva solo para migrar usuarios que ya tenían una preferencia guardada.
+     */
+    @Deprecated("Replaced by SELECTED_THEME_PALETTE_ID (Room theme_palette). Deprecated in version 2.2.0.")
     const val TYPE_THEME = "typeTheme"
-    const val SELECTED_PALETTE_ID = "selectedPaletteId"
-    const val CUSTOM_COLOR_PALETTE = "customColorPalette"
+
     const val LANGUAGE_TAG = "languageTag"
     const val TYPE_GRADE = "typeGrade"
     const val DEFAULT_TYPE_GRADE_ID = "defaultTypeGradeId"
@@ -35,27 +41,21 @@ object AppConfig {
 class SharedPreferencesAppConfigRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) : AppConfigRepository {
-    private val json = Json { ignoreUnknownKeys = true }
 
     private val sharedPreferences: SharedPreferences by lazy {
         context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    private val _themeTypeFlow: MutableStateFlow<ThemeType> by lazy {
-        MutableStateFlow(getTypeTheme())
+    private val _selectedThemePaletteIdFlow: MutableStateFlow<Int> by lazy {
+        MutableStateFlow(getSelectedThemePaletteId())
     }
-    override val themeTypeFlow: StateFlow<ThemeType>
-        get() = _themeTypeFlow.asStateFlow()
-
-    private val _colorPaletteFlow: MutableStateFlow<AppColorPalette> by lazy {
-        MutableStateFlow(getActiveColorPalette())
-    }
-    override val colorPaletteFlow: StateFlow<AppColorPalette>
-        get() = _colorPaletteFlow.asStateFlow()
+    override val selectedThemePaletteIdFlow: StateFlow<Int>
+        get() = _selectedThemePaletteIdFlow.asStateFlow()
 
     override fun isRoundFinalCourseAverage(): Boolean {
         return sharedPreferences.getBoolean(AppConfig.ROUND_AVERAGE_ENABLE, false)
     }
+
     override fun setRoundFinalCourseAverage(enabled: Boolean) {
         sharedPreferences.edit { putBoolean(AppConfig.ROUND_AVERAGE_ENABLE, enabled) }
     }
@@ -68,47 +68,69 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
         sharedPreferences.edit { putBoolean(AppConfig.SOUND_EFFECTS_ENABLED, enabled) }
     }
 
-    override fun getTypeTheme(): ThemeType {
-        return ThemeType.valueOf(
-            sharedPreferences.getString(AppConfig.TYPE_THEME, ThemeType.SYSTEM_DEFAULT.name)!!
-        )
+    override fun getSelectedThemePaletteId(): Int {
+        if (sharedPreferences.contains(AppConfig.SELECTED_THEME_PALETTE_ID)) {
+            return sharedPreferences.getInt(
+                AppConfig.SELECTED_THEME_PALETTE_ID,
+                defaultSystemPaletteId(),
+            )
+        }
+        val migratedId = migrateLegacyThemeTypeToPaletteId()
+        sharedPreferences.edit { putInt(AppConfig.SELECTED_THEME_PALETTE_ID, migratedId) }
+        return migratedId
     }
+
+    override fun setSelectedThemePaletteId(paletteId: Int) {
+        sharedPreferences.edit { putInt(AppConfig.SELECTED_THEME_PALETTE_ID, paletteId) }
+        _selectedThemePaletteIdFlow.value = paletteId
+    }
+
+    private fun defaultSystemPaletteId(): Int {
+        val isNightMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        return if (isNightMode) AppColorPalette.DEFAULT_DARK_ID else AppColorPalette.DEFAULT_LIGHT_ID
+    }
+
+    @Suppress("DEPRECATION")
+    private fun migrateLegacyThemeTypeToPaletteId(): Int {
+        val legacyRaw = sharedPreferences.getString(AppConfig.TYPE_THEME, null)
+            ?: return defaultSystemPaletteId()
+        val legacyType = runCatching { ThemeType.valueOf(legacyRaw) }.getOrNull()
+        return when (legacyType) {
+            ThemeType.LIGHT -> AppColorPalette.DEFAULT_LIGHT_ID
+            ThemeType.DARK -> AppColorPalette.DEFAULT_DARK_ID
+            ThemeType.SYSTEM_DEFAULT, null -> defaultSystemPaletteId()
+        }
+    }
+
+    /**
+     * Deprecado desde la versión 2.2.0: el tema claro/oscuro dejó de almacenarse como
+     * una preferencia independiente en SharedPreferences (`typeTheme`) porque se eliminó
+     * el selector de tema y cada paleta en Room (`theme_palette`) define su propio atributo
+     * `isDark`. Se mantiene únicamente para compatibilidad y migración de usuarios existentes.
+     */
+    @Suppress("DEPRECATION")
+    @Deprecated("Use getSelectedThemePaletteId() instead. Deprecated in version 2.2.0.")
+    override fun getTypeTheme(): ThemeType {
+        val raw = sharedPreferences.getString(AppConfig.TYPE_THEME, null)
+            ?: return if (defaultSystemPaletteId() == AppColorPalette.DEFAULT_DARK_ID) {
+                ThemeType.DARK
+            } else {
+                ThemeType.LIGHT
+            }
+        return runCatching { ThemeType.valueOf(raw) }.getOrDefault(ThemeType.LIGHT)
+    }
+
+    /**
+     * Deprecado desde la versión 2.2.0: el tema claro/oscuro dejó de almacenarse como
+     * una preferencia independiente en SharedPreferences (`typeTheme`) porque se eliminó
+     * el selector de tema y cada paleta en Room (`theme_palette`) define su propio atributo
+     * `isDark`. Se mantiene únicamente para compatibilidad y migración de usuarios existentes.
+     */
+    @Suppress("DEPRECATION")
+    @Deprecated("Use setSelectedThemePaletteId() instead. Deprecated in version 2.2.0.")
     override fun setTypeTheme(themeType: ThemeType) {
         sharedPreferences.edit { putString(AppConfig.TYPE_THEME, themeType.name) }
-        _themeTypeFlow.value = themeType
-    }
-
-    override fun getSelectedPaletteId(): String {
-        return sharedPreferences.getString(AppConfig.SELECTED_PALETTE_ID, PalettePreset.DEFAULT.id)
-            ?: PalettePreset.DEFAULT.id
-    }
-
-    override fun setSelectedPaletteId(paletteId: String) {
-        sharedPreferences.edit { putString(AppConfig.SELECTED_PALETTE_ID, paletteId) }
-        _colorPaletteFlow.value = getActiveColorPalette()
-    }
-
-    override fun getCustomColorPalette(): AppColorPalette {
-        val raw = sharedPreferences.getString(AppConfig.CUSTOM_COLOR_PALETTE, null)
-            ?: return AppColorPalette.default()
-        return runCatching { json.decodeFromString<AppColorPalette>(raw) }
-            .getOrDefault(AppColorPalette.default())
-    }
-
-    override fun setCustomColorPalette(palette: AppColorPalette) {
-        val encoded = json.encodeToString(AppColorPalette.serializer(), palette)
-        sharedPreferences.edit { putString(AppConfig.CUSTOM_COLOR_PALETTE, encoded) }
-        if (getSelectedPaletteId() == PalettePreset.CUSTOM_ID) {
-            _colorPaletteFlow.value = palette
-        }
-    }
-
-    override fun getActiveColorPalette(): AppColorPalette {
-        val selectedId = getSelectedPaletteId()
-        if (selectedId == PalettePreset.CUSTOM_ID) {
-            return getCustomColorPalette()
-        }
-        return PalettePreset.fromId(selectedId)?.palette ?: AppColorPalette.default()
     }
 
     override fun getLanguageTag(): String {

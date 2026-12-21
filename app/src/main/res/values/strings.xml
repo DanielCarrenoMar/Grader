@@ -95,10 +95,12 @@
     <string name="type_grades_title">Escalas de calificación</string>
     <string name="type_grades_delete_confirm">Las asignaturas que usen \"%1$s\" se cambiarán a la escala predeterminada del sistema.</string>
     <string name="type_grades_create_cd">Crear escala</string>
-    <string name="type_grades_default_badge">Predeterminada</string>
+    <string name="type_grades_default_header">Escala Predeterminada</string>
     <string name="type_grades_system_badge">Sistema</string>
     <string name="type_grades_default_min_suffix">%1$s (por defecto)</string>
-    <string name="type_grades_range_summary">Rango: 0 - %1$d  •  Mínimo: %2$s</string>
+    <string name="type_grades_range_label">Rango</string>
+    <string name="type_grades_min_label">Mínimo para aprobar</string>
+    <string name="type_grades_range_value">0 - %1$d</string>
     <string name="type_grades_edit_cd">Editar escala</string>
     <string name="type_grades_delete_cd">Eliminar escala</string>
     <string name="edit_type_grade_new_title">Nueva escala</string>
@@ -106,9 +108,9 @@
     <string name="edit_type_grade_min_info_title">Mínimo para aprobar</string>
     <string name="edit_type_grade_min_info_message">Representa la nota mínima que se necesita para aprobar con esta escala. Si se deja vacío se usa la mitad de la nota máxima.</string>
     <string name="edit_type_grade_min_info_cd">Información sobre Mínimo para aprobar</string>
-    <string name="edit_type_grade_name_placeholder">Nombre de la escala (ej. Base 5)</string>
-    <string name="edit_type_grade_max_placeholder">Nota máxima (ej. 5)</string>
-    <string name="edit_type_grade_min_placeholder">Mínimo para aprobar (opcional)</string>
+    <string name="edit_type_grade_name_placeholder">Nombre de la escala</string>
+    <string name="edit_type_grade_max_placeholder">Nota máxima</string>
+    <string name="edit_type_grade_min_placeholder">Mínimo para aprobar</string>
 
     <!-- Initial Config -->
     <string name="onboarding_welcome_title">¡Configuremos tu experiencia!</string>
@@ -132,7 +134,7 @@
     <string name="config_theme_system">Usar mi tema del sistema</string>
     <string name="config_theme_light">Tema Claro</string>
     <string name="config_theme_dark">Tema Oscuro</string>
-    <string name="config_palette_button">Paleta de colores</string>
+    <string name="config_palette_button">Paletas de colores</string>
     <string name="config_language_title">Idioma</string>
     <string name="config_language_system">Idioma del sistema</string>
     <string name="config_language_spanish">Español</string>
@@ -150,32 +152,36 @@
     <string name="config_credits">Creado por @DanielCarrenoMar en colaboración con @Kobalt09, @Queik5450, @Bloodbay8 y @davijuan69</string>
 
     <!-- Theme Palette Screen -->
-    <string name="palette_title">Paleta de colores</string>
-    <string name="palette_copy_to_custom">Copiar a personalizada</string>
-    <string name="palette_reset_custom">Restablecer personalizada</string>
+    <string name="palette_title">Paletas de colores</string>
+    <string name="palette_new_title">Nueva paleta</string>
+    <string name="palette_edit_title">Editar paleta</string>
+    <string name="palette_add_label">Paleta</string>
+    <string name="palette_name_placeholder">Nombre de la paleta</string>
+    <string name="palette_type_label">Tipo de paleta</string>
+    <string name="palette_type_light">Clara</string>
+    <string name="palette_type_dark">Oscura</string>
+    <string name="palette_delete_confirm">¿Realmente desea eliminar la paleta \"%1$s\"?</string>
+    <string name="palette_delete_cd">Eliminar paleta</string>
+    <string name="palette_error_name_required">El nombre de la paleta es obligatorio.</string>
     <string name="palette_preview">Vista previa</string>
+    <string name="palette_preview_sample_course">Cálculo I</string>
+    <string name="palette_preview_sample_subtitle">3 evaluaciones</string>
     <string name="palette_chip_primary">Primario</string>
     <string name="palette_chip_secondary">Secundario</string>
     <string name="palette_chip_pass">Aprobado</string>
     <string name="palette_chip_warning">Alerta</string>
     <string name="palette_chip_error">Error</string>
-    <string name="palette_presets_section">Plantillas predefinidas</string>
-    <string name="palette_preset_default">Grader (Predeterminado)</string>
-    <string name="palette_preset_ocean">Océano</string>
-    <string name="palette_preset_forest">Bosque</string>
-    <string name="palette_preset_sunset">Atardecer</string>
-    <string name="palette_preset_rose">Rosa</string>
-    <string name="palette_preset_monochrome">Minimalista</string>
-    <string name="palette_custom_title">Paleta personalizada</string>
-    <string name="palette_token_editor_title">Editor de tokens</string>
+    <string name="palette_presets_section">Plantillas</string>
+    <string name="palette_token_editor_title">Colores</string>
     <string name="palette_token_editor_subtitle">Toca cualquier color para personalizarlo</string>
     <string name="palette_group_brand">Primarios y secundarios</string>
     <string name="palette_group_states">Estados</string>
-    <string name="palette_group_light_bg">Fondos claros</string>
-    <string name="palette_group_dark_bg">Fondos oscuros</string>
-    <string name="palette_group_surfaces">Superficies y sombras</string>
-    <string name="palette_group_neutrals">Neutrales</string>
+    <string name="palette_group_surfaces">Fondos y superficies</string>
+    <string name="palette_group_text">Textos</string>
     <string name="palette_hex_label">HEX (#RRGGBB)</string>
+    <string name="palette_copy_hex_cd">Copiar HEX</string>
+    <string name="palette_hex_copied">HEX copiado: %1$s</string>
+    <string name="palette_default_button">Por defecto</string>
 
     <!-- Errors & Validation -->
     <string name="error_unknown">Error desconocido</string>

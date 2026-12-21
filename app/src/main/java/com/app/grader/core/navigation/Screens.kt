@@ -16,6 +16,9 @@ object Config
 object ThemePalette
 
 @Serializable
+data class EditThemePalette(val paletteId: Int)
+
+@Serializable
 object TypeGrades
 
 @Serializable

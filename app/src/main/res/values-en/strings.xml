@@ -95,10 +95,12 @@
     <string name="type_grades_title">Grading scales</string>
     <string name="type_grades_delete_confirm">Courses using \"%1$s\" will switch to the system default scale.</string>
     <string name="type_grades_create_cd">Create scale</string>
-    <string name="type_grades_default_badge">Default</string>
+    <string name="type_grades_default_header">Default Scale</string>
     <string name="type_grades_system_badge">System</string>
     <string name="type_grades_default_min_suffix">%1$s (default)</string>
-    <string name="type_grades_range_summary">Range: 0 - %1$d  •  Min: %2$s</string>
+    <string name="type_grades_range_label">Range</string>
+    <string name="type_grades_min_label">Minimum to pass</string>
+    <string name="type_grades_range_value">0 - %1$d</string>
     <string name="type_grades_edit_cd">Edit scale</string>
     <string name="type_grades_delete_cd">Delete scale</string>
     <string name="edit_type_grade_new_title">New scale</string>
@@ -106,9 +108,9 @@
     <string name="edit_type_grade_min_info_title">Minimum to pass</string>
     <string name="edit_type_grade_min_info_message">Represents the minimum grade needed to pass with this scale. If left empty, half of the maximum grade is used.</string>
     <string name="edit_type_grade_min_info_cd">Minimum to pass information</string>
-    <string name="edit_type_grade_name_placeholder">Scale name (e.g. Base 5)</string>
-    <string name="edit_type_grade_max_placeholder">Maximum grade (e.g. 5)</string>
-    <string name="edit_type_grade_min_placeholder">Minimum to pass (optional)</string>
+    <string name="edit_type_grade_name_placeholder">Scale name</string>
+    <string name="edit_type_grade_max_placeholder">Maximum grade</string>
+    <string name="edit_type_grade_min_placeholder">Minimum to pass</string>
 
     <!-- Initial Config -->
     <string name="onboarding_welcome_title">Let\'s set up your experience!</string>
@@ -132,7 +134,7 @@
     <string name="config_theme_system">Use system theme</string>
     <string name="config_theme_light">Light Theme</string>
     <string name="config_theme_dark">Dark Theme</string>
-    <string name="config_palette_button">Color palette</string>
+    <string name="config_palette_button">Color palettes</string>
     <string name="config_language_title">Language</string>
     <string name="config_language_system">System language</string>
     <string name="config_language_spanish">Español</string>
@@ -150,32 +152,36 @@
     <string name="config_credits">Created by @DanielCarrenoMar in collaboration with @Kobalt09, @Queik5450, @Bloodbay8 and @davijuan69</string>
 
     <!-- Theme Palette Screen -->
-    <string name="palette_title">Color palette</string>
-    <string name="palette_copy_to_custom">Copy to custom</string>
-    <string name="palette_reset_custom">Reset custom</string>
+    <string name="palette_title">Color palettes</string>
+    <string name="palette_new_title">New palette</string>
+    <string name="palette_edit_title">Edit palette</string>
+    <string name="palette_add_label">Palette</string>
+    <string name="palette_name_placeholder">Palette name</string>
+    <string name="palette_type_label">Palette type</string>
+    <string name="palette_type_light">Light</string>
+    <string name="palette_type_dark">Dark</string>
+    <string name="palette_delete_confirm">Do you really want to delete the palette \"%1$s\"?</string>
+    <string name="palette_delete_cd">Delete palette</string>
+    <string name="palette_error_name_required">Palette name is required.</string>
     <string name="palette_preview">Preview</string>
+    <string name="palette_preview_sample_course">Calculus I</string>
+    <string name="palette_preview_sample_subtitle">3 evaluations</string>
     <string name="palette_chip_primary">Primary</string>
     <string name="palette_chip_secondary">Secondary</string>
     <string name="palette_chip_pass">Pass</string>
     <string name="palette_chip_warning">Warning</string>
     <string name="palette_chip_error">Error</string>
-    <string name="palette_presets_section">Predefined templates</string>
-    <string name="palette_preset_default">Grader (Default)</string>
-    <string name="palette_preset_ocean">Ocean</string>
-    <string name="palette_preset_forest">Forest</string>
-    <string name="palette_preset_sunset">Sunset</string>
-    <string name="palette_preset_rose">Rose</string>
-    <string name="palette_preset_monochrome">Monochrome</string>
-    <string name="palette_custom_title">Custom palette</string>
-    <string name="palette_token_editor_title">Token editor</string>
+    <string name="palette_presets_section">Templates</string>
+    <string name="palette_token_editor_title">Colors</string>
     <string name="palette_token_editor_subtitle">Tap any color to customize it</string>
     <string name="palette_group_brand">Primary &amp; Secondary</string>
     <string name="palette_group_states">States</string>
-    <string name="palette_group_light_bg">Light backgrounds</string>
-    <string name="palette_group_dark_bg">Dark backgrounds</string>
-    <string name="palette_group_surfaces">Surfaces &amp; Shadows</string>
-    <string name="palette_group_neutrals">Neutrals</string>
+    <string name="palette_group_surfaces">Backgrounds &amp; Surfaces</string>
+    <string name="palette_group_text">Text</string>
     <string name="palette_hex_label">HEX (#RRGGBB)</string>
+    <string name="palette_copy_hex_cd">Copy HEX</string>
+    <string name="palette_hex_copied">HEX copied: %1$s</string>
+    <string name="palette_default_button">Default</string>
 
     <!-- Errors & Validation -->
     <string name="error_unknown">Unknown error</string>

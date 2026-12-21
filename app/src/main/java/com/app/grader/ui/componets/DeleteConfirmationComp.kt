@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import com.app.grader.R
-import com.app.grader.ui.theme.LocalAppColorPalette
 
 @Composable
 fun DeleteConfirmationComp(
@@ -48,7 +47,7 @@ fun DeleteConfirmationComp(
                 enabled = enabled,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = Color(LocalAppColorPalette.current.shadow50)
+                    contentColor = Color.White
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -61,7 +60,7 @@ fun DeleteConfirmationComp(
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    contentColor = Color(LocalAppColorPalette.current.shadow50)
+                    contentColor = Color.White
                 ),
             ) {
                 Text(stringResource(R.string.action_cancel))

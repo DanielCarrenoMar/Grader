@@ -3,12 +3,8 @@ package com.app.grader.ui.pages.config
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.widget.Toast
-import androidx.compose.runtime.Composable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -19,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,18 +25,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.app.grader.R
-import com.app.grader.core.locale.AppLanguage
-import com.app.grader.core.locale.AppLocaleManager
-import com.app.grader.ui.componets.DropdownSelectorComp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.app.grader.domain.types.ThemeType
+import com.app.grader.R
+import com.app.grader.core.locale.AppLanguage
+import com.app.grader.core.locale.AppLocaleManager
 import com.app.grader.debug.DebugHelper
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.card.SwitchCardComp
@@ -96,31 +92,19 @@ fun ConfigScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Spacer(Modifier.height(10.dp))
-            SelectorCard(
-                title = stringResource(R.string.config_theme_title),
-                items = listOf(
-                    SelectorItem(stringResource(R.string.config_theme_system), ThemeType.SYSTEM_DEFAULT.name),
-                    SelectorItem(stringResource(R.string.config_theme_light), ThemeType.LIGHT.name),
-                    SelectorItem(stringResource(R.string.config_theme_dark), ThemeType.DARK.name),
-                ),
-                current = viewModel.typeTheme.value.name,
-                onSelect = {
-                    viewModel.setTypeTheme(ThemeType.valueOf(it))
-                },
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = when(viewModel.typeTheme.value){
-                    ThemeType.DARK -> AppIcons.Moon
-                    ThemeType.LIGHT -> AppIcons.Sun
-                    ThemeType.SYSTEM_DEFAULT -> if (isSystemInDarkTheme()) AppIcons.Moon else AppIcons.Sun
-                },
-            )
             IconCardButton(
                 onClick = navigateToThemePalette,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
                 icon = AppIcons.Palette,
                 text = stringResource(R.string.config_palette_button),
+            )
+            IconCardButton(
+                onClick = navigateToTypeGrades,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                iconColor = MaterialTheme.colorScheme.primary,
+                icon = AppIcons.List,
+                text = stringResource(R.string.type_grades_title),
             )
             SelectorCard(
                 title = stringResource(R.string.config_language_title),
@@ -138,22 +122,6 @@ fun ConfigScreen(
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = AppIcons.Languages,
             )
-            SelectorCard(
-                title = stringResource(R.string.config_type_grade_title),
-                items = viewModel.typeGradeList.value.map { SelectorItem(it.title, it.id.toString()) },
-                current = viewModel.selectedTypeGradeId.intValue.toString(),
-                onSelect = { viewModel.setSelectedTypeGradeId(it.toInt()) },
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = AppIcons.List,
-            )
-            IconCardButton(
-                onClick = navigateToTypeGrades,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                iconColor = MaterialTheme.colorScheme.primary,
-                icon = AppIcons.Edit,
-                text = stringResource(R.string.type_grades_title),
-            )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SwitchCardComp(
                 checked = viewModel.isRoundFinalCourseAverage.value,
@@ -164,16 +132,6 @@ fun ConfigScreen(
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = AppIcons.Round,
                 text = stringResource(R.string.config_round_average),
-            )
-            SwitchCardComp(
-                checked = viewModel.isDirectPercentage.value,
-                onCheckedChange = {
-                    viewModel.setDirectPercentage(it)
-                },
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = AppIcons.Layers,
-                text = stringResource(R.string.config_direct_percentage),
             )
             SwitchCardComp(
                 checked = viewModel.isSoundEffectsEnabled.value,
@@ -242,7 +200,6 @@ fun ConfigScreen(
             )
         }
     }
-
 }
 
 data class SelectorItem(val title: String, val value: String)

@@ -12,8 +12,15 @@ import com.app.grader.infrastructure.database.dao.*
 
 @TypeConverters(DateConverter::class)
 @Database(
-    version = 10,
-    entities = [SemesterEntity::class, CourseEntity::class, GradeEntity::class, SubGradeEntity::class, TypeGradeEntity::class],
+    version = 11,
+    entities = [
+        SemesterEntity::class,
+        CourseEntity::class,
+        GradeEntity::class,
+        SubGradeEntity::class,
+        TypeGradeEntity::class,
+        ThemePaletteEntity::class,
+    ],
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 5, to = 6, spec = AppDatabase.Migration5To6::class),
@@ -30,6 +37,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun getSubGradeDao(): SubGradeDao
 
     abstract fun getTypeGradeDao(): TypeGradeDao
+
+    abstract fun getThemePaletteDao(): ThemePaletteDao
 
     /**
      * Se agrega la columna created_at a grade para almacenar el tiempo de creación de cada calificación.
