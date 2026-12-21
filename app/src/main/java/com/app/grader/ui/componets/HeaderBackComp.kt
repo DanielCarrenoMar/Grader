@@ -105,7 +105,6 @@ fun HeaderBack(
                 }
             }
         },
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { innerPadding ->
         content(innerPadding)
     }

@@ -1,9 +1,6 @@
 package com.app.grader.ui.pages.editGrade
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -35,7 +33,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,8 +75,6 @@ fun EditGradeScreen(
     navigateBack: () -> Unit,
     viewModel: EditGradeViewModel = hiltViewModel(),
 ) {
-    val density = LocalDensity.current
-    val imeBottomPx = WindowInsets.ime.getBottom(density)
     val listState = rememberLazyListState()
     val descriptionBringIntoView = remember { BringIntoViewRequester() }
     var descriptionFocused by remember { mutableStateOf(false) }
@@ -89,7 +84,7 @@ fun EditGradeScreen(
     val activity = LocalActivity.current
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val defaultTypeGrade by viewModel.defaultTypeGrade.collectAsState()
+    val defaultTypeGrade by viewModel.defaultTypeGrade.collectAsStateWithLifecycle()
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
     val scaleMismatchSuggestion by viewModel.scaleMismatchSuggestion.collectAsStateWithLifecycle()
 
@@ -129,12 +124,13 @@ fun EditGradeScreen(
         subGradeItems + 2
     }
 
-    LaunchedEffect(descriptionFocused, uiState.description, imeBottomPx) {
-        if (descriptionFocused) {
-            listState.scrollToItem(descriptionItemIndex)
-            descriptionBringIntoView.bringIntoView()
-        }
-    }
+    ImeDescriptionAutoScroller(
+        descriptionFocused = descriptionFocused,
+        description = uiState.description,
+        descriptionItemIndex = descriptionItemIndex,
+        listState = listState,
+        descriptionBringIntoView = descriptionBringIntoView,
+    )
 
     LaunchedEffect(viewModel) {
         viewModel.setCourseId(courseId, gradeId)
@@ -226,13 +222,14 @@ fun EditGradeScreen(
                     maxLines = 1
                 )
             }
-            if (defaultTypeGrade?.isDirectPercentage != true) itemsIndexed(uiState.subGrades) { index, subgrade ->
-                var itemHeight by remember { mutableStateOf(0.dp) }
-                val animatedHeight by animateDpAsState(targetValue = itemHeight)
+            if (defaultTypeGrade?.isDirectPercentage != true) itemsIndexed(
+                items = uiState.subGrades,
+                key = { index, subgrade -> if (subgrade.id > 0) "sub_${subgrade.id}" else "new_$index" },
+                contentType = { _, _ -> "subgrade" },
+            ) { index, _ ->
                 val focusRequester = remember { FocusRequester() }
 
                 LaunchedEffect(Unit) {
-                    itemHeight = 65.dp
                     if (index == uiState.subGrades.size - 1) {
                         focusRequester.requestFocus()
                     }
@@ -240,8 +237,8 @@ fun EditGradeScreen(
 
                 EditScreenInputComp(
                     modifier = Modifier
-                        .animateContentSize()
-                        .height(animatedHeight)
+                        .animateItem()
+                        .height(65.dp)
                         .padding(start = 5.dp)
                         .focusRequester(focusRequester),
                     placeHolderText = stringResource(R.string.edit_grade_placeholder),
@@ -345,6 +342,23 @@ fun EditGradeScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ImeDescriptionAutoScroller(
+    descriptionFocused: Boolean,
+    description: String,
+    descriptionItemIndex: Int,
+    listState: LazyListState,
+    descriptionBringIntoView: BringIntoViewRequester,
+) {
+    if (!descriptionFocused) return
+    val density = LocalDensity.current
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
+    LaunchedEffect(description, descriptionItemIndex, imeBottomPx) {
+        listState.scrollToItem(descriptionItemIndex)
+        descriptionBringIntoView.bringIntoView()
     }
 }
 

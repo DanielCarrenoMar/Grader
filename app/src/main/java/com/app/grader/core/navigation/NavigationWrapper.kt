@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -47,10 +48,12 @@ fun NavController.navigateSingleTop(route: Any, builder: androidx.navigation.Nav
 @Composable
 fun NavigationWrapper(appConfigRepository: AppConfigRepository) {
     val navController = rememberNavController()
-    val startDestination: Any = if (appConfigRepository.getLaunchCount() > 0) {
-        Home
-    } else {
-        InitialConfig
+    val startDestination: Any = remember(appConfigRepository) {
+        if (appConfigRepository.getLaunchCount() > 0) {
+            Home
+        } else {
+            InitialConfig
+        }
     }
     NavHost(
         navController = navController,

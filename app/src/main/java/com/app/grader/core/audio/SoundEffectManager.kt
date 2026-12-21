@@ -26,6 +26,7 @@ class SoundEffectManager @Inject constructor(
     private var pendingPlayApproved: Boolean = false
     private var pendingPlayFinished: Boolean = false
 
+    @Synchronized
     private fun ensureSoundPool(): SoundPool {
         soundPool?.let { return it }
         val attributes = AudioAttributes.Builder()
@@ -62,6 +63,7 @@ class SoundEffectManager @Inject constructor(
     }
 
     fun preload() {
+        if (!appConfigRepository.isSoundEffectsEnabled()) return
         ensureSoundPool()
     }
 
@@ -100,6 +102,7 @@ class SoundEffectManager @Inject constructor(
         return manager.ringerMode == AudioManager.RINGER_MODE_NORMAL
     }
 
+    @Synchronized
     fun release() {
         soundPool?.release()
         soundPool = null

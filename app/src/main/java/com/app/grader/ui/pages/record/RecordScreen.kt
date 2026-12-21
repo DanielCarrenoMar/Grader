@@ -93,7 +93,6 @@ fun RecordScreen(
             {
                 viewModel.deleteSelectSemester {
                     showDeleteConfirmation.value = false
-                    viewModel.getAllSemestersAndCalTotalAverage()
                 }
             },
             { showDeleteConfirmation.value = false },
@@ -168,7 +167,11 @@ fun RecordScreen(
                         }
                     )
                 }
-                items(viewModel.semesters.value) { semester ->
+                items(
+                    items = viewModel.semesters.value,
+                    key = { it.id },
+                    contentType = { "semester" },
+                ) { semester ->
                     RecordSemesterCard(
                         semester =  semester,
                         onClick =  { navigateToRecordSemester(semester.id) },
@@ -293,8 +296,11 @@ fun InfoRecordCard(
                         }
                 ) {
                     if (grades.isNotEmpty()) {
+                        val gradeSeries = remember(grades) {
+                            grades.map { it.gradeValue.getValue() ?: 0.0 }
+                        }
                         LineChartAverage(
-                            gradeSeries = grades.map { it.gradeValue.getValue() ?: 0.0 },
+                            gradeSeries = gradeSeries,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .alpha(0.7f)

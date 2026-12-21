@@ -433,18 +433,6 @@ fun InfoCourseCard(
     isDirectPercentage: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val animatedAccumulatePoints by animateFloatAsState(
-        targetValue = accumulatePoints.toFloat(),
-        animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
-        label = "accumulatePointsAnimation"
-    )
-
-    val animatedPendingPoints by animateFloatAsState(
-        targetValue = pendingPoints.toFloat(),
-        animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
-        label = "pendingPointsAnimation"
-    )
-
     CardContainer { innerPadding ->
         Column(
             modifier = Modifier.padding(innerPadding)
@@ -468,43 +456,14 @@ fun InfoCourseCard(
                         modifier = Modifier
                             .fillMaxWidth()
                     ) {
-                        Column(
+                        AnimatedPointsSummary(
+                            accumulatePoints = accumulatePoints,
+                            pendingPoints = pendingPoints,
+                            isDirectPercentage = isDirectPercentage,
                             modifier = Modifier
                                 .weight(1f)
-                                .align(Alignment.CenterVertically)
-                        ) {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(
-                                    text = GradeValue.formatText(
-                                        animatedAccumulatePoints
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(if (isDirectPercentage) R.string.course_accumulated_pct else R.string.course_accumulated_pts),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.tertiary
-                                )
-                            }
-                            Spacer(Modifier.height(3.dp))
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(
-                                    text = GradeValue.formatText(animatedPendingPoints),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(if (isDirectPercentage) R.string.course_pending_pct else R.string.course_pending_pts),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                        }
+                                .align(Alignment.CenterVertically),
+                        )
                     }
                     Spacer(Modifier.height(16.dp))
                     Row(
@@ -526,6 +485,57 @@ fun InfoCourseCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AnimatedPointsSummary(
+    accumulatePoints: Double,
+    pendingPoints: Double,
+    isDirectPercentage: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val animatedAccumulatePoints by animateFloatAsState(
+        targetValue = accumulatePoints.toFloat(),
+        animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+        label = "accumulatePointsAnimation"
+    )
+    val animatedPendingPoints by animateFloatAsState(
+        targetValue = pendingPoints.toFloat(),
+        animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+        label = "pendingPointsAnimation"
+    )
+
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = GradeValue.formatText(animatedAccumulatePoints),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(if (isDirectPercentage) R.string.course_accumulated_pct else R.string.course_accumulated_pts),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary
+            )
+        }
+        Spacer(Modifier.height(3.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = GradeValue.formatText(animatedPendingPoints),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.secondary
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(if (isDirectPercentage) R.string.course_pending_pct else R.string.course_pending_pts),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary
+            )
         }
     }
 }

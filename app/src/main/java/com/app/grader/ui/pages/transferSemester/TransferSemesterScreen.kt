@@ -117,7 +117,7 @@ fun TransferSemesterScreen(
                 Spacer(Modifier.height(25.dp))
             }
 
-            items(viewModel.courses.value){ course ->
+            items(viewModel.courses.value, key = { it.id }) { course ->
                 val courseCardType = cardTypeFromCourse(course)
                 CourseCard(
                     course,

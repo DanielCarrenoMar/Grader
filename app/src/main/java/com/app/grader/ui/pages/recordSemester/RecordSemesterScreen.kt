@@ -84,6 +84,18 @@ fun RecordSemesterScreen(
         }
     }
 
+    val sortedCourses = remember(courses) {
+        courses.sortedWith(compareBy { course ->
+            val typeForSort = cardTypeFromCourse(course)
+            when (typeForSort) {
+                CourseCardType.Normal -> 1
+                CourseCardType.Pass -> 1
+                CourseCardType.Finish -> 2
+                CourseCardType.Fail -> 3
+            }
+        })
+    }
+
     if (showDeleteConfirmation) {
         DeleteConfirmationComp(
             {
@@ -183,18 +195,6 @@ fun RecordSemesterScreen(
                     )
                 }
             } else {
-                val sortedCourses = courses.sortedWith(compareBy { course ->
-
-                    val typeForSort = cardTypeFromCourse(course)
-
-                    when (typeForSort) {
-                        CourseCardType.Normal -> 1
-                        CourseCardType.Pass -> 1
-                        CourseCardType.Finish -> 2
-                        CourseCardType.Fail -> 3
-                    }
-                })
-
                 if (sortedCourses.isEmpty()) {
                     item {
                         Column(
@@ -217,7 +217,7 @@ fun RecordSemesterScreen(
                         }
                     }
                 } else {
-                    items(sortedCourses) { course ->
+                    items(sortedCourses, key = { it.id }) { course ->
                         val courseCardType = cardTypeFromCourse(course)
                         CourseCard(
                             course,

@@ -55,8 +55,12 @@ fun ConfigScreen(
 ) {
     val showDeleteConfirmation = remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val versionName = context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    val isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    val versionName = remember(context) {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }
+    val isDebugBuild = remember(context) {
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(viewModel) {

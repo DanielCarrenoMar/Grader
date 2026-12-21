@@ -75,9 +75,20 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     LaunchedEffect(courses) {
         if (courses.isNotEmpty()) {
-            Log.d("HomeScreen", "animateScrollToItem")
             listState.animateScrollToItem(index = 0)
         }
+    }
+
+    val sortedCourses = remember(courses) {
+        courses.sortedWith(compareBy { course ->
+            val typeForSort = cardTypeFromCourse(course)
+            when (typeForSort) {
+                CourseCardType.Normal -> 1
+                CourseCardType.Pass -> 1
+                CourseCardType.Finish -> 2
+                CourseCardType.Fail -> 3
+            }
+        })
     }
 
     if (showDeleteConfirmation.value) {
@@ -130,16 +141,6 @@ fun HomeScreen(
                     )
                 }
             } else {
-                val sortedCourses = courses.sortedWith(compareBy { course ->
-                    val typeForSort = cardTypeFromCourse(course)
-                    when (typeForSort) {
-                        CourseCardType.Normal -> 1
-                        CourseCardType.Pass -> 1
-                        CourseCardType.Finish -> 2
-                        CourseCardType.Fail -> 3
-                    }
-                })
-
                 if (sortedCourses.isEmpty()) {
                     item {
                         Column(

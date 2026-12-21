@@ -43,7 +43,7 @@ fun DonutProgressCanvas(
             targetValue = section.amount.coerceAtLeast(0f),
             animationSpec = animationSpec,
             label = "donutSectionAmount_$index"
-        ).value
+        )
     }
 
     val animatedColors = sections.mapIndexed { index, section ->
@@ -51,10 +51,11 @@ fun DonutProgressCanvas(
             targetValue = section.color,
             animationSpec = spring(),
             label = "donutSectionColor_$index"
-        ).value
+        )
     }
 
     Canvas(modifier = modifier) {
+        if (size.minDimension <= 0f) return@Canvas
         val strokePx = strokeWidth.toPx().coerceAtLeast(0f)
         val inset = strokePx / 2f
         val arcSize = Size(
@@ -79,10 +80,10 @@ fun DonutProgressCanvas(
 
         for (index in animatedAmounts.indices) {
             if (remainingSweep <= 0f) break
-            val sweep = ((animatedAmounts[index] / safeCap) * 360f).coerceIn(0f, remainingSweep)
+            val sweep = ((animatedAmounts[index].value / safeCap) * 360f).coerceIn(0f, remainingSweep)
             if (sweep > 0f) {
                 drawArc(
-                    color = animatedColors[index],
+                    color = animatedColors[index].value,
                     startAngle = currentAngle,
                     sweepAngle = sweep,
                     useCenter = false,

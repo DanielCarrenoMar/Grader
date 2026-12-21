@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.app.grader.R
@@ -49,7 +47,7 @@ import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconMedium
 
 data class FloatingMenuCompItem(
-    val title : String,
+    val title: String,
     val icon: ImageVector,
     val testTag: String? = null,
     val navFun: () -> Unit
@@ -58,12 +56,17 @@ data class FloatingMenuCompItem(
 @Composable
 fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = null) {
     var expanded by remember { mutableStateOf(false) }
-    val backgroundColor by animateColorAsState(
-        targetValue = if (expanded) MaterialTheme.colorScheme.background.copy(0.9f) else MaterialTheme.colorScheme.background.copy(0.0f),
+    val backgroundColor = animateColorAsState(
+        targetValue = if (expanded) {
+            MaterialTheme.colorScheme.background.copy(0.9f)
+        } else {
+            MaterialTheme.colorScheme.background.copy(0.0f)
+        },
         animationSpec = tween(
             durationMillis = 150,
             easing = EaseIn
-        )
+        ),
+        label = "floatingMenuScrim"
     )
 
     if (expanded) {
@@ -72,7 +75,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = nu
                 .zIndex(1f)
                 .fillMaxSize()
                 .clickable(onClick = { expanded = false })
-                .background(color = backgroundColor),
+                .drawBehind { drawRect(color = backgroundColor.value) },
             contentAlignment = Alignment.BottomEnd
         ) {}
     }
@@ -89,18 +92,26 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = nu
                 enter = fadeIn() + slideInVertically(initialOffsetY = { it }) + expandVertically(),
                 exit = fadeOut() + slideOutVertically(targetOffsetY = { it }) + shrinkVertically()
             ) {
-                LazyColumn(Modifier.padding(bottom = 8.dp)) {
-                    items(items) { item ->
-                        ItemMenu(icon = item.icon, title = item.title, testTag = item.testTag, onClick = {
-                            expanded = false
-                            item.navFun()
-                        })
-                        Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items.forEach { item ->
+                        ItemMenu(
+                            icon = item.icon,
+                            title = item.title,
+                            testTag = item.testTag,
+                            onClick = {
+                                expanded = false
+                                item.navFun()
+                            }
+                        )
                     }
                 }
             }
             val transition = updateTransition(targetState = expanded, label = "transition")
-            val rotation by transition.animateFloat(label = "rotation") {
+            val rotation = transition.animateFloat(label = "rotation") {
                 if (it) 315f else 0f
             }
 
@@ -110,14 +121,16 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = nu
                     if (items.size == 1) {
                         items[0].navFun()
                     } else expanded = !expanded
-                          },
+                },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(
                     imageVector = AppIcons.Add,
                     contentDescription = stringResource(R.string.action_add),
                     tint = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.size(25.dp).rotate(rotation)
+                    modifier = Modifier
+                        .size(25.dp)
+                        .graphicsLayer { rotationZ = rotation.value }
                 )
             }
         }
@@ -126,7 +139,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = nu
 
 @Composable
 private fun ItemMenu(icon: ImageVector, title: String, testTag: String? = null, onClick: () -> Unit) {
-    Row (
+    Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
         modifier = Modifier.padding(end = 8.dp)
@@ -142,7 +155,9 @@ private fun ItemMenu(icon: ImageVector, title: String, testTag: String? = null, 
         FloatingActionButton(
             onClick = onClick,
             shape = MaterialTheme.shapes.large,
-            modifier = Modifier.size(42.dp).let { if (testTag != null) it.testTag(testTag) else it },
+            modifier = Modifier
+                .size(42.dp)
+                .let { if (testTag != null) it.testTag(testTag) else it },
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Icon(
