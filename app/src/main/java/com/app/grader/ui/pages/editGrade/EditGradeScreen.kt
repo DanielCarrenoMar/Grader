@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,6 +63,7 @@ import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconLarge
 import com.app.grader.ui.theme.LocalAppColorPalette
@@ -157,7 +159,7 @@ fun EditGradeScreen(
             ButtonState(
                 text = stringResource(if (gradeId == -1) R.string.action_create else R.string.action_save),
                 isLoading = isSubmitting,
-                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
+                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp).testTag(TestTags.EDIT_GRADE_SAVE),
                 onClick = {
                     coroutineScope.launch {
                         val error = viewModel.submitGrade(gradeId, activity)
@@ -186,6 +188,7 @@ fun EditGradeScreen(
             item {
                 Spacer(Modifier.height(10.dp))
                 EditScreenInputComp(
+                    modifier = Modifier.testTag(TestTags.EDIT_GRADE_VALUE),
                     enabled = uiState.subGrades.isEmpty(),
                     placeHolderText = stringResource(R.string.edit_grade_placeholder_range, uiState.max),
                     value = uiState.gradeValue,
@@ -201,7 +204,7 @@ fun EditGradeScreen(
                             IconButton(
                                 onClick = { viewModel.addSubGrade() },
                                 enabled = !isSubmitting,
-                                modifier = Modifier.size(IconLarge)
+                                modifier = Modifier.size(IconLarge).testTag(TestTags.EDIT_GRADE_ADD_SUBGRADE)
                             ) {
                                 Icon(
                                     imageVector = AppIcons.Add,
@@ -288,6 +291,7 @@ fun EditGradeScreen(
                     }
                 )
                 EditScreenInputComp(
+                    modifier = Modifier.testTag(TestTags.EDIT_GRADE_PERCENTAGE),
                     placeHolderText = viewModel.defaultPercentage.toString()
                         .removeSuffix(".0"),
                     value = uiState.percentage,
@@ -308,6 +312,7 @@ fun EditGradeScreen(
                 Spacer(modifier = Modifier.height(30.dp))
                 HorizontalDivider(modifier = Modifier.alpha(0.5f))
                 EditScreenInputComp(
+                    modifier = Modifier.testTag(TestTags.EDIT_GRADE_TITLE),
                     placeHolderText = stringResource(R.string.edit_grade_title_placeholder),
                     value = uiState.title,
                     onValueChange = {

@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,6 +50,7 @@ import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.pages.config.SelectorCard
 import com.app.grader.ui.pages.config.SelectorItem
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
@@ -66,6 +68,7 @@ fun InitialConfigScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(TestTags.INITIAL_CONFIG_SCREEN)
             .background(MaterialTheme.colorScheme.surface)
             .systemBarsPadding()
     ) {
@@ -172,6 +175,7 @@ private fun MinToPassPage(viewModel: InitialConfigViewModel) {
         description = stringResource(R.string.onboarding_min_pass_desc),
     ) {
         EditScreenInputComp(
+            modifier = Modifier.testTag(TestTags.INITIAL_CONFIG_MIN_TO_PASS),
             placeHolderText = stringResource(R.string.edit_type_grade_min_placeholder),
             value = viewModel.minToPassInput.value,
             onValueChange = viewModel::setMinToPass,
@@ -289,7 +293,10 @@ private fun NavigationButtons(
                 isLastPage -> onFinish
                 else -> onNext
             },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .testTag(TestTags.INITIAL_CONFIG_CONTINUE),
         ) {
             Text(
                 text = stringResource(

@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +77,7 @@ import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.GradeCardComp
 import com.app.grader.ui.componets.chart.CircleAverage
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
@@ -189,6 +191,7 @@ fun CourseScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(TestTags.COURSE_SCREEN)
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
@@ -244,7 +247,7 @@ fun CourseScreen(
                                     onClick = { viewModel.acceptQuickEdit() },
                                     enabled = !viewModel.isSavingDraft.value,
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                                    modifier = Modifier.height(36.dp),
+                                    modifier = Modifier.height(36.dp).testTag(TestTags.COURSE_QUICK_EDIT_ACCEPT),
                                 ) {
                                     Text(
                                         text = stringResource(R.string.action_save),
@@ -273,7 +276,10 @@ fun CourseScreen(
                                         }
                                     }
                                     Box {
-                                        IconButton(onClick = { viewModel.toggleCalculationMode() }) {
+                                        IconButton(
+                                            onClick = { viewModel.toggleCalculationMode() },
+                                            modifier = Modifier.testTag(TestTags.COURSE_CALC_TOGGLE),
+                                        ) {
                                             Icon(
                                                 imageVector = AppIcons.Question,
                                                 contentDescription = stringResource(R.string.course_needed_grades_cd),
@@ -401,7 +407,7 @@ fun CourseScreen(
         val fullPercentageMsg = stringResource(R.string.course_grades_full_percentage)
         if (!viewModel.isEditingGrade.value) {
             FloatingMenuComp(
-                listOf(
+                items = listOf(
                     FloatingMenuCompItem(stringResource(R.string.label_grade), AppIcons.Star) {
                         if (viewModel.totalPercentage.value.getPercentage() < 100.0) {
                             viewModel.deactivateCalculationMode()
@@ -410,7 +416,8 @@ fun CourseScreen(
                             snackbarHostState.showSnackbar(fullPercentageMsg)
                         }
                     },
-                )
+                ),
+                fabTestTag = TestTags.COURSE_ADD_GRADE,
             )
         }
         }

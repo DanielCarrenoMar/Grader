@@ -39,11 +39,14 @@ import androidx.compose.ui.unit.dp
 import com.app.grader.R
 import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconLarge
+import com.app.grader.ui.testing.TestTags
+import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 
 @Composable
-private fun MyNavigationDrawerItem(title:String, icon:ImageVector, onClick:(()->Unit)?){
+private fun MyNavigationDrawerItem(title:String, icon:ImageVector, testTag: String? = null, onClick:(()->Unit)?){
     NavigationDrawerItem(
+        modifier = if (testTag != null) Modifier.testTag(testTag) else Modifier,
         label = {
             Text(
                 title,
@@ -122,21 +125,25 @@ fun HeaderMenu(
                     MyNavigationDrawerItem(
                         title = stringResource(R.string.nav_courses),
                         icon = AppIcons.Home,
+                        testTag = TestTags.NAV_HOME,
                         onClick = navigateHome
                     )
                     MyNavigationDrawerItem(
                         title = stringResource(R.string.nav_grades),
                         icon = AppIcons.Star,
+                        testTag = TestTags.NAV_ALL_GRADES,
                         onClick = navigateAllGrades
                     )
                     MyNavigationDrawerItem(
                         title = stringResource(R.string.nav_records),
                         icon = AppIcons.BookOpen,
+                        testTag = TestTags.NAV_RECORD,
                         onClick = navigateRecord
                     )
                     MyNavigationDrawerItem(
                         title = stringResource(R.string.nav_settings),
                         icon = AppIcons.Settings,
+                        testTag = TestTags.NAV_CONFIG,
                         onClick = navigateConfig
                     )
                 }

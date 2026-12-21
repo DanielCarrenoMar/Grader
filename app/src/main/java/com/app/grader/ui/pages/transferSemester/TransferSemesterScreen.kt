@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +35,7 @@ import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CourseCard
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,7 +66,7 @@ fun TransferSemesterScreen(
             ButtonState(
                 text = stringResource(R.string.action_save),
                 isLoading = viewModel.isTransferring.value || viewModel.isSaving.value,
-                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
+                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp).testTag(TestTags.TRANSFER_SEMESTER_CONFIRM),
                 onClick = {
                     // Await transfer completion before navigating back.
                     viewModel.transferCoursesToNewSemester(
@@ -85,6 +87,7 @@ fun TransferSemesterScreen(
             item {
                 Spacer(Modifier.height(10.dp))
                 EditScreenInputComp(
+                    modifier = Modifier.testTag(TestTags.TRANSFER_SEMESTER_TITLE),
                     placeHolderText = stringResource(R.string.label_untitled),
                     value = viewModel.showTitle.value,
                     onValueChange = {

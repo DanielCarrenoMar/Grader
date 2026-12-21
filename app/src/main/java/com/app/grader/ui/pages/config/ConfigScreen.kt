@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -39,6 +40,7 @@ import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.card.SwitchCardComp
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,6 +88,7 @@ fun ConfigScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(TestTags.CONFIG_SCREEN)
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 20.dp)

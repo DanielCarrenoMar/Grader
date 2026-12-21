@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +44,7 @@ import com.app.grader.ui.componets.GradeBottomSheet
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.GradeCardComp
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.IconMedium
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,6 +92,7 @@ fun AllGradesScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(TestTags.ALL_GRADES_SCREEN)
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 20.dp)

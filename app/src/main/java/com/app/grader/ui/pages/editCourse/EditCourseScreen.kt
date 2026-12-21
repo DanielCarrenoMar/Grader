@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,6 +45,7 @@ import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
@@ -98,7 +100,7 @@ fun EditCourseScreen(
             ButtonState(
                 text = stringResource(if (courseId == -1) R.string.action_create else R.string.action_save),
                 isLoading = viewModel.isSaving.value,
-                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp),
+                modifier = Modifier.widthIn(min = 88.dp, max = 120.dp).testTag(TestTags.EDIT_COURSE_SAVE),
                 onClick = {
                     try {
                         viewModel.updateOrCreateCourse(
@@ -133,6 +135,7 @@ fun EditCourseScreen(
         ) {
             Spacer(Modifier.height(10.dp))
             EditScreenInputComp(
+                modifier = Modifier.testTag(TestTags.EDIT_COURSE_TITLE),
                 placeHolderText = stringResource(R.string.label_untitled),
                 value = viewModel.showTitle.value,
                 onValueChange = {
@@ -147,6 +150,7 @@ fun EditCourseScreen(
                 maxLines = 1
             )
             EditScreenInputComp(
+                modifier = Modifier.testTag(TestTags.EDIT_COURSE_UC),
                 placeHolderText = stringResource(R.string.edit_course_weight_placeholder),
                 value = viewModel.showUc.value,
                 onValueChange = {

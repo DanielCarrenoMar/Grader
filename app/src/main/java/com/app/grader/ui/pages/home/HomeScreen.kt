@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.CourseCard
 import com.app.grader.ui.componets.card.InfoSemesterCard
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
@@ -102,6 +104,7 @@ fun HomeScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(TestTags.HOME_SCREEN)
                 .padding(innerPadding)
                 .padding(horizontal = 15.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -187,14 +190,16 @@ fun HomeScreen(
         }
         val addCourseFirstMsg = stringResource(R.string.home_add_course_first)
         FloatingMenuComp(
-            listOf(
+            items = listOf(
                 FloatingMenuCompItem(
                     stringResource(R.string.label_course),
-                    AppIcons.GraduationCap
+                    AppIcons.GraduationCap,
+                    testTag = TestTags.HOME_ADD_COURSE,
                 ) { navigateToEditCourse(-1, -1) },
                 FloatingMenuCompItem(
                     stringResource(R.string.label_grade),
-                    AppIcons.Star
+                    AppIcons.Star,
+                    testTag = TestTags.HOME_ADD_GRADE,
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {
@@ -204,7 +209,8 @@ fun HomeScreen(
                         navigateToEditGrade(-1, -1, -1)
                     }
                 },
-            )
+            ),
+            fabTestTag = TestTags.HOME_FAB_ADD,
         )
     }
 }

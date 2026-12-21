@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ import com.app.grader.ui.componets.card.RecordSemesterCard
 import com.app.grader.ui.componets.chart.ChartDetailPoint
 import com.app.grader.ui.componets.chart.LineChartAverage
 import com.app.grader.ui.componets.chart.LineChartDetailBottomSheet
+import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
@@ -112,6 +114,7 @@ fun RecordScreen(
             columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(TestTags.RECORD_SCREEN)
                 .padding(innerPadding)
                 .padding(horizontal = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

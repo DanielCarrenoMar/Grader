@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.app.grader.R
@@ -50,11 +51,12 @@ import com.app.grader.ui.theme.IconMedium
 data class FloatingMenuCompItem(
     val title : String,
     val icon: ImageVector,
+    val testTag: String? = null,
     val navFun: () -> Unit
 )
 
 @Composable
-fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
+fun FloatingMenuComp(items: List<FloatingMenuCompItem>, fabTestTag: String? = null) {
     var expanded by remember { mutableStateOf(false) }
     val backgroundColor by animateColorAsState(
         targetValue = if (expanded) MaterialTheme.colorScheme.background.copy(0.9f) else MaterialTheme.colorScheme.background.copy(0.0f),
@@ -89,7 +91,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
             ) {
                 LazyColumn(Modifier.padding(bottom = 8.dp)) {
                     items(items) { item ->
-                        ItemMenu(icon = item.icon, title = item.title, onClick = {
+                        ItemMenu(icon = item.icon, title = item.title, testTag = item.testTag, onClick = {
                             expanded = false
                             item.navFun()
                         })
@@ -103,6 +105,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
             }
 
             FloatingActionButton(
+                modifier = if (fabTestTag != null) Modifier.testTag(fabTestTag) else Modifier,
                 onClick = {
                     if (items.size == 1) {
                         items[0].navFun()
@@ -122,7 +125,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
 }
 
 @Composable
-private fun ItemMenu(icon: ImageVector, title: String, onClick: () -> Unit) {
+private fun ItemMenu(icon: ImageVector, title: String, testTag: String? = null, onClick: () -> Unit) {
     Row (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
@@ -139,7 +142,7 @@ private fun ItemMenu(icon: ImageVector, title: String, onClick: () -> Unit) {
         FloatingActionButton(
             onClick = onClick,
             shape = MaterialTheme.shapes.large,
-            modifier = Modifier.size(42.dp),
+            modifier = Modifier.size(42.dp).let { if (testTag != null) it.testTag(testTag) else it },
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Icon(
