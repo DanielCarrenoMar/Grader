@@ -13,6 +13,12 @@ object AllGrades
 object Config
 
 @Serializable
+object TypeGrades
+
+@Serializable
+data class EditTypeGrade(val typeGradeId: Int)
+
+@Serializable
 object InitialConfig
 
 @Serializable

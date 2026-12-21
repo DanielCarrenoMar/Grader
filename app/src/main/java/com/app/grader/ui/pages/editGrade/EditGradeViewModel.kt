@@ -13,16 +13,20 @@ import com.app.grader.domain.model.SubGradeModel
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.model.average
 import com.app.grader.domain.model.actTypeGrade
+import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.domain.types.Percentage
 import com.app.grader.domain.usecase.course.GetCourseByIdUseCase
 import com.app.grader.domain.usecase.course.GetCourseTotalGradesRemainingPercentageUseCase
 import com.app.grader.domain.usecase.course.GetCoursesFromSemesterUseCase
+import com.app.grader.domain.usecase.course.UpdateCourseUseCase
+import com.app.grader.domain.usecase.course.UpdateTypeGradeForAllCoursesUseCase
 import com.app.grader.domain.usecase.grade.GetGradeByIdUseCase
 import com.app.grader.domain.usecase.grade.SaveGradeDetailUseCase
 import com.app.grader.domain.usecase.grade.UpdateGradeDetailUseCase
 import com.app.grader.domain.usecase.review.LaunchInAppReviewIfValidUseCase
 import com.app.grader.domain.usecase.subGrade.GetSubGradesFromGradeUseCase
+import com.app.grader.domain.usecase.typeGrade.GetAllTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.GetTypeGradeFromCourseIdUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -34,6 +38,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.text.toDoubleOrNull
+
+data class ScaleMismatchSuggestion(
+    val enteredValue: Double,
+    val currentScale: TypeGradeModel,
+    val suggestedScale: TypeGradeModel,
+)
 
 data class EditGradeUiState(
     val title: String = "",
@@ -61,6 +71,10 @@ class EditGradeViewModel @Inject constructor(
     private val getSubGradesFromGradeUseCase: GetSubGradesFromGradeUseCase,
     private val launchInAppReviewIfValidUseCase: LaunchInAppReviewIfValidUseCase,
     private val getTypeGradeFromCourseIdUseCase: GetTypeGradeFromCourseIdUseCase,
+    private val getAllTypeGradeUseCase: GetAllTypeGradeUseCase,
+    private val updateCourseUseCase: UpdateCourseUseCase,
+    private val updateTypeGradeForAllCoursesUseCase: UpdateTypeGradeForAllCoursesUseCase,
+    private val appConfigRepository: AppConfigRepository,
 ): ViewModel() {
     private val _uiState = MutableStateFlow(EditGradeUiState())
     val uiState: StateFlow<EditGradeUiState> = _uiState.asStateFlow()
@@ -70,6 +84,9 @@ class EditGradeViewModel @Inject constructor(
 
     private val _isSubmitting = MutableStateFlow(false)
     val isSubmitting: StateFlow<Boolean> = _isSubmitting.asStateFlow()
+
+    private val _scaleMismatchSuggestion = MutableStateFlow<ScaleMismatchSuggestion?>(null)
+    val scaleMismatchSuggestion: StateFlow<ScaleMismatchSuggestion?> = _scaleMismatchSuggestion.asStateFlow()
 
     private var lastSubGradeActionTimeMs = 0L
 
@@ -342,6 +359,66 @@ class EditGradeViewModel @Inject constructor(
         }
     }
 
+    fun dismissScaleMismatchSuggestion() {
+        _scaleMismatchSuggestion.value = null
+    }
+
+    fun applySuggestedScale(updateAllAndDefault: Boolean, onApplied: () -> Unit) {
+        val suggestion = _scaleMismatchSuggestion.value ?: return
+        _scaleMismatchSuggestion.value = null
+        val courseId = _uiState.value.courseId
+        if (courseId == -1) return
+        val newScale = suggestion.suggestedScale
+        viewModelScope.launch {
+            val currentCourse = _uiState.value.course.takeIf { it.id == courseId }
+                ?: (getCourseByIdUseCase(courseId).first { it !is Resource.Loading } as? Resource.Success)?.data
+                ?: return@launch
+
+            val updatedCourse = currentCourse.copy(
+                typeGradeId = newScale.id,
+                typeGradeModel = newScale,
+            )
+            if (updateAllAndDefault) {
+                val updateAllResult = updateTypeGradeForAllCoursesUseCase(newScale.id).first { it !is Resource.Loading }
+                if (updateAllResult is Resource.Error) {
+                    Log.e("EditGradeViewModel", "Error updating all courses typeGrade: ${updateAllResult.message}")
+                    return@launch
+                }
+                appConfigRepository.setDefaultTypeGradeId(newScale.id)
+            } else {
+                val updateResult = updateCourseUseCase(updatedCourse).first { it !is Resource.Loading }
+                if (updateResult is Resource.Error) {
+                    Log.e("EditGradeViewModel", "Error updating course typeGrade: ${updateResult.message}")
+                    return@launch
+                }
+            }
+            _defaultTypeGrade.value = newScale
+            loadedTypeGradeCourseId = courseId
+            val stateTexts = _uiState.value.subGradeTexts
+            _subGrades.forEachIndexed { index, subGrade ->
+                val text = stateTexts.getOrNull(index).orEmpty().trim().replace(',', '.')
+                val parsed = text.toDoubleOrNull()
+                _subGrades[index] = SubGradeModel.create(
+                    gradeId = subGrade.gradeId,
+                    title = subGrade.title,
+                    gradeValue = parsed,
+                    minToPass = newScale.minToPass,
+                    max = newScale.max,
+                    id = subGrade.id,
+                ).getOrElse { subGrade.actTypeGrade(newScale) }
+            }
+            _uiState.update { state ->
+                state.copy(
+                    course = updatedCourse,
+                    subGrades = _subGrades.toList(),
+                    fieldErrors = state.fieldErrors.filterKeys { it != "grade" && !it.startsWith("subgrade:") },
+                )
+            }
+            actMax()
+            onApplied()
+        }
+    }
+
     suspend fun submitGrade(gradeId: Int, activity: Activity?): String? {
         // Guard against duplicate submit while a save is in flight.
         if (_isSubmitting.value) return "Save in progress"
@@ -353,6 +430,32 @@ class EditGradeViewModel @Inject constructor(
 
         val gradeText = state.gradeValue.trim()
         val gradeValue = gradeText.replace(',', '.').toDoubleOrNull()
+
+        if (!typeGrade.isDirectPercentage) {
+            val enteredValues = buildList {
+                if (gradeValue != null) add(gradeValue)
+                state.subGradeTexts.forEach { text ->
+                    text.trim().replace(',', '.').toDoubleOrNull()?.let { add(it) }
+                }
+            }
+            val maxEntered = enteredValues.maxOrNull()
+            if (maxEntered != null && maxEntered > typeGrade.max.toDouble()) {
+                val allScalesResult = getAllTypeGradeUseCase().first { it !is Resource.Loading }
+                val allScales = (allScalesResult as? Resource.Success)?.data.orEmpty()
+                val suggested = allScales
+                    .filter { it.id != typeGrade.id && it.max.toDouble() >= maxEntered }
+                    .minByOrNull { it.max }
+                if (suggested != null) {
+                    _scaleMismatchSuggestion.value = ScaleMismatchSuggestion(
+                        enteredValue = maxEntered,
+                        currentScale = typeGrade,
+                        suggestedScale = suggested,
+                    )
+                    return null
+                }
+            }
+        }
+
         val inputErrors = mutableMapOf<String, String>()
         val percentageText = state.percentage.trim()
         val percentageValue = if (percentageText.isBlank()) state.defaultPercentage else percentageText.replace(',', '.').toDoubleOrNull()

@@ -21,6 +21,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -55,7 +61,9 @@ import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
+import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
+import com.app.grader.ui.theme.Shadow50
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +87,38 @@ fun EditGradeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val defaultTypeGrade by viewModel.defaultTypeGrade.collectAsState()
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
+    val scaleMismatchSuggestion by viewModel.scaleMismatchSuggestion.collectAsStateWithLifecycle()
+
+    scaleMismatchSuggestion?.let { suggestion ->
+        ScaleMismatchDialog(
+            suggestedScaleTitle = suggestion.suggestedScale.title,
+            onChangeCourseOnly = {
+                viewModel.applySuggestedScale(updateAllAndDefault = false) {
+                    coroutineScope.launch {
+                        val error = viewModel.submitGrade(gradeId, activity)
+                        if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
+                            navigateBack()
+                        } else if (error != null) {
+                            snackbarHostState.showSnackbar(error)
+                        }
+                    }
+                }
+            },
+            onChangeAllAndDefault = {
+                viewModel.applySuggestedScale(updateAllAndDefault = true) {
+                    coroutineScope.launch {
+                        val error = viewModel.submitGrade(gradeId, activity)
+                        if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
+                            navigateBack()
+                        } else if (error != null) {
+                            snackbarHostState.showSnackbar(error)
+                        }
+                    }
+                }
+            },
+            onDismiss = { viewModel.dismissScaleMismatchSuggestion() },
+        )
+    }
 
     val descriptionItemIndex = remember(defaultTypeGrade?.isDirectPercentage, uiState.subGrades.size) {
         val subGradeItems = if (defaultTypeGrade?.isDirectPercentage != true) uiState.subGrades.size else 0
@@ -119,8 +159,11 @@ fun EditGradeScreen(
                 onClick = {
                     coroutineScope.launch {
                         val error = viewModel.submitGrade(gradeId, activity)
-                        if (error == null) navigateBack()
-                        else snackbarHostState.showSnackbar(error)
+                        if (error == null && viewModel.scaleMismatchSuggestion.value == null) {
+                            navigateBack()
+                        } else if (error != null) {
+                            snackbarHostState.showSnackbar(error)
+                        }
                     }
                 }
             )
@@ -296,4 +339,57 @@ fun EditGradeScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ScaleMismatchDialog(
+    suggestedScaleTitle: String,
+    onChangeCourseOnly: () -> Unit,
+    onChangeAllAndDefault: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Cambiar tipo de nota a $suggestedScaleTitle",
+                style = MaterialTheme.typography.titleLarge,
+            )
+        },
+        confirmButton = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = onChangeCourseOnly,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        contentColor = Shadow50,
+                    ),
+                ) {
+                    Text("Cambiar solo en esta asignatura")
+                }
+                Button(
+                    onClick = onChangeAllAndDefault,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        contentColor = Shadow50,
+                    ),
+                ) {
+                    Text("Cambiar para todas las asignaturas y predeterminada")
+                }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Error500,
+                        contentColor = Shadow50,
+                    ),
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        },
+    )
 }

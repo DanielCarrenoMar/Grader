@@ -5,7 +5,6 @@ import android.content.Intent
 import android.util.Log
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import com.app.grader.domain.types.GradeValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.grader.domain.repository.AppConfigRepository
@@ -18,7 +17,6 @@ import com.app.grader.domain.usecase.grade.DeleteAllGradesUseCase
 import com.app.grader.domain.usecase.semester.DeleteAllSemestersUseCase
 import com.app.grader.domain.usecase.subGrade.DeleteAllSubGradesUseCase
 import com.app.grader.domain.usecase.typeGrade.ChangeAllTypeGradeUseCase
-import com.app.grader.domain.usecase.typeGrade.ChangeTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.GetAllTypeGradeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -32,7 +30,6 @@ class ConfigViewModel  @Inject constructor(
     private val deleteAllSubGradesUseCase: DeleteAllSubGradesUseCase,
     private val deleteAllSemestersUseCase: DeleteAllSemestersUseCase,
     private val getAllTypeGradeUseCase: GetAllTypeGradeUseCase,
-    private val changeTypeGradeUseCase: ChangeTypeGradeUseCase,
     private val changeAllTypeGradeUseCase: ChangeAllTypeGradeUseCase,
     private val appConfigRepository: AppConfigRepository,
     private val updateTypeGradeForAllCoursesUseCase: UpdateTypeGradeForAllCoursesUseCase
@@ -47,12 +44,6 @@ class ConfigViewModel  @Inject constructor(
 
     private val _isDirectPercentage = mutableStateOf(false)
     val isDirectPercentage = _isDirectPercentage
-
-    private val _minToPassInput = mutableStateOf("")
-    val minToPassInput = _minToPassInput
-    private val _minToPassError = mutableStateOf(false)
-    val minToPassError = _minToPassError
-    private var minToPass: Double? = null
 
     private val _selectedTypeGradeId = mutableIntStateOf(appConfigRepository.getDefaultTypeGradeId())
     val selectedTypeGradeId = _selectedTypeGradeId
@@ -73,7 +64,6 @@ class ConfigViewModel  @Inject constructor(
                         if (_typeGradeList.value.isEmpty()) return@collect
                         val selectedTypeGrade = _typeGradeList.value.firstOrNull { it.id == _selectedTypeGradeId.intValue }
                         _isDirectPercentage.value = selectedTypeGrade?.isDirectPercentage == true
-                        _minToPassInput.value = selectedTypeGrade?.minToPass?.let(GradeValue::formatText) ?: ""
                     }
                     is Resource.Loading -> {}
                     is Resource.Error -> {
@@ -99,6 +89,7 @@ class ConfigViewModel  @Inject constructor(
         _typeTheme.value = appConfigRepository.getTypeTheme()
         _isRoundFinalCourseAverage.value = appConfigRepository.isRoundFinalCourseAverage()
         _selectedTypeGradeId.intValue = appConfigRepository.getDefaultTypeGradeId()
+        loadTypeGrades()
     }
 
     fun setTypeTheme(themeType: ThemeType) {
@@ -128,25 +119,6 @@ class ConfigViewModel  @Inject constructor(
             }
         }
     }
-    fun setMinToPass(value: String) {
-        _minToPassInput.value = value
-        val parsed = value.toDoubleOrNull()
-        val selectedId = _selectedTypeGradeId.intValue
-        val selectedTypeGrade = _typeGradeList.value.firstOrNull { it.id == selectedId } ?: return
-        val max = selectedTypeGrade.max.toDouble()
-        val isValid = value.isEmpty() || (parsed != null && parsed in 0.0..max)
-        _minToPassError.value = !isValid
-        if (!isValid) return
-        minToPass = parsed
-        viewModelScope.launch {
-            changeTypeGradeUseCase(selectedId, minToPass).collect { result ->
-                if (result is Resource.Error) {
-                    Log.e("ConfigViewModel", "Error changeTypeGradeUseCase: ${result.message}")
-                }
-            }
-        }
-    }
-
     fun setSelectedTypeGradeId(typeGradeId: Int) {
         _selectedTypeGradeId.intValue = typeGradeId
         appConfigRepository.setDefaultTypeGradeId(typeGradeId)

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
 import com.app.grader.ui.componets.ButtonState
+import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
@@ -50,16 +52,21 @@ fun EditCourseScreen(
     courseId: Int,
     navigateBack: () -> Unit,
     navigateToEditGrade: (Int, Int, Int) -> Unit,
+    navigateToTypeGrades: () -> Unit,
     viewModel: EditCourseViewModel = hiltViewModel(),
     ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     var showPesoInfoDialog by remember { mutableStateOf(false) }
-    var expandedTypeGrade by remember { mutableStateOf(false) }
     LaunchedEffect(viewModel) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.CREATED) {
             viewModel.getCourseFromId(courseId)
+        }
+    }
+    LaunchedEffect(viewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.loadTypeGrades()
         }
     }
 
@@ -163,43 +170,28 @@ fun EditCourseScreen(
                 maxLength = 3,
                 maxLines = 1
             )
-            /*ExposedDropdownMenuBox(
-                expanded = expandedTypeGrade,
-                onExpandedChange = { expandedTypeGrade = !expandedTypeGrade },
-                modifier = Modifier
-                    .padding(horizontal = 20.dp)
-                    .fillMaxWidth()
+            val selectedTypeGrade = viewModel.typeGradeList.value.firstOrNull {
+                it.id == viewModel.selectedTypeGradeId.intValue
+            } ?: viewModel.typeGradeList.value.firstOrNull()
+            DropdownSelectorComp(
+                items = viewModel.typeGradeList.value,
+                selectedText = selectedTypeGrade?.title ?: "Cargando escalas...",
+                label = "Escala",
+                leadingIconId = R.drawable.rectangle_list_outline,
+                contentDescription = "Seleccionar escala de calificación",
+                itemLabel = { it.title },
+                isItemSelected = { it.id == selectedTypeGrade?.id },
+                enabled = viewModel.typeGradeList.value.isNotEmpty(),
+                onItemSelected = { viewModel.setSelectedTypeGradeId(it.id) },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                val selectedTypeGrade = viewModel.typeGradeList.value.firstOrNull {
-                    it.id == viewModel.selectedTypeGradeId.intValue
-                } ?: viewModel.typeGradeList.value.firstOrNull()
-                TextField(
-                    readOnly = true,
-                    value = selectedTypeGrade?.title ?: "Cargando escalas...",
-                    onValueChange = {},
-                    label = { Text("Escala") },
-                    trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTypeGrade)
-                    },
-                    modifier = Modifier
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
-                        .fillMaxWidth()
-                )
-                ExposedDropdownMenu(
-                    expanded = expandedTypeGrade,
-                    onDismissRequest = { expandedTypeGrade = false }
-                ) {
-                    viewModel.typeGradeList.value.forEach { typeGrade ->
-                        DropdownMenuItem(
-                            text = { Text(typeGrade.title) },
-                            onClick = {
-                                viewModel.setSelectedTypeGradeId(typeGrade.id)
-                                expandedTypeGrade = false
-                            }
-                        )
-                    }
+                TextButton(onClick = navigateToTypeGrades) {
+                    Text("Administrar escalas")
                 }
-            }*/
+            }
             Spacer(modifier = Modifier.weight(1f))
         }
     }

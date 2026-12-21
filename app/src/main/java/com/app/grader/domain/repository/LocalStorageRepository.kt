@@ -40,11 +40,13 @@ interface LocalStorageRepository {
     suspend fun updateCourse(courseModel: CourseModel): Boolean
 
     suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int
+    suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int
 
     suspend fun getAllTypeGrades(): List<TypeGradeModel>
     suspend fun getTypeGradeById(typeGradeId: Int): TypeGradeModel?
     suspend fun getTypeGradeFromCourse(courseId: Int): TypeGradeModel?
     suspend fun saveTypeGrade(typeGradeModel: TypeGradeModel): Long
+    suspend fun updateTypeGrade(typeGradeModel: TypeGradeModel): Boolean
     suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean): Int
     suspend fun updateTypeGradeMinToPass(typeGradeId: Int, minToPass: Double?): Boolean
     suspend fun deleteTypeGradeById(typeGradeId: Int): Boolean

@@ -60,6 +60,10 @@ class LocalStorageRepositoryImpl @Inject constructor(
         return courseDao.updateTypeGradeForAllCourses(typeGradeId)
     }
 
+    override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int {
+        return courseDao.reassignCoursesTypeGrade(oldTypeGradeId, newTypeGradeId)
+    }
+
     override suspend fun getAllTypeGrades(): List<TypeGradeModel> {
         return typeGradeDao.getAllTypeGrades().map { typeGradeEntity ->
             typeGradeEntity.toTypeGradeModel()
@@ -76,6 +80,19 @@ class LocalStorageRepositoryImpl @Inject constructor(
 
     override suspend fun saveTypeGrade(typeGradeModel: TypeGradeModel): Long {
         return typeGradeDao.insertTypeGrade(typeGradeModel.toTypeGradeEntity())
+    }
+
+    override suspend fun updateTypeGrade(typeGradeModel: TypeGradeModel): Boolean {
+        val result = typeGradeDao.updateTypeGradeById(
+            typeGradeId = typeGradeModel.id,
+            title = typeGradeModel.title,
+            max = typeGradeModel.max,
+            minToPass = typeGradeModel.minToPass,
+            isFromSystem = typeGradeModel.isFromSystem,
+            isDirectPercentage = typeGradeModel.isDirectPercentage,
+            active = true,
+        )
+        return result == 1
     }
 
     override suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean): Int {

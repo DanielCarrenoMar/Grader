@@ -70,6 +70,7 @@ internal class FakeCourseDao : CourseDao {
     override suspend fun insertCourse(course: CourseEntity): Long = 0L
     override suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int): Int = 0
     override suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int = 0
+    override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int = 0
     override suspend fun deleteAllCourses(): Int = 0
     override suspend fun deleteAllCoursesFromSemesterId(semesterId: Int?): Int = 0
     override suspend fun resetIncrementalCourse() = Unit

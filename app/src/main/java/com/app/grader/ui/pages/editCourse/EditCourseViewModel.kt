@@ -48,12 +48,16 @@ class EditCourseViewModel @Inject constructor(
         loadTypeGrades()
     }
 
-    private fun loadTypeGrades() {
+    fun loadTypeGrades() {
         viewModelScope.launch {
             getAllTypeGradeUseCase().collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        _typeGradeList.value = result.data ?: emptyList()
+                        val list = result.data ?: emptyList()
+                        _typeGradeList.value = list
+                        if (list.isNotEmpty() && list.none { it.id == _selectedTypeGradeId.intValue }) {
+                            _selectedTypeGradeId.intValue = list.first().id
+                        }
                     }
                     is Resource.Loading -> {}
                     is Resource.Error -> {

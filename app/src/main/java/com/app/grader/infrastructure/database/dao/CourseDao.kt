@@ -54,6 +54,9 @@ interface CourseDao {
     @Query("UPDATE course SET type_grade_id = :typeGradeId")
     suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int
 
+    @Query("UPDATE course SET type_grade_id = :newTypeGradeId WHERE type_grade_id = :oldTypeGradeId")
+    suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int
+
     @Query("DELETE FROM course")
     suspend fun deleteAllCourses(): Int
 
