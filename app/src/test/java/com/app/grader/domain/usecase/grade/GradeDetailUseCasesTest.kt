@@ -30,8 +30,8 @@ class GradeDetailUseCasesTest {
     fun saveGradeDetail_savesGradeAndSubGradesWithNewGradeId() = runTest {
         val repo = FakeLocalStorageRepository()
         val saveUseCase = SaveGradeDetailUseCase(
-            saveGradeUseCase = SaveGradeUseCase(repo, GradeRules()),
-            saveSubGradeUseCase = SaveSubGradeUseCase(repo),
+            repository = repo,
+            gradeRules = GradeRules(),
         )
         val sub1 = SubGradeModel.create(gradeId = -1, title = "S1", gradeValue = 14.0, minToPass = 9.5, max = 20).getOrThrow()
         val sub2 = SubGradeModel.create(gradeId = -1, title = "S2", gradeValue = 18.0, minToPass = 9.5, max = 20).getOrThrow()
@@ -61,8 +61,8 @@ class GradeDetailUseCasesTest {
             failNextSaveGradeMessage = "La suma de las notas excede el 100%"
         }
         val saveUseCase = SaveGradeDetailUseCase(
-            saveGradeUseCase = SaveGradeUseCase(repo, GradeRules()),
-            saveSubGradeUseCase = SaveSubGradeUseCase(repo),
+            repository = repo,
+            gradeRules = GradeRules(),
         )
         val detail = GradeDetailModel.createResult(
             courseId = 1,
@@ -102,9 +102,8 @@ class GradeDetailUseCasesTest {
         repo.saveSubGradeCalls.clear()
 
         val updateUseCase = UpdateGradeDetailUseCase(
-            updateGradeUseCase = UpdateGradeUseCase(repo, GradeRules()),
-            deleteAllSubGradesFromGradeUseCase = DeleteAllSubGradesFromGradeUseCase(repo),
-            saveSubGradeUseCase = SaveSubGradeUseCase(repo),
+            repository = repo,
+            gradeRules = GradeRules(),
         )
         val newSub = SubGradeModel.create(gradeId = gradeId, title = "NewSub", gradeValue = 18.0, minToPass = 9.5, max = 20).getOrThrow()
         val detail = GradeDetailModel.createResult(

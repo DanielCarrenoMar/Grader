@@ -10,22 +10,35 @@ import kotlin.coroutines.resume
 class PlayStoreDistributionRepositoryImp @Inject constructor() : DistributionPlatformRepository {
 
     override suspend fun requestReview(activity: Activity): Result<Unit> = suspendCancellableCoroutine { continuation ->
+        if (activity.isFinishing || activity.isDestroyed) {
+            if (continuation.isActive) {
+                continuation.resume(Result.failure(IllegalStateException("Activity is no longer active")))
+            }
+            return@suspendCancellableCoroutine
+        }
+
         val manager = ReviewManagerFactory.create(activity)
         val request = manager.requestReviewFlow()
 
         request.addOnCompleteListener { task ->
+            if (!continuation.isActive) return@addOnCompleteListener
+            if (activity.isFinishing || activity.isDestroyed) {
+                continuation.resume(Result.failure(IllegalStateException("Activity is no longer active")))
+                return@addOnCompleteListener
+            }
+
             if (task.isSuccessful) {
                 val reviewInfo = task.result
                 val flow = manager.launchReviewFlow(activity, reviewInfo)
-                flow.addOnCompleteListener { _ ->
+                flow.addOnCompleteListener {
                     if (continuation.isActive) {
                         continuation.resume(Result.success(Unit))
                     }
                 }
             } else {
-                if (continuation.isActive) {
-                    continuation.resume(Result.failure(task.exception ?: Exception("Unknown error in Play Store review flow")))
-                }
+                continuation.resume(
+                    Result.failure(task.exception ?: Exception("Unknown error in Play Store review flow"))
+                )
             }
         }
     }

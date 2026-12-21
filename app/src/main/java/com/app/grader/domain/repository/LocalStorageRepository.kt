@@ -4,6 +4,7 @@ import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.model.CourseModel
 import kotlinx.coroutines.flow.Flow
 import com.app.grader.domain.model.CourseStatisticsModel
+import com.app.grader.domain.model.GradeDetailModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.model.SemesterStatisticsModel
@@ -52,6 +53,7 @@ interface LocalStorageRepository {
     suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean): Int
     suspend fun updateTypeGradeMinToPass(typeGradeId: Int, minToPass: Double?): Boolean
     suspend fun deleteTypeGradeById(typeGradeId: Int): Boolean
+    suspend fun deleteTypeGradeAndReassign(typeGradeId: Int, fallbackTypeGradeId: Int): Boolean
 
     /**
      * Si existe devuelve un CoruseModel sino devuelve null
@@ -60,12 +62,15 @@ interface LocalStorageRepository {
     suspend fun getGradesFromSemester(semesterId: Int?): List<GradeModel>
     suspend fun getGradesFromSemesterLessThan(semesterId: Int?): List<GradeModel>
     suspend fun saveGrade(gradeModel: GradeModel): Long
+    suspend fun saveGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Long
     suspend fun deleteAllGrades(): Int
     suspend fun deleteAllGradesFromCourse(courseId: Int): Int
     suspend fun deleteGradeById(gradeId: Int): Boolean
     suspend fun getAllGrades(): List<GradeModel>
     suspend fun getGradeById(gradeId: Int): GradeModel?
     suspend fun updateGrade(gradeModel: GradeModel): Boolean
+    suspend fun updateGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Boolean
+    suspend fun updateGrades(grades: List<GradeModel>): Int
 
     suspend fun getSubGradesFromGrade(gradeId: Int): List<SubGradeModel>
     suspend fun saveSubGrade(subGradeModel: SubGradeModel): Long

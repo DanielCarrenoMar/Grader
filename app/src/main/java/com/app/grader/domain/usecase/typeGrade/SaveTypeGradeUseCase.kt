@@ -4,7 +4,8 @@ import com.app.grader.domain.model.Resource
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class SaveTypeGradeUseCase @Inject constructor(
@@ -15,9 +16,9 @@ class SaveTypeGradeUseCase @Inject constructor(
         max: Int,
         minToPass: Double?,
         isDirectPercentage: Boolean = false,
-    ): Flow<Resource<Long>> = channelFlow {
+    ): Flow<Resource<Long>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             val trimmedTitle = title.trim()
             require(trimmedTitle.isNotEmpty()) { "El nombre de la escala es obligatorio." }
             require(max > 0) { "La nota máxima debe ser mayor que 0." }
@@ -36,9 +37,13 @@ class SaveTypeGradeUseCase @Inject constructor(
                     isDirectPercentage = isDirectPercentage,
                 )
             )
-            send(Resource.Success(id))
+            emit(Resource.Success(id))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Error al crear la escala"))
+            emit(Resource.Error(e.message ?: "Error al crear la escala"))
         }
     }
 }

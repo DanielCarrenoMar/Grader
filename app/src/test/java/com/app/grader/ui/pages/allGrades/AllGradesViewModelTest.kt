@@ -6,7 +6,7 @@ import com.app.grader.domain.types.Percentage
 import com.app.grader.domain.usecase.course.GetCoursesFromSemesterUseCase
 import com.app.grader.domain.usecase.grade.DeleteGradeByIdUseCase
 import com.app.grader.domain.usecase.grade.GetGradeByIdUseCase
-import com.app.grader.domain.usecase.grade.GetGradesFromCourseUseCase
+import com.app.grader.domain.usecase.grade.GetGradesFromSemesterUseCase
 import com.app.grader.testing.FakeLocalStorageRepository
 import com.app.grader.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +32,7 @@ class AllGradesViewModelTest {
         repo = FakeLocalStorageRepository()
         viewModel = AllGradesViewModel(
             getCoursesFromSemesterUseCase = GetCoursesFromSemesterUseCase(repo),
-            getGradesFromCourseUseCase = GetGradesFromCourseUseCase(repo),
+            getGradesFromSemesterUseCase = GetGradesFromSemesterUseCase(repo),
             deleteGradeByIdUseCase = DeleteGradeByIdUseCase(repo),
             getGradeByIdUseCase = GetGradeByIdUseCase(repo),
         )

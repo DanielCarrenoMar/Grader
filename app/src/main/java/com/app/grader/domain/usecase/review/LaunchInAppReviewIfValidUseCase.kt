@@ -6,7 +6,8 @@ import com.app.grader.domain.model.Resource
 import com.app.grader.domain.policy.InAppReviewPolicy
 import com.app.grader.domain.repository.DistributionPlatformRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class LaunchInAppReviewIfValidUseCase @Inject constructor(
@@ -15,9 +16,9 @@ class LaunchInAppReviewIfValidUseCase @Inject constructor(
     private val inAppReviewPolicy: InAppReviewPolicy
 ) {
 
-    operator fun invoke(activity: Activity): Flow<Resource<Boolean>> = channelFlow {
+    operator fun invoke(activity: Activity): Flow<Resource<Boolean>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
 
             val isCompleted = appConfigRepository.isReviewCompleted()
 
@@ -44,19 +45,23 @@ class LaunchInAppReviewIfValidUseCase @Inject constructor(
             )
 
             if (!isEligible) {
-                send(Resource.Success(false))
-                return@channelFlow
+                emit(Resource.Success(false))
+                return@flow
             }
 
             val reviewResult = distributionPlatformRepository.requestReview(activity)
             if (reviewResult.isSuccess) {
                 markReviewAsked()
-                send(Resource.Success(true))
+                emit(Resource.Success(true))
             } else {
-                send(Resource.Success(false))
+                emit(Resource.Success(false))
             }
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Unknown Error"))
+            emit(Resource.Error(e.message ?: "Unknown Error"))
         }
     }
 

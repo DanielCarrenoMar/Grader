@@ -3,7 +3,8 @@ package com.app.grader.domain.usecase.typeGrade
 import com.app.grader.domain.model.Resource
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class ChangeAllTypeGradeUseCase @Inject constructor(
@@ -11,13 +12,17 @@ class ChangeAllTypeGradeUseCase @Inject constructor(
 ) {
     operator fun invoke(
         isDirectPercentage: Boolean,
-    ): Flow<Resource<Unit>> = channelFlow {
+    ): Flow<Resource<Unit>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             repository.updateTypeGradeConfigurationForAll(isDirectPercentage)
-            send(Resource.Success(Unit))
+            emit(Resource.Success(Unit))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Unknown Error"))
+            emit(Resource.Error(e.message ?: "Unknown Error"))
         }
     }
 }

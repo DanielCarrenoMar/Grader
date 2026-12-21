@@ -18,7 +18,7 @@ import java.util.Date
             onUpdate = ForeignKey.CASCADE,
         )
     ],
-    indices = [Index("course_id")]
+    indices = [Index(value = ["course_id", "created_at"])]
 )
 data class GradeEntity(
     @PrimaryKey(autoGenerate = true)

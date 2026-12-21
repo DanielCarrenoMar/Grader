@@ -20,6 +20,8 @@ import com.app.grader.domain.usecase.semester.GetTotalSemesterStatisticsUseCase
 import com.app.grader.domain.usecase.semester.GetWeightFromSemesterUseCase
 import com.app.grader.domain.usecase.semester.TransferSemesterToSemesterUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
@@ -135,27 +137,33 @@ class RecordViewModel @Inject constructor(
     fun getCurrentSemester() {
         _isLoading.value = true
         viewModelScope.launch {
-            val average = getAverageFromSemesterUseCase(null)
-                .firstOrNull { it is Resource.Success }
-                ?.let { (it as Resource.Success).data }
-                ?: GradeValue()
+            coroutineScope {
+                val averageDeferred = async {
+                    getAverageFromSemesterUseCase(null)
+                        .firstOrNull { it is Resource.Success }
+                        ?.let { (it as Resource.Success).data }
+                        ?: GradeValue()
+                }
+                val sizeDeferred = async {
+                    getSizeFromSemesterUseCase(null)
+                        .firstOrNull { it is Resource.Success }
+                        ?.let { (it as Resource.Success).data }
+                        ?: 0
+                }
+                val weightDeferred = async {
+                    getWeightFromSemesterUSeCase(null)
+                        .firstOrNull { it is Resource.Success }
+                        ?.let { (it as Resource.Success).data }
+                        ?: 0
+                }
 
-            val size = getSizeFromSemesterUseCase(null)
-                .firstOrNull { it is Resource.Success }
-                ?.let { (it as Resource.Success).data }
-                ?: 0
-
-            val weight = getWeightFromSemesterUSeCase(null)
-                .firstOrNull { it is Resource.Success }
-                ?.let { (it as Resource.Success).data }
-                ?: 0
-
-            _currentSemester.value = SemesterModel(
-                title = "Registro Actual",
-                average = average,
-                size = size,
-                weight = weight
-            )
+                _currentSemester.value = SemesterModel(
+                    title = "Registro Actual",
+                    average = averageDeferred.await(),
+                    size = sizeDeferred.await(),
+                    weight = weightDeferred.await()
+                )
+            }
             _isLoading.value = false
         }
     }

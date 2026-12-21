@@ -4,20 +4,25 @@ import com.app.grader.domain.model.Resource
 import com.app.grader.domain.repository.LocalStorageRepository
 import com.app.grader.domain.types.Percentage
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class GetCourseTotalGradesRemainingPercentageUseCase @Inject constructor(
     private val repository: LocalStorageRepository
 ) {
-    operator fun invoke(courseId: Int): Flow<Resource<Percentage>> = channelFlow {
+    operator fun invoke(courseId: Int): Flow<Resource<Percentage>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             val totalPercentage = repository.getTotalPercentageFromCourse(courseId)
             val remaining = Percentage(100.0 - totalPercentage.getPercentage())
-            send(Resource.Success(data = remaining))
+            emit(Resource.Success(data = remaining))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Unknown Error"))
+            emit(Resource.Error(e.message ?: "Unknown Error"))
         }
     }
 }

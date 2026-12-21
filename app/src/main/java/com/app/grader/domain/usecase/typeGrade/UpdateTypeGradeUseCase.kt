@@ -3,7 +3,8 @@ package com.app.grader.domain.usecase.typeGrade
 import com.app.grader.domain.model.Resource
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class UpdateTypeGradeUseCase @Inject constructor(
@@ -14,9 +15,9 @@ class UpdateTypeGradeUseCase @Inject constructor(
         title: String,
         max: Int,
         minToPass: Double?,
-    ): Flow<Resource<Boolean>> = channelFlow {
+    ): Flow<Resource<Boolean>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             val existing = repository.getTypeGradeById(typeGradeId)
                 ?: throw IllegalArgumentException("No se encontró la escala seleccionada.")
             require(!existing.isFromSystem) { "No se pueden editar las escalas del sistema." }
@@ -35,9 +36,13 @@ class UpdateTypeGradeUseCase @Inject constructor(
                     minToPass = minToPass,
                 )
             )
-            send(Resource.Success(updated))
+            emit(Resource.Success(updated))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Error al actualizar la escala"))
+            emit(Resource.Error(e.message ?: "Error al actualizar la escala"))
         }
     }
 }

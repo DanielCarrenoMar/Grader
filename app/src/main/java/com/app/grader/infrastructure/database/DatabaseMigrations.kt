@@ -460,3 +460,24 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         }
     }
 }
+
+/**
+ * Migración 11 → 12:
+ * Reemplaza el índice simple `grade(course_id)` por el índice compuesto
+ * `grade(course_id, created_at)` para evitar ordenamientos temporales en
+ * consultas ordenadas por fecha de creación.
+ */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.beginTransaction()
+        try {
+            db.execSQL("DROP INDEX IF EXISTS `index_grade_course_id`")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_grade_course_id_created_at` ON `grade` (`course_id`, `created_at`)"
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+}

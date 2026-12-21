@@ -57,12 +57,8 @@ class EditGradeViewModelTest {
         appConfig = TestAppConfigRepository()
         viewModel = EditGradeViewModel(
             getGradeByIdUseCase = GetGradeByIdUseCase(repo),
-            saveGradeDetailUseCase = SaveGradeDetailUseCase(SaveGradeUseCase(repo, GradeRules()), SaveSubGradeUseCase(repo)),
-            updateGradeDetailUseCase = UpdateGradeDetailUseCase(
-                UpdateGradeUseCase(repo, GradeRules()),
-                DeleteAllSubGradesFromGradeUseCase(repo),
-                SaveSubGradeUseCase(repo),
-            ),
+            saveGradeDetailUseCase = SaveGradeDetailUseCase(repo, GradeRules()),
+            updateGradeDetailUseCase = UpdateGradeDetailUseCase(repo, GradeRules()),
             getCoursesFromSemesterUseCase = GetCoursesFromSemesterUseCase(repo),
             getCourseByIdUseCase = GetCourseByIdUseCase(repo),
             getCourseTotalGradesRemainingPercentageUseCase = GetCourseTotalGradesRemainingPercentageUseCase(repo),

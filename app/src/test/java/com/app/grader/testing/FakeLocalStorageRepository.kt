@@ -3,6 +3,7 @@ package com.app.grader.testing
 import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.CourseStatisticsModel
+import com.app.grader.domain.model.GradeDetailModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.model.SemesterStatisticsModel
@@ -293,6 +294,11 @@ class FakeLocalStorageRepository : LocalStorageRepository {
         return typeGrades.removeAll { it.id == typeGradeId }
     }
 
+    override suspend fun deleteTypeGradeAndReassign(typeGradeId: Int, fallbackTypeGradeId: Int): Boolean {
+        reassignCoursesTypeGrade(typeGradeId, fallbackTypeGradeId)
+        return deleteTypeGradeById(typeGradeId)
+    }
+
     // --- Grades ---
 
     override suspend fun getGradesFromCourse(courseId: Int): List<GradeModel> =
@@ -324,6 +330,17 @@ class FakeLocalStorageRepository : LocalStorageRepository {
         grades.add(saved)
         saveGradeCalls.add(saved)
         return id.toLong()
+    }
+
+    override suspend fun saveGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Long {
+        val id = saveGrade(gradeDetailModel)
+        val gradeId = id.toInt()
+        if (gradeId != -1) {
+            gradeDetailModel.subgrades.forEach { subGrade ->
+                saveSubGrade(subGrade.copy(gradeId = gradeId))
+            }
+        }
+        return id
     }
 
     override suspend fun deleteAllGrades(): Int {
@@ -359,6 +376,22 @@ class FakeLocalStorageRepository : LocalStorageRepository {
         if (idx == -1) return false
         grades[idx] = gradeModel
         return true
+    }
+
+    override suspend fun updateGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Boolean {
+        val updated = updateGrade(gradeDetailModel)
+        if (!updated) return false
+        deleteAllSubGradesFromGrade(gradeDetailModel.id)
+        gradeDetailModel.subgrades.forEach { subGrade ->
+            saveSubGrade(subGrade.copy(gradeId = gradeDetailModel.id))
+        }
+        return true
+    }
+
+    override suspend fun updateGrades(grades: List<GradeModel>): Int {
+        var count = 0
+        grades.forEach { if (updateGrade(it)) count++ }
+        return count
     }
 
     // --- SubGrades ---

@@ -7,6 +7,14 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.app.grader.infrastructure.database.entitites.SemesterEntity
 
+data class SemesterSummaryRow(
+    @ColumnInfo(name = "id") val id: Int,
+    @ColumnInfo(name = "title") val title: String,
+    @ColumnInfo(name = "course_count") val courseCount: Int,
+    @ColumnInfo(name = "total_uc") val totalUc: Int,
+    @ColumnInfo(name = "average") val average: Double?,
+)
+
 data class SemesterStatistics(
     @ColumnInfo(name = "totalCourses") val totalCourses: Int,
     @ColumnInfo(name = "totalWeight") val totalWeight: Int,
@@ -18,6 +26,22 @@ interface SemesterDao {
 
     @Query("SELECT * FROM semester ORDER BY id DESC")
     suspend fun getAllSemesters(): List<SemesterEntity>
+
+    @Query(
+        "SELECT s.id, s.title, " +
+            "COUNT(c.id) AS course_count, " +
+            "COALESCE(SUM(c.uc), 0) AS total_uc, " +
+            "SUM(CASE WHEN ca.course_average IS NOT NULL THEN ca.course_average * c.uc ELSE 0 END) / " +
+            "NULLIF(SUM(CASE WHEN ca.course_average IS NOT NULL THEN c.uc ELSE 0 END), 0) AS average " +
+            "FROM semester s " +
+            "LEFT JOIN course c ON c.semester_id = s.id " +
+            "LEFT JOIN (" +
+            "SELECT g.course_id, SUM(COALESCE(g.grade_percentage, 0) * g.weighting_percentage) / NULLIF(SUM(g.weighting_percentage), 0) AS course_average " +
+            "FROM grade g GROUP BY g.course_id" +
+            ") ca ON ca.course_id = c.id " +
+            "GROUP BY s.id ORDER BY s.id DESC"
+    )
+    suspend fun getAllSemestersWithSummary(): List<SemesterSummaryRow>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSemester(semester: SemesterEntity): Long

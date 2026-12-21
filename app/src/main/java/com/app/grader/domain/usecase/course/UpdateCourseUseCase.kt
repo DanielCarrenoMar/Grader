@@ -4,26 +4,31 @@ import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.Resource
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class UpdateCourseUseCase @Inject constructor(
     private val repository: LocalStorageRepository
 ) {
-    operator fun invoke(courseModel: CourseModel): Flow<Resource<Unit>> = channelFlow {
+    operator fun invoke(courseModel: CourseModel): Flow<Resource<Unit>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             if (repository.updateCourse(courseModel)){
-                send(
+                emit(
                     Resource.Success(data = Unit)
                 )
             } else {
-                send(
+                emit(
                     Resource.Error("Update course Error")
                 )
             }
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(
+            emit(
                 Resource.Error(e.message ?: "Unknown Error")
             )
         }

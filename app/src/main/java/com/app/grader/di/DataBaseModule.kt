@@ -10,12 +10,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.app.grader.infrastructure.database.AppDatabase
+import com.app.grader.infrastructure.database.RoomTransactionRunner
+import com.app.grader.infrastructure.database.TransactionRunner
 import com.app.grader.infrastructure.database.MIGRATION_3_4
 import com.app.grader.infrastructure.database.MIGRATION_4_5
 import com.app.grader.infrastructure.database.MIGRATION_7_8
 import com.app.grader.infrastructure.database.MIGRATION_8_9
 import com.app.grader.infrastructure.database.MIGRATION_9_10
 import com.app.grader.infrastructure.database.MIGRATION_10_11
+import com.app.grader.infrastructure.database.MIGRATION_11_12
 import com.app.grader.infrastructure.database.migration6To7
 import com.app.grader.infrastructure.database.seedThemePalettes
 import com.app.grader.infrastructure.database.seedTypeGrade
@@ -39,7 +42,7 @@ class DataBaseModule {
             appContext,
             AppDatabase::class.java, "grader_database"
         ).addCallback(seedCallback)
-            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, migration6To7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, migration6To7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
             .build()
     }
     @Singleton
@@ -65,4 +68,8 @@ class DataBaseModule {
     @Singleton
     @Provides
     fun provideThemePaletteDao(db: AppDatabase) = db.getThemePaletteDao()
+
+    @Singleton
+    @Provides
+    fun provideTransactionRunner(db: AppDatabase): TransactionRunner = RoomTransactionRunner(db)
 }

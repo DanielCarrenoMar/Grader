@@ -14,6 +14,7 @@ import com.app.grader.domain.usecase.typeGrade.ChangeAllTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.ChangeTypeGradeUseCase
 import com.app.grader.domain.usecase.typeGrade.GetAllTypeGradeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -85,6 +86,8 @@ class InitialConfigViewModel @Inject constructor(
         loadTypeGrades()
     }
 
+    private var minToPassJob: Job? = null
+
     fun setMinToPass(value: String) {
         _minToPassInput.value = value
         val parsed = value.toDoubleOrNull()
@@ -95,7 +98,8 @@ class InitialConfigViewModel @Inject constructor(
         _minToPassError.value = !isValid
         if (!isValid) return
         minToPass = parsed
-        viewModelScope.launch {
+        minToPassJob?.cancel()
+        minToPassJob = viewModelScope.launch {
             changeTypeGradeUseCase(selectedId, minToPass).collect { result ->
                 if (result is Resource.Error) {
                     Log.e("InitialConfigViewModel", "Error changeTypeGradeUseCase: ${result.message}")

@@ -22,6 +22,9 @@ interface SubGradeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSubGrade(subGrade: SubGradeEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSubGrades(subGrades: List<SubGradeEntity>): List<Long>
+
     @Query("UPDATE sub_grade SET title = :title, grade_percentage = :gradePercentage WHERE id = :subGradeId")
     suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?): Int
 

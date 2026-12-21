@@ -12,7 +12,7 @@ import com.app.grader.infrastructure.database.dao.*
 
 @TypeConverters(DateConverter::class)
 @Database(
-    version = 11,
+    version = 12,
     entities = [
         SemesterEntity::class,
         CourseEntity::class,

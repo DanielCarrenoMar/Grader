@@ -3,19 +3,24 @@ package com.app.grader.domain.usecase.course
 import com.app.grader.domain.model.Resource
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class UpdateTypeGradeForAllCoursesUseCase @Inject constructor(
     private val repository: LocalStorageRepository
 ) {
-    operator fun invoke(typeGradeId: Int): Flow<Resource<Unit>> = channelFlow {
+    operator fun invoke(typeGradeId: Int): Flow<Resource<Unit>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             repository.updateTypeGradeForAllCourses(typeGradeId)
-            send(Resource.Success(data = Unit))
+            emit(Resource.Success(data = Unit))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(Resource.Error(e.message ?: "Unknown Error"))
+            emit(Resource.Error(e.message ?: "Unknown Error"))
         }
     }
 }

@@ -133,11 +133,9 @@ class CourseViewModel @Inject constructor(
         _isSavingDraft.value = true
         viewModelScope.launch {
             try {
-                toSave.forEach { grade ->
-                    val result = updateGradeUseCase(grade).firstOrNull { it !is Resource.Loading }
-                    if (result is Resource.Error) {
-                        Log.e("CourseViewModel", "Error acceptQuickEdit: ${result.message}")
-                    }
+                val result = updateGradeUseCase(toSave).firstOrNull { it !is Resource.Loading }
+                if (result is Resource.Error) {
+                    Log.e("CourseViewModel", "Error acceptQuickEdit: ${result.message}")
                 }
                 val currentCourseId = _course.value.id
                 if (currentCourseId != -1) {

@@ -18,6 +18,7 @@ import com.app.grader.infrastructure.database.dao.CourseStatistics
 import com.app.grader.infrastructure.database.dao.GradeDao
 import com.app.grader.infrastructure.database.dao.SemesterDao
 import com.app.grader.infrastructure.database.dao.SemesterStatistics
+import com.app.grader.infrastructure.database.dao.SemesterSummaryRow
 import com.app.grader.infrastructure.database.dao.SubGradeCalculate
 import com.app.grader.infrastructure.database.dao.SubGradeDao
 import com.app.grader.infrastructure.database.dao.TypeGradeDao
@@ -32,6 +33,7 @@ internal class FakeSemesterDao : SemesterDao {
     val getAverageCalls: MutableList<Int?> = mutableListOf()
 
     override suspend fun getAllSemesters(): List<SemesterEntity> = emptyList()
+    override suspend fun getAllSemestersWithSummary(): List<SemesterSummaryRow> = emptyList()
     override suspend fun insertSemester(semester: SemesterEntity): Long = 0L
     override suspend fun updateSemesterById(semesterId: Int, title: String): Int = 0
     override suspend fun deleteAllSemesters(): Int = 0
@@ -135,6 +137,7 @@ internal class FakeGradeDao : GradeDao {
 internal class FakeSubGradeDao : SubGradeDao {
     override suspend fun getSubGradesFromGradeId(gradeId: Int): List<SubGradeCalculate> = emptyList()
     override suspend fun insertSubGrade(subGrade: SubGradeEntity): Long = 0L
+    override suspend fun insertSubGrades(subGrades: List<SubGradeEntity>): List<Long> = subGrades.map { 0L }
     override suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?): Int = 0
     override suspend fun deleteAllSubGradesFromGradeId(gradeId: Int): Int = 0
     override suspend fun deleteAllSubGrades(): Int = 0

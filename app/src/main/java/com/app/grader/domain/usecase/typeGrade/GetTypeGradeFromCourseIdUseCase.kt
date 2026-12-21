@@ -4,20 +4,25 @@ import com.app.grader.domain.model.Resource
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.repository.LocalStorageRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class GetTypeGradeFromCourseIdUseCase @Inject constructor(
     private val repository: LocalStorageRepository
 ) {
-    operator fun invoke(courseId: Int): Flow<Resource<TypeGradeModel>> = channelFlow {
+    operator fun invoke(courseId: Int): Flow<Resource<TypeGradeModel>> = flow {
         try {
-            send(Resource.Loading())
+            emit(Resource.Loading())
             val typeGrade = repository.getTypeGradeFromCourse(courseId)
                 ?: throw IllegalStateException("Type grade not found")
-            send(Resource.Success(data = typeGrade))
+            emit(Resource.Success(data = typeGrade))
+        } catch (e: CancellationException) {
+
+            throw e
+
         } catch (e: Exception) {
-            send(
+            emit(
                 Resource.Error(e.message ?: "Unknown Error")
             )
         }
