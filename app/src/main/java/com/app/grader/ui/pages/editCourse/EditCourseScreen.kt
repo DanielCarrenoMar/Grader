@@ -27,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +41,7 @@ import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
 
@@ -138,7 +138,7 @@ fun EditCourseScreen(
                 keyboardOptions = KeyboardOptions.Default.copy(
                     capitalization = KeyboardCapitalization.Sentences
                 ),
-                leadingIconId = R.drawable.bookmark_outline,
+                leadingIcon = AppIcons.Bookmark,
                 maxLength = 50,
                 maxLines = 1
             )
@@ -160,7 +160,7 @@ fun EditCourseScreen(
                         )
                         IconButton(onClick = { showPesoInfoDialog = true }) {
                             Icon(
-                                painter = painterResource(id = R.drawable.info_outline),
+                                imageVector = AppIcons.Info,
                                 contentDescription = "Información sobre Peso",
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -177,7 +177,7 @@ fun EditCourseScreen(
                 items = viewModel.typeGradeList.value,
                 selectedText = selectedTypeGrade?.title ?: "Cargando escalas...",
                 label = "Escala",
-                leadingIconId = R.drawable.rectangle_list_outline,
+                leadingIcon = AppIcons.List,
                 contentDescription = "Seleccionar escala de calificación",
                 itemLabel = { it.title },
                 isItemSelected = { it.id == selectedTypeGrade?.id },

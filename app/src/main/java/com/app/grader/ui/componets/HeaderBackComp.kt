@@ -1,6 +1,5 @@
 package com.app.grader.ui.componets
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -22,12 +22,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.app.grader.R
+import com.app.grader.ui.theme.AppIcons
 
 data class MenuAction(
     val label: String,
@@ -65,7 +63,7 @@ fun HeaderBack(
         scrollBehavior = scrollBehavior,
         snackbarHostState = snackbarHostState,
         topAppBarColors = topAppBarColors,
-        iconId = R.drawable.arrow_left_outline,
+        icon = AppIcons.ArrowLeft,
         onClickIcon = { navigateBack() },
         actions = {
             leadingItem()
@@ -74,10 +72,10 @@ fun HeaderBack(
                     onClick = { menuExpanded = true },
                     modifier = Modifier.size(48.dp).padding(end = 15.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.dots_vertical_outline),
+                    Icon(
+                        imageVector = AppIcons.MoreVertical,
                         contentDescription = "edit",
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
                 DropdownMenu(

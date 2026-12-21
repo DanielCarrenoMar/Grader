@@ -47,6 +47,7 @@ import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.CurrentRecordSemesterCard
 import com.app.grader.ui.componets.card.RecordSemesterCard
 import com.app.grader.ui.componets.chart.LineChartAverage
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 import java.security.InvalidParameterException
 
@@ -186,11 +187,11 @@ fun RecordScreen(
             listOf(
                 FloatingMenuCompItem(
                     "Crear nuevo",
-                    R.drawable.star_outline
+                    AppIcons.Star
                 ) { navigateToEditSemester(-1) },
                 FloatingMenuCompItem(
                     "Guardar semestre actual",
-                    R.drawable.education_cap_outline
+                    AppIcons.GraduationCap
                 ) {
                     try {
                         viewModel.validActualSemesterToTransfer()

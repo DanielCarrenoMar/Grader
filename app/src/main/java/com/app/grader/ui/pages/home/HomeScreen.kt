@@ -42,6 +42,7 @@ import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.CourseCard
 import com.app.grader.ui.componets.card.InfoSemesterCard
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -181,11 +182,11 @@ fun HomeScreen(
             listOf(
                 FloatingMenuCompItem(
                     "Asignatura",
-                    R.drawable.education_cap_outline
+                    AppIcons.GraduationCap
                 ) { navigateToEditCourse(-1, -1) },
                 FloatingMenuCompItem(
                     "Calificación",
-                    R.drawable.star_outline
+                    AppIcons.Star
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {

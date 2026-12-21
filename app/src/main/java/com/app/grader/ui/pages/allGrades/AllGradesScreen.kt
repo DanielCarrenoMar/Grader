@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -128,10 +128,10 @@ fun AllGradesScreen(
                                 modifier = Modifier.weight(9f)
                             )
                             Spacer(Modifier.weight(1f))
-                            Image(
+                            Icon(
                                 painter = painterResource(id = R.drawable.arrow_right),
                                 contentDescription = "arrow",
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(IconMedium)
                             )
                         }

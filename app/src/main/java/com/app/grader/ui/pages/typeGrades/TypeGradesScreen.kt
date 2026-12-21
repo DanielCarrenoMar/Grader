@@ -35,7 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,11 +42,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.app.grader.R
 import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.DeleteConfirmationComp
 import com.app.grader.ui.componets.HeaderBack
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 import kotlinx.coroutines.launch
@@ -149,7 +148,7 @@ fun TypeGradesScreen(
                     .padding(20.dp),
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.plus_outline),
+                    imageVector = AppIcons.Add,
                     contentDescription = "Crear escala",
                     modifier = Modifier.size(IconLarge),
                 )
@@ -227,14 +226,14 @@ private fun TypeGradeItemCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onEdit) {
                     Icon(
-                        painter = painterResource(id = R.drawable.pen_outline),
+                        imageVector = AppIcons.Edit,
                         contentDescription = "Editar escala",
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
-                        painter = painterResource(id = R.drawable.trash_outline),
+                        imageVector = AppIcons.Delete,
                         contentDescription = "Eliminar escala",
                         tint = Error500,
                     )

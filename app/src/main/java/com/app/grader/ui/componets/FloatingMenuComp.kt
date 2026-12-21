@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,17 +38,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.app.grader.R
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconMedium
 
 data class FloatingMenuCompItem(
     val title : String,
-    val iconId: Int,
+    val icon: ImageVector,
     val navFun: () -> Unit
 )
 
@@ -88,7 +87,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
             ) {
                 LazyColumn(Modifier.padding(bottom = 8.dp)) {
                     items(items) { item ->
-                        ItemMenu(iconId = item.iconId, title = item.title, onClick = {
+                        ItemMenu(icon = item.icon, title = item.title, onClick = {
                             expanded = false
                             item.navFun()
                         })
@@ -109,10 +108,10 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
                           },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.plus_outline),
+                Icon(
+                    imageVector = AppIcons.Add,
                     contentDescription = "Agregar",
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.surface),
+                    tint = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.size(25.dp).rotate(rotation)
                 )
             }
@@ -121,7 +120,7 @@ fun FloatingMenuComp(items: List<FloatingMenuCompItem>) {
 }
 
 @Composable
-private fun ItemMenu(iconId: Int, title: String, onClick: () -> Unit) {
+private fun ItemMenu(icon: ImageVector, title: String, onClick: () -> Unit) {
     Row (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
@@ -141,10 +140,10 @@ private fun ItemMenu(iconId: Int, title: String, onClick: () -> Unit) {
             modifier = Modifier.size(42.dp),
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ) {
-            Image(
-                painter = painterResource(id = iconId),
+            Icon(
+                imageVector = icon,
                 contentDescription = title,
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(IconMedium)
             )
         }

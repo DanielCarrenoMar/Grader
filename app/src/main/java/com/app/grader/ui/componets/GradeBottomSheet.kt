@@ -1,6 +1,5 @@
 package com.app.grader.ui.componets
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -18,16 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.app.grader.R
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.chart.CircleGrade
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 
@@ -73,10 +71,10 @@ fun GradeBottomSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(vertical = 10.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.weight),
+                    Icon(
+                        imageVector = AppIcons.Weight,
                         contentDescription = "weight",
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .size(IconLarge),
                     )
@@ -119,14 +117,14 @@ fun GradeBottomSheet(
                 IconCardButton(
                     onClick = editOnClick,
                     contentColor = MaterialTheme.colorScheme.onBackground,
-                    icon = R.drawable.pen_outline,
+                    icon = AppIcons.Edit,
                     text = "Editar"
                 )
                 HorizontalDivider(modifier = Modifier.alpha(0.5f))
                 IconCardButton(
                     onClick = deleteOnClick,
                     contentColor = Error500,
-                    icon = R.drawable.trash_outline,
+                    icon = AppIcons.Delete,
                     text = "Eliminar"
                 )
                 Spacer(Modifier.height(60.dp))

@@ -33,6 +33,7 @@ import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CourseCard
+import com.app.grader.ui.theme.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +93,7 @@ fun TransferSemesterScreen(
                     keyboardOptions = KeyboardOptions.Default.copy(
                         capitalization = KeyboardCapitalization.Sentences
                     ),
-                    leadingIconId = R.drawable.bookmark_outline,
+                    leadingIcon = AppIcons.Bookmark,
                     maxLength = 50
                 )
                 Spacer(Modifier.height(40.dp))

@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.app.grader.ui.componets.DropdownSelectorComp
@@ -32,13 +33,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.app.grader.R
 import com.app.grader.domain.types.ThemeType
 import com.app.grader.debug.DebugHelper
 import com.app.grader.ui.componets.DeleteConfirmationComp
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.card.SwitchCardComp
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.Error500
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,9 +107,9 @@ fun ConfigScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
                 icon = when(viewModel.typeTheme.value){
-                    ThemeType.DARK -> R.drawable.moon_outline
-                    ThemeType.LIGHT -> R.drawable.sun_outline
-                    ThemeType.SYSTEM_DEFAULT -> if (isSystemInDarkTheme()) R.drawable.moon_outline else R.drawable.sun_outline
+                    ThemeType.DARK -> AppIcons.Moon
+                    ThemeType.LIGHT -> AppIcons.Sun
+                    ThemeType.SYSTEM_DEFAULT -> if (isSystemInDarkTheme()) AppIcons.Moon else AppIcons.Sun
                 },
             )
             SelectorCard(
@@ -118,13 +119,13 @@ fun ConfigScreen(
                 onSelect = { viewModel.setSelectedTypeGradeId(it.toInt()) },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = R.drawable.rectangle_list_outline,
+                icon = AppIcons.List,
             )
             IconCardButton(
                 onClick = navigateToTypeGrades,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
-                icon = R.drawable.pen_outline,
+                icon = AppIcons.Edit,
                 text = "Escalas de calificación",
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
@@ -135,7 +136,7 @@ fun ConfigScreen(
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = R.drawable.round,
+                icon = AppIcons.Round,
                 text = "Redondear promedio para asignaturas finalizadas",
             )
             SwitchCardComp(
@@ -145,7 +146,7 @@ fun ConfigScreen(
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.onSurface,
-                icon = R.drawable.layers_outline,
+                icon = AppIcons.Layers,
                 text = "Usar porcentaje acumulativo como calificacion",
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
@@ -157,7 +158,7 @@ fun ConfigScreen(
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
-                icon = R.drawable.heart_outline,
+                icon = AppIcons.Heart,
                 text = "¿Te gusto la app? ¡Calificanos!",
             )
             IconCardButton(
@@ -168,14 +169,14 @@ fun ConfigScreen(
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 iconColor = MaterialTheme.colorScheme.primary,
-                icon = R.drawable.exclamation_outline,
+                icon = AppIcons.Exclamation,
                 text = "Reportar bug o sugerencia",
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             IconCardButton(
                 onClick = { showDeleteConfirmation.value = true },
                 contentColor = Error500,
-                icon = R.drawable.trash_outline,
+                icon = AppIcons.Delete,
                 text = "Eliminar todos los datos de la app",
             )
             if (isDebugBuild) {
@@ -188,7 +189,7 @@ fun ConfigScreen(
                     },
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     iconColor = MaterialTheme.colorScheme.primary,
-                    icon = R.drawable.cog_outline,
+                    icon = AppIcons.Settings,
                     text = "Reiniciar launch count (dev)",
                 )
             }
@@ -218,13 +219,13 @@ fun SelectorCard(
     onSelect: (String) -> Unit,
     contentColor: Color,
     iconColor: Color = contentColor,
-    icon: Int,
+    icon: ImageVector,
 ) {
     DropdownSelectorComp(
         items = items,
         selectedText = items.find { it.value == current }?.title ?: "",
         label = title,
-        leadingIconId = icon,
+        leadingIcon = icon,
         contentDescription = title,
         contentColor = contentColor,
         iconColor = iconColor,

@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -29,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -47,20 +47,18 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusEvent
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.app.grader.R
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.Error500
 import com.app.grader.ui.theme.IconLarge
 import com.app.grader.ui.theme.Shadow50
@@ -191,7 +189,7 @@ fun EditGradeScreen(
                         viewModel.setGrade(it)
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    leadingIconId = if (uiState.subGrades.isEmpty()) R.drawable.star_outline else R.drawable.star_half_stroke_outline,
+                    leadingIcon = if (uiState.subGrades.isEmpty()) AppIcons.Star else AppIcons.StarHalf,
                     isError = uiState.fieldErrors.containsKey("grade"),
                     maxLength = 5,
                     suffix = if (defaultTypeGrade?.isDirectPercentage != true) {
@@ -201,10 +199,10 @@ fun EditGradeScreen(
                                 enabled = !isSubmitting,
                                 modifier = Modifier.size(IconLarge)
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.plus_outline),
+                                Icon(
+                                    imageVector = AppIcons.Add,
                                     contentDescription = "Grade",
-                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                 )
                             }
@@ -248,7 +246,7 @@ fun EditGradeScreen(
                         )
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    leadingIconId = R.drawable.star_half_outline,
+                    leadingIcon = AppIcons.StarHalf,
                     isError = uiState.fieldErrors.containsKey("subgrade:$index"),
                     maxLength = 5,
                     suffix = {
@@ -261,10 +259,10 @@ fun EditGradeScreen(
                             enabled = !isSubmitting,
                             modifier = Modifier.size(IconLarge)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.trash_outline),
+                            Icon(
+                                imageVector = AppIcons.Delete,
                                 contentDescription = "Delete",
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                                tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     },
@@ -276,7 +274,7 @@ fun EditGradeScreen(
                 DropdownSelectorComp(
                     items = uiState.courses,
                     selectedText = uiState.course.title,
-                    leadingIconId = R.drawable.education_cap_outline,
+                    leadingIcon = AppIcons.GraduationCap,
                     contentDescription = "Seleccionar asignatura",
                     itemLabel = { it.title },
                     isItemSelected = { it.id == uiState.course.id },
@@ -291,7 +289,7 @@ fun EditGradeScreen(
                     value = uiState.percentage,
                     onValueChange = { viewModel.setPercentage(it) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    leadingIconId = R.drawable.weight_outline,
+                    leadingIcon = AppIcons.Weight,
                     isError = uiState.fieldErrors.containsKey("percentage"),
                     suffix = {
                         Text(
@@ -314,7 +312,7 @@ fun EditGradeScreen(
                     keyboardOptions = KeyboardOptions.Default.copy(
                         capitalization = KeyboardCapitalization.Sentences
                     ),
-                    leadingIconId = R.drawable.bookmark_outline,
+                    leadingIcon = AppIcons.Bookmark,
                     maxLength = 50,
                     maxLines = 1
                 )
@@ -334,7 +332,7 @@ fun EditGradeScreen(
                     keyboardOptions = KeyboardOptions.Default.copy(
                         capitalization = KeyboardCapitalization.Sentences
                     ),
-                    leadingIconId = R.drawable.align_start,
+                    leadingIcon = AppIcons.AlignStart,
                 )
             }
         }

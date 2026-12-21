@@ -7,8 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.app.grader.R
 import com.app.grader.ui.componets.card.IconCardButton
+import com.app.grader.ui.theme.AppIcons
 
 @Composable
 fun DebugOptionsComp(
@@ -21,7 +21,7 @@ fun DebugOptionsComp(
             onClick = { viewModel.loadDebugData() },
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.primary,
-            icon = R.drawable.cog_outline,
+            icon = AppIcons.Settings,
             text = "Cargar datos de prueba",
         )
 
@@ -41,7 +41,7 @@ fun DebugOptionsComp(
             },
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.primary,
-            icon = R.drawable.cog_outline,
+            icon = AppIcons.Settings,
             text = "Probar In-App Review",
         )
     }

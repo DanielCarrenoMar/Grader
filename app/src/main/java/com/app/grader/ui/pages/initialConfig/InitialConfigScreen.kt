@@ -2,7 +2,6 @@ package com.app.grader.ui.pages.initialConfig
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,18 +37,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.app.grader.R
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.pages.config.SelectorCard
 import com.app.grader.ui.pages.config.SelectorItem
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
 private const val TOTAL_PAGES = 5
@@ -118,10 +116,10 @@ private fun WelcomePage() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.cog_outline),
+        Icon(
+            imageVector = AppIcons.Settings,
             contentDescription = "Configuración",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(80.dp)
         )
         Spacer(Modifier.height(24.dp))
@@ -147,7 +145,7 @@ private fun WelcomePage() {
 @Composable
 private fun TypeGradePage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
-        icon = R.drawable.rectangle_list_outline,
+        icon = AppIcons.List,
         title = "Tipo de calificación",
         description = "Selecciona en base a qué número se entrega la nota de las asignaturas en tu institución.",
     ) {
@@ -158,7 +156,7 @@ private fun TypeGradePage(viewModel: InitialConfigViewModel) {
             onSelect = { viewModel.setSelectedTypeGradeId(it.toInt()) },
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurface,
-            icon = R.drawable.rectangle_list_outline,
+            icon = AppIcons.List,
         )
     }
 }
@@ -167,7 +165,7 @@ private fun TypeGradePage(viewModel: InitialConfigViewModel) {
 private fun MinToPassPage(viewModel: InitialConfigViewModel) {
 
     StepPageLayout(
-        icon = R.drawable.check_outline,
+        icon = AppIcons.Check,
         title = "¿Hay un mínimo para aprobar?",
         description = "Representa la nota mínima que se necesita acumulada para aprobar la asignatura.",
     ) {
@@ -175,7 +173,7 @@ private fun MinToPassPage(viewModel: InitialConfigViewModel) {
             placeHolderText = "Mínimo para aprobar (opcional)",
             value = viewModel.minToPassInput.value,
             onValueChange = viewModel::setMinToPass,
-            leadingIconId = R.drawable.check_outline,
+            leadingIcon = AppIcons.Check,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             maxLength = 6,
             maxLines = 1,
@@ -187,7 +185,7 @@ private fun MinToPassPage(viewModel: InitialConfigViewModel) {
 @Composable
 private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
-        icon = R.drawable.layers_outline,
+        icon = AppIcons.Layers,
         title = "¿Tus calificaciones se basan en porcentajes?",
         description = "Suma directamente los porcentajes que ganas en cada tarea (ej. sacas 8% de un 10% posible) en lugar de usar la escala de notas habitual."
     ) {
@@ -196,7 +194,7 @@ private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
             onCheckedChange = { viewModel.setDirectPercentage(it) },
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurface,
-            icon = R.drawable.layers_outline,
+            icon = AppIcons.Layers,
             text = "Usar porcentaje acumulativo como calificación",
         )
     }
@@ -205,7 +203,7 @@ private fun DirectPercentagePage(viewModel: InitialConfigViewModel) {
 @Composable
 private fun RoundingPage(viewModel: InitialConfigViewModel) {
     StepPageLayout(
-        icon = R.drawable.round,
+        icon = AppIcons.Round,
         title = "¿Se redondean las notas finales?",
         description = "Ajusta la nota definitiva de la materia al número entero más cercano (ej. de 8.6 pasa a 9), lo que cambia tu promedio general.",
     ) {
@@ -214,7 +212,7 @@ private fun RoundingPage(viewModel: InitialConfigViewModel) {
             onCheckedChange = { viewModel.setRoundFinalCourseAverage(it) },
             contentColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurface,
-            icon = R.drawable.round,
+            icon = AppIcons.Round,
             text = "Redondear promedio para asignaturas finalizadas",
         )
     }
@@ -222,7 +220,7 @@ private fun RoundingPage(viewModel: InitialConfigViewModel) {
 
 @Composable
 private fun StepPageLayout(
-    icon: Int,
+    icon: ImageVector,
     title: String,
     description: String,
     content: @Composable () -> Unit,
@@ -235,10 +233,10 @@ private fun StepPageLayout(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(24.dp))
-        Image(
-            painter = painterResource(id = icon),
+        Icon(
+            imageVector = icon,
             contentDescription = title,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(64.dp)
         )
         Spacer(Modifier.height(20.dp))

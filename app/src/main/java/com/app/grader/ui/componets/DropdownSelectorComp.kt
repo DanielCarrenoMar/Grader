@@ -1,7 +1,6 @@
 package com.app.grader.ui.componets
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +14,7 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,21 +28,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.app.grader.R
+import com.app.grader.ui.theme.AppIcons
 import com.app.grader.ui.theme.IconLarge
 
 @Composable
 fun <T> DropdownSelectorComp(
     items: List<T>,
     selectedText: String,
-    leadingIconId: Int,
+    leadingIcon: ImageVector,
     itemLabel: (T) -> String,
     onItemSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
@@ -87,10 +86,10 @@ fun <T> DropdownSelectorComp(
                         .padding(vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(id = leadingIconId),
+                    Icon(
+                        imageVector = leadingIcon,
                         contentDescription = contentDescription,
-                        colorFilter = ColorFilter.tint(iconColor),
+                        tint = iconColor,
                         modifier = Modifier.size(IconLarge),
                     )
                     Spacer(modifier = Modifier.width(16.dp))
@@ -114,10 +113,10 @@ fun <T> DropdownSelectorComp(
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Image(
-                        painter = painterResource(id = R.drawable.chevron_down),
+                    Icon(
+                        imageVector = AppIcons.ChevronDown,
                         contentDescription = contentDescription,
-                        colorFilter = ColorFilter.tint(contentColor),
+                        tint = contentColor,
                         modifier = Modifier
                             .size(20.dp)
                             .rotate(arrowRotation)

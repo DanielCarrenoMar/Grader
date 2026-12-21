@@ -45,6 +45,7 @@ import com.app.grader.ui.componets.DeleteConfirmationComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.MenuAction
 import com.app.grader.ui.componets.card.InfoSemesterCard
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -237,11 +238,11 @@ fun RecordSemesterScreen(
             listOf(
                 FloatingMenuCompItem(
                     "Asignatura",
-                    R.drawable.education_cap_outline
+                    AppIcons.GraduationCap
                 ) { navigateToEditCourse(semesterId, -1) },
                 FloatingMenuCompItem(
                     "Calificación",
-                    R.drawable.star_outline
+                    AppIcons.Star
                 ) {
                     if (courses.isEmpty()) {
                         coroutineScope.launch {

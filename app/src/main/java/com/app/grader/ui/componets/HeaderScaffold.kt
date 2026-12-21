@@ -1,6 +1,5 @@
 package com.app.grader.ui.componets
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -22,11 +22,9 @@ import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.app.grader.R
 import com.app.grader.ui.theme.IconLarge
 import kotlinx.coroutines.launch
 
@@ -36,7 +34,7 @@ fun HeaderScaffold(
     scrollBehavior: TopAppBarScrollBehavior,
     snackbarHostState: SnackbarHostState,
     topAppBarColors: TopAppBarColors,
-    iconId: Int,
+    icon: ImageVector,
     onClickIcon: () -> Unit,
     modifier : Modifier = Modifier,
     title: @Composable () -> Unit = {},
@@ -71,10 +69,10 @@ fun HeaderScaffold(
                         modifier = Modifier.padding(start = 8.dp, end = 15.dp),
                         onClick = onClickIcon
                     ){
-                        Image(
-                            painter = painterResource(id = iconId),
+                        Icon(
+                            imageVector = icon,
                             contentDescription = "Menu",
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(IconLarge),
                         )
                     }

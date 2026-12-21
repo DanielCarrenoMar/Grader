@@ -24,17 +24,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.app.grader.R
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.EditScreenInputComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,7 +105,7 @@ fun EditTypeGradeScreen(
                 value = viewModel.title.value,
                 onValueChange = viewModel::setTitle,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                leadingIconId = R.drawable.bookmark_outline,
+                leadingIcon = AppIcons.Bookmark,
                 isError = viewModel.titleError.value,
                 maxLength = 40,
                 maxLines = 1,
@@ -116,7 +115,7 @@ fun EditTypeGradeScreen(
                 value = viewModel.maxText.value,
                 onValueChange = viewModel::setMaxText,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                leadingIconId = R.drawable.star_outline,
+                leadingIcon = AppIcons.Star,
                 isError = viewModel.maxError.value,
                 maxLength = 5,
                 maxLines = 1,
@@ -126,7 +125,7 @@ fun EditTypeGradeScreen(
                 value = viewModel.minToPassText.value,
                 onValueChange = viewModel::setMinToPassText,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                leadingIconId = R.drawable.check_outline,
+                leadingIcon = AppIcons.Check,
                 isError = viewModel.minToPassError.value,
                 maxLength = 6,
                 maxLines = 1,
@@ -134,7 +133,7 @@ fun EditTypeGradeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { showMinToPassInfoDialog = true }) {
                             Icon(
-                                painter = painterResource(id = R.drawable.info_outline),
+                                imageVector = AppIcons.Info,
                                 contentDescription = "Información sobre Mínimo para aprobar",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
