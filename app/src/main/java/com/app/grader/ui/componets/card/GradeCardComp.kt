@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.grader.core.lib.getColorForGrade
 import com.app.grader.domain.model.GradeModel
+import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.chart.CircleGrade
 
 @Composable
@@ -41,19 +43,21 @@ fun GradeCardComp(
     onLongClick: (() -> Unit)? = null,
     isEditing: Boolean = false,
     onInputValueChange: (String) -> Unit = {},
+    suggestedGradeValue: GradeValue? = null,
 ) {
     val maxGradeLength = grade.gradeValue.getMax().toString().length + 3 // +3 for decimal point and two decimal places
 
-    var gradeTextFieldValue by remember {
+    var gradeTextFieldValue by remember(grade.id, isEditing) {
         mutableStateOf(TextFieldValue(grade.gradeValue.toString()))
     }
     val focusRequester = remember { FocusRequester() }
     var requestFocus by remember { mutableStateOf(false) }
 
-    LaunchedEffect(requestFocus, Unit) {
-        if (requestFocus) {
-            val currentText = TextFieldValue(grade.gradeValue.toString()).text
-            gradeTextFieldValue = TextFieldValue(grade.gradeValue.toString()).copy(
+    LaunchedEffect(requestFocus, isEditing) {
+        if (requestFocus && isEditing) {
+            val currentText = grade.gradeValue.toString()
+            gradeTextFieldValue = TextFieldValue(
+                text = currentText,
                 selection = TextRange(currentText.length)
             )
             focusRequester.requestFocus()
@@ -67,7 +71,7 @@ fun GradeCardComp(
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = {
-                    if (onLongClick != null){
+                    if (onLongClick != null) {
                         onLongClick()
                         requestFocus = true
                     }
@@ -77,42 +81,54 @@ fun GradeCardComp(
             containerColor = Color.Transparent
         )
     ) {
-        Row (
+        Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(5.dp)
-        ){
-                if (isEditing) {
-                    OutlinedTextField(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .focusRequester(focusRequester),
-                        value = gradeTextFieldValue,
-                        onValueChange = {
-                            if (it.text.length <= maxGradeLength) {
-                                gradeTextFieldValue = it
-                                onInputValueChange(it.text)
-                            }
-                                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions.Default.copy(
-                            keyboardType = KeyboardType.Number
-                        ),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        textStyle = MaterialTheme.typography.labelLarge.copy(
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = getColorForGrade(grade.gradeValue)
-                        )
+        ) {
+            if (isEditing) {
+                OutlinedTextField(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .focusRequester(focusRequester),
+                    value = gradeTextFieldValue,
+                    onValueChange = {
+                        if (it.text.length <= maxGradeLength) {
+                            gradeTextFieldValue = it
+                            onInputValueChange(it.text)
+                        }
+                    },
+                    placeholder = if (suggestedGradeValue != null) {
+                        {
+                            Text(
+                                text = suggestedGradeValue.toString(),
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.alpha(0.45f),
+                                maxLines = 1,
+                            )
+                        }
+                    } else null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    textStyle = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = getColorForGrade(grade.gradeValue)
                     )
-                } else{
-                    CircleGrade(
-                        gradeValue = grade.gradeValue,
-                        radius = 25.dp,
-                        isPercentage = grade.isDirectPercentage
-                    )
-                }
+                )
+            } else {
+                CircleGrade(
+                    gradeValue = grade.gradeValue,
+                    radius = 25.dp,
+                    isPercentage = grade.isDirectPercentage,
+                    suggestedGradeValue = suggestedGradeValue,
+                )
+            }
             Column(
                 modifier = Modifier.padding(start = 20.dp),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -125,7 +141,7 @@ fun GradeCardComp(
                     text = grade.weight.toString() + "%",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
-                    )
+                )
             }
         }
     }

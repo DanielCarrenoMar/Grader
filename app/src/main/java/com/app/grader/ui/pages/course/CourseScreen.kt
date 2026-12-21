@@ -7,27 +7,34 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,10 +45,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,6 +74,7 @@ import com.app.grader.ui.componets.TitleIcon
 import com.app.grader.ui.componets.card.CardContainer
 import com.app.grader.ui.componets.card.GradeCardComp
 import com.app.grader.ui.componets.chart.CircleAverage
+import com.app.grader.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,6 +103,12 @@ fun CourseScreen(
         }
     }
 
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.deactivateCalculationMode()
+        }
+    }
+
     if (showDeleteGradeConfirmation) {
         DeleteConfirmationComp(
             {
@@ -102,7 +124,10 @@ fun CourseScreen(
     }
     if (showDeleteSelfConfirmation) {
         DeleteConfirmationComp(
-            { viewModel.deleteSelf(navigateBack) },
+            {
+                viewModel.deactivateCalculationMode()
+                viewModel.deleteSelf(navigateBack)
+            },
             { showDeleteSelfConfirmation = false },
             "¿Realmente desea eliminar ${viewModel.course.value.title}?",
             enabled = !viewModel.isDeletingCourse.value,
@@ -117,8 +142,13 @@ fun CourseScreen(
     }
 
     BackHandler(enabled = !showBottomSheet && viewModel.isEditingGrade.value) {
-        viewModel.isEditingGrade.value = false
+        viewModel.cancelQuickEdit()
     }
+
+    val neededGrades = viewModel.neededGradesResult.value
+    val isCalculationActive = viewModel.isCalculationModeActive.value
+    val showCalculatorButton = neededGrades.canShowCalculator || isCalculationActive
+    val isDirectPercentage = viewModel.course.value.typeGradeModel.isDirectPercentage
 
     HeaderBack(
         title = {
@@ -132,27 +162,37 @@ fun CourseScreen(
             )
         },
         snackbarHostState = snackbarHostState,
-        navigateBack = navigateBack,
+        navigateBack = {
+            viewModel.deactivateCalculationMode()
+            navigateBack()
+        },
         actions = listOf(
-            MenuAction("Editar") { navigateToEditCourse(-1, courseId) },
+            MenuAction("Editar") {
+                viewModel.deactivateCalculationMode()
+                navigateToEditCourse(-1, courseId)
+            },
             MenuAction("Eliminar") { showDeleteSelfConfirmation = true },
         )
     ) { innerPadding ->
-        Column(
-            modifier = Modifier.let { baseModifier ->
-                if (viewModel.isEditingGrade.value) {
-                    baseModifier.clickable(
-                        onClick = { viewModel.isEditingGrade.value = false },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    )
-                } else baseModifier
-            },
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
+                .let { baseModifier ->
+                    if (viewModel.isEditingGrade.value) {
+                        baseModifier.clickable(
+                            onClick = { viewModel.cancelQuickEdit() },
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        )
+                    } else baseModifier
+                },
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
                     .padding(horizontal = 15.dp)
             ) {
                 InfoCourseCard(
@@ -160,15 +200,15 @@ fun CourseScreen(
                     viewModel.accumulatePoints.value,
                     viewModel.pendingPoints.value,
                     viewModel.course.value.uc,
-                    viewModel.course.value.typeGradeModel.isDirectPercentage,
+                    isDirectPercentage,
                 )
                 Spacer(modifier = Modifier.height(25.dp))
                 CardContainer(
                     modifier = Modifier.weight(1f)
-                ) { innerPadding ->
+                ) { cardInnerPadding ->
                     Column(
                         modifier = Modifier
-                            .padding(innerPadding)
+                            .padding(cardInnerPadding)
                             .fillMaxHeight()
                     ) {
                         TitleIcon(
@@ -180,19 +220,89 @@ fun CourseScreen(
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Spacer(Modifier.width(6.dp))
-                            if (viewModel.totalPercentage.value.getPercentage() != 0.0) Text(
+                            if (!viewModel.isEditingGrade.value && viewModel.totalPercentage.value.getPercentage() != 0.0) Text(
                                 modifier = Modifier.alpha(if (viewModel.totalPercentage.value.getPercentage() >= 100) 0.4f else 1f),
                                 text = viewModel.totalPercentage.value.toString() + "%",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (viewModel.totalPercentage.value.getPercentage() >= 100) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.tertiary
                             )
                             Spacer(Modifier.weight(1f))
-                            IconButton(onClick = { showQuickEditInfoDialog = true }) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.info_outline),
-                                    contentDescription = "Información sobre Edición rápida",
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
+                            if (viewModel.isEditingGrade.value) {
+                                Button(
+                                    onClick = { viewModel.acceptQuickEdit() },
+                                    enabled = !viewModel.isSavingDraft.value,
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                    modifier = Modifier.height(36.dp),
+                                ) {
+                                    Text(
+                                        text = "Guardar",
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                            } else {
+                                if (showCalculatorButton) {
+                                    val density = LocalDensity.current
+                                    val gapPx = with(density) { 4.dp.roundToPx() }
+                                    val marginPx = with(density) { 12.dp.roundToPx() }
+                                    val aboveButtonPositionProvider = remember(gapPx, marginPx) {
+                                        object : PopupPositionProvider {
+                                            override fun calculatePosition(
+                                                anchorBounds: IntRect,
+                                                windowSize: IntSize,
+                                                layoutDirection: LayoutDirection,
+                                                popupContentSize: IntSize,
+                                            ): IntOffset {
+                                                val x = (anchorBounds.right - popupContentSize.width)
+                                                    .coerceIn(marginPx, (windowSize.width - popupContentSize.width - marginPx).coerceAtLeast(marginPx))
+                                                val y = (anchorBounds.top - popupContentSize.height - gapPx)
+                                                    .coerceAtLeast(marginPx)
+                                                return IntOffset(x, y)
+                                            }
+                                        }
+                                    }
+                                    Box {
+                                        IconButton(onClick = { viewModel.toggleCalculationMode() }) {
+                                            Icon(
+                                                imageVector = AppIcons.Question,
+                                                contentDescription = "Calcular cuánto me falta para aprobar",
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        if (isCalculationActive) {
+                                            Popup(
+                                                popupPositionProvider = aboveButtonPositionProvider,
+                                                properties = PopupProperties(
+                                                    focusable = false,
+                                                    dismissOnBackPress = false,
+                                                    dismissOnClickOutside = false,
+                                                ),
+                                            ) {
+                                                Surface(
+                                                    shape = MaterialTheme.shapes.medium,
+                                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                                    tonalElevation = 3.dp,
+                                                    shadowElevation = 4.dp,
+                                                ) {
+                                                    Text(
+                                                        text = "¿Cuánto me falta para aprobar?",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.Medium,
+                                                        color = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                                        maxLines = 1,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                IconButton(onClick = { showQuickEditInfoDialog = true }) {
+                                    Icon(
+                                        imageVector = AppIcons.Info,
+                                        contentDescription = "Información sobre Edición rápida",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(15.dp))
@@ -229,7 +339,15 @@ fun CourseScreen(
                             }
                         } else {
                             LazyColumn {
-                                items(viewModel.grades.value) { grade ->
+                                items(
+                                    items = viewModel.grades.value,
+                                    key = { it.id },
+                                ) { grade ->
+                                    val suggestedGrade = if (isCalculationActive) {
+                                        neededGrades.suggestedGrades[grade.id]
+                                    } else {
+                                        null
+                                    }
                                     GradeCardComp(
                                         grade = grade,
                                         onClick = {
@@ -237,22 +355,13 @@ fun CourseScreen(
                                             showBottomSheet = true
                                         },
                                         onLongClick = {
-                                            viewModel.setShowGrade(grade.id)
-                                            viewModel.isEditingGrade.value = true
+                                            viewModel.enterQuickEdit(grade.id)
                                         },
                                         isEditing = viewModel.isEditingGrade.value,
                                         onInputValueChange = { newValue ->
-                                            if (newValue.isBlank()) {
-                                                grade.gradeValue.setBlank()
-                                                viewModel.updateGrade(grade)
-                                                return@GradeCardComp
-                                            }
-                                            val numberValue = newValue.toDoubleOrNull()
-                                            if (numberValue == null) return@GradeCardComp
-                                            if (!grade.gradeValue.check(numberValue)) return@GradeCardComp
-                                            grade.gradeValue.setValue(numberValue)
-                                            viewModel.updateGrade(grade)
+                                            viewModel.updateDraftGrade(grade.id, newValue)
                                         },
+                                        suggestedGradeValue = suggestedGrade,
                                     )
                                 }
                             }
@@ -260,6 +369,7 @@ fun CourseScreen(
                     }
                 }
             }
+
             if (showBottomSheet) {
                 GradeBottomSheet(
                     onDismissRequest = {
@@ -268,6 +378,7 @@ fun CourseScreen(
                     sheetState = sheetState,
                     showGrade = viewModel.showGrade.value,
                     editOnClick = {
+                        viewModel.deactivateCalculationMode()
                         navigateToEditGrade(viewModel.course.value.semesterId ?: -1, courseId, viewModel.showGrade.value.id)
                         showBottomSheet = false
                     },
@@ -278,8 +389,9 @@ fun CourseScreen(
         if (!viewModel.isEditingGrade.value) {
             FloatingMenuComp(
                 listOf(
-                    FloatingMenuCompItem("Calificación", R.drawable.star_outline) {
+                    FloatingMenuCompItem("Calificación", AppIcons.Star) {
                         if (viewModel.totalPercentage.value.getPercentage() < 100.0) {
+                            viewModel.deactivateCalculationMode()
                             navigateToEditGrade(viewModel.course.value.semesterId ?: -1, courseId, -1)
                         } else coroutineScope.launch {
                             snackbarHostState.showSnackbar("Los porcentajes de las calificaciones ya suman 100%")
