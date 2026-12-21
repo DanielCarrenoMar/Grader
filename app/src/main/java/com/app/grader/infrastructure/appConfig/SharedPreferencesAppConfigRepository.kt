@@ -73,7 +73,14 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
         sharedPreferences.edit { putInt(AppConfig.LAUNCH_COUNT, count) }
     }
 
-    override fun getFirstLaunchTime(): Long = sharedPreferences.getLong(AppConfig.FIRST_LAUNCH_TIME, System.currentTimeMillis())
+    override fun getFirstLaunchTime(): Long {
+        if (!sharedPreferences.contains(AppConfig.FIRST_LAUNCH_TIME)) {
+            val now = System.currentTimeMillis()
+            sharedPreferences.edit { putLong(AppConfig.FIRST_LAUNCH_TIME, now) }
+            return now
+        }
+        return sharedPreferences.getLong(AppConfig.FIRST_LAUNCH_TIME, System.currentTimeMillis())
+    }
 
     override fun getReviewAskedCount(): Int = sharedPreferences.getInt(AppConfig.REVIEW_ASKED_COUNT, 0)
     override fun setReviewAskedCount(count: Int) {
