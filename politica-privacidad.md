@@ -1,31 +1,136 @@
-POLÍTICA DE PRIVACIDAD
+# Privacy Policy
 
-El presente Política de Privacidad establece los términos en que Grader Calificacion Escolar usa y protege la información que es proporcionada por sus usuarios al momento de utilizar su sitio web. Esta compañía está comprometida con la seguridad de los datos de sus usuarios. Cuando le pedimos llenar los campos de información personal con la cual usted pueda ser identificado, lo hacemos asegurando que sólo se empleará de acuerdo con los términos de este documento. Sin embargo esta Política de Privacidad puede cambiar con el tiempo o ser actualizada por lo que le recomendamos y enfatizamos revisar continuamente esta página para asegurarse que está de acuerdo con dichos cambios.
+This privacy policy applies to the Grader app for mobile devices, together with any related services operated by Daniel Carreño (collectively, the "Application"). Daniel Carreño is hereby referred to as the "Service Provider".
 
-Información que es recogida
+## Information Collection and Use
 
-Nuestro sitio web podrá recoger información personal por ejemplo: Nombre,  información de contacto como  su dirección de correo electrónica e información demográfica. Así mismo cuando sea necesario podrá ser requerida información específica para procesar algún pedido o realizar una entrega o facturación.
+The Application collects information when you download and use it. This information may include information such as
 
-Uso de la información recogida
+- Your device's Internet Protocol address
+- The pages of the Application that you visit, the time and date of your visit, the time spent on those pages
+- The time spent on the Application
+- your mobile operating system you use
 
-Nuestro sitio web emplea la información con el fin de proporcionar el mejor servicio posible, particularmente para mantener un registro de usuarios, de pedidos en caso que aplique, y mejorar nuestros productos y servicios.  Es posible que sean enviados correos electrónicos periódicamente a través de nuestro sitio con ofertas especiales, nuevos productos y otra información publicitaria que consideremos relevante para usted o que pueda brindarle algún beneficio, estos correos electrónicos serán enviados a la dirección que usted proporcione y podrán ser cancelados en cualquier momento.
+## Google Drive Integration & Google User Data
 
-Grader Calificacion Escolar está altamente comprometido para cumplir con el compromiso de mantener su información segura. Usamos los sistemas más avanzados y los actualizamos constantemente para asegurarnos que no exista ningún acceso no autorizado.
+If you choose to enable optional cloud backup and synchronization, the Application integrates with Google Drive using the minimum non-sensitive OAuth scope:
 
-Cookies
+- **`https://www.googleapis.com/auth/drive.file`**: Grants access **only** to the specific files created or opened by the Application in your Google Drive. The Application cannot view, access, modify, or delete any other files in your Google Drive.
 
-Una cookie se refiere a un fichero que es enviado con la finalidad de solicitar permiso para almacenarse en su ordenador, al aceptar dicho fichero se crea y la cookie sirve entonces para tener información respecto al tráfico web, y también facilita las futuras visitas a una web recurrente. Otra función que tienen las cookies es que con ellas las web pueden reconocerte individualmente y por tanto brindarte el mejor servicio personalizado de su web.
+Specifically, the Application creates and manages only:
 
-Nuestro sitio web emplea las cookies para poder identificar las páginas que son visitadas y su frecuencia. Esta información es empleada únicamente para análisis estadístico y después la información se elimina de forma permanente. Usted puede eliminar las cookies en cualquier momento desde su ordenador. Sin embargo las cookies ayudan a proporcionar un mejor servicio de los sitios web, estás no dan acceso a información de su ordenador ni de usted, a menos de que usted así lo quiera y la proporcione directamente noticias. Usted puede aceptar o negar el uso de cookies, sin embargo la mayoría de navegadores aceptan cookies automáticamente pues sirve para tener un mejor servicio web. También usted puede cambiar la configuración de su ordenador para declinar las cookies. Si se declinan es posible que no pueda utilizar algunos de nuestros servicios.
+- `Grader/data/grader_sync.json` — current synchronized grade state.
+- `Grader/backup/grader_backup_YYYY-Www.json` — weekly backup snapshots (retaining up to the last 12 weeks).
 
-Enlaces a Terceros
+**How Google user data is used:**
+- Google user data (including your email address to identify the linked account and the backup files stored in your own Google Drive) is used **solely** to provide optional synchronization and backup of your grades across your devices.
+- Backup files are stored directly in your own Google Drive account, not on servers operated by the Service Provider.
+- The Service Provider does **not** sell, rent, share, or transfer your Google user data to third parties, and does **not** use it for advertising, profiling, or training AI/ML models.
 
-Este sitio web pudiera contener en laces a otros sitios que pudieran ser de su interés. Una vez que usted de clic en estos enlaces y abandone nuestra página, ya no tenemos control sobre al sitio al que es redirigido y por lo tanto no somos responsables de los términos o privacidad ni de la protección de sus datos en esos otros sitios terceros. Dichos sitios están sujetos a sus propias políticas de privacidad por lo cual es recomendable que los consulte para confirmar que usted está de acuerdo con estas.
+**Limited Use Compliance:**
+The Application's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
-Control de su información personal
+**Revoking access and deleting Google Drive data:**
+- You can disconnect Google Drive at any time from the Application settings.
+- You can revoke the Application's access at any time from your Google Account permissions page: [https://myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+- You can permanently delete your synced data and backups at any time by deleting the `Grader` folder in your Google Drive.
 
-En cualquier momento usted puede restringir la recopilación o el uso de la información personal que es proporcionada a nuestro sitio web.  Cada vez que se le solicite rellenar un formulario, como el de alta de usuario, puede marcar o desmarcar la opción de recibir información por correo electrónico.  En caso de que haya marcado la opción de recibir nuestro boletín o publicidad usted puede cancelarla en cualquier momento.
+## Cookies and tracking technologies
 
-Esta compañía no venderá, cederá ni distribuirá la información personal que es recopilada sin su consentimiento, salvo que sea requerido por un juez con un orden judicial.
+The Application or its third-party SDKs may use cookies, SDKs, pixels, and similar technologies to support functionality, analytics, or service delivery. Where required by applicable law, the Service Provider will obtain consent before using non-essential tracking technologies.
 
-Grader Calificacion Escolar Se reserva el derecho de cambiar los términos de la presente Política de Privacidad en cualquier momento.
+## Your Rights
+
+You may request access to, correction of, or deletion of your personal data held by the Service Provider. To exercise these rights, or to withdraw consent where processing is based on consent, contact the Service Provider at danielcarrenomar@gmail.com.
+
+## Your California privacy rights (CCPA/CPRA)
+
+If you are a California resident, you have the right to know what personal information is collected, the right to delete personal information, the right to opt out of the sale or sharing of personal information, and the right to non-discrimination for exercising these rights. To exercise your CCPA/CPRA rights, contact the Service Provider at danielcarrenomar@gmail.com.
+
+The Service Provider may use the information you provide to send important information, required notices, and, where permitted by law, marketing communications.
+
+For a better experience while using the Application, the Service Provider may require you to provide certain personally identifiable information, including but not limited to Email address (for optional Google Drive backup and sync). The information the Service Provider requests will be retained and used as described in this privacy policy.
+
+## Third Party Access
+
+Only aggregated, anonymized data is periodically transmitted to external services to aid the Service Provider in improving the Application and their service. The Service Provider may share your information with third parties in the ways that are described in this privacy statement.
+
+## International Data Transfers
+
+The Service Provider or its third-party service providers may transfer personal data to countries outside your country of residence, including outside the European Economic Area (EEA). Where applicable law requires safeguards for international transfers, the Service Provider will use appropriate mechanisms.
+
+- Standard Contractual Clauses (SCCs) approved by the European Commission
+- Adequacy decisions or other legally recognized transfer mechanisms
+- Your consent, where required and legally permitted
+
+Data protection laws in other countries may differ from those in your jurisdiction. Where required by law, the Service Provider will apply appropriate safeguards and obtain any consent required for the transfer.
+
+Please note that the Application utilizes third-party services that have their own Privacy Policy about handling data. Below are the links to the Privacy Policy of the third-party service providers used by the Application:
+
+- [Google Play Services](https://www.google.com/policies/privacy/)
+- [Google Drive](https://policies.google.com/privacy)
+
+The Service Provider may disclose User Provided and Automatically Collected Information:
+
+- as required by law, such as to comply with a subpoena, or similar legal process;
+- when they believe in good faith that disclosure is necessary to protect their rights, protect your safety or the safety of others, investigate fraud, or respond to a government request;
+- with their trusted services providers who work on their behalf, do not have an independent use of the information the Service Provider discloses to them, and have agreed to adhere to the rules set forth in this privacy statement.
+
+## Opt-Out Rights
+
+You can stop further collection of information from your mobile device by uninstalling the Application. Uninstalling will stop the Application from collecting data from your device, but it does not automatically delete information that has already been transmitted to the Service Provider or to third parties.
+
+To request deletion of your personal data, to withdraw consent, or to exercise any of your rights, contact the Service Provider at danielcarrenomar@gmail.com.
+
+## Data Retention Policy
+
+The Service Provider retains personal data based on its necessity for the stated purposes:
+
+- User Provided Data: Retained for the duration of your use of the Application plus 12 months thereafter, unless longer retention is required by law
+- Automatically Collected Data: Retained for up to 24 months from collection, unless longer retention is required for legal compliance
+- Aggregated and Anonymized Data: Retained indefinitely as it no longer identifies you
+- Data required for legal compliance: Retained as long as required by applicable law
+
+You may request deletion of your personal data, subject to any legal obligation to retain it. If you want the Service Provider to delete User Provided Data submitted through the Application, please contact them at danielcarrenomar@gmail.com. Please note that some User Provided Data may be required for the Application to function properly.
+
+## Data Deletion
+
+You can request deletion of your personal data or account by contacting the Service Provider at danielcarrenomar@gmail.com. The Service Provider will process your request within the timeframes required by applicable law.
+
+Upon verification of your identity, the Service Provider will delete your personal data from its systems, except where retention is required for legal compliance or legitimate business purposes.
+
+For Google Drive backup data, you may delete the `Grader` folder directly from your Google Drive and revoke access at [https://myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+
+## Children
+
+The Application is not intended for children under 16 years of age, or such higher age as required by applicable law. The Service Provider does not knowingly solicit data from children or market the Application to them.
+
+Where parental or guardian consent is required under applicable law, the Application is not intended for use without that consent. The Service Provider does not knowingly collect personally identifiable information from children under 16 years of age in violation of applicable law. In the event the Service Provider discovers that a child has provided personal information, the Service Provider will immediately delete this from their servers. If you are a parent or guardian and you are aware that your child has provided the Service Provider with personal information, please contact the Service Provider (danielcarrenomar@gmail.com) so that they will be able to take the necessary actions.
+
+## Security
+
+The Service Provider is concerned about safeguarding the confidentiality of your information. The Service Provider provides physical, electronic, and procedural safeguards to protect information the Service Provider processes and maintains.
+
+## Data Breach Notification
+
+If a data breach occurs that affects your personal data, the Service Provider will notify you in accordance with applicable legal requirements, including, where required, providing information about the nature of the breach and the steps being taken to address it.
+
+## Changes
+
+The Service Provider may update this Privacy Policy from time to time. The Service Provider will notify you of material changes by posting the updated Privacy Policy with an effective date. Where required by law, the Service Provider will seek your consent to material changes before they take effect.
+
+Previous versions of this Privacy Policy will be maintained and made available upon request by contacting the Service Provider at danielcarrenomar@gmail.com.
+
+This privacy policy is effective as of 2026-12-22
+
+## Your Consent
+
+Where processing is based on consent, you provide that consent by affirmatively opting in to the relevant feature or action. You may withdraw consent at any time without affecting processing carried out before withdrawal. Processing based on other lawful bases is carried out as described above.
+
+## Contact Us
+
+If you have any questions regarding privacy while using the Application, or have questions about the practices, please contact the Service Provider via email at danielcarrenomar@gmail.com.
+
+* * *
+
+This privacy policy page was generated by [App Privacy Policy Generator](https://app-privacy-policy-generator.nisrulz.com/)
