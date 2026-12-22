@@ -8,6 +8,14 @@ import com.app.grader.domain.model.backup.BackupSemester
 import com.app.grader.domain.model.backup.BackupSubGrade
 import com.app.grader.domain.model.backup.BackupThemePalette
 import com.app.grader.domain.model.backup.BackupTypeGrade
+import com.app.grader.domain.model.backup.CoursesShardData
+import com.app.grader.domain.model.backup.GradesShardData
+import com.app.grader.domain.model.backup.PreferencesShardData
+import com.app.grader.domain.model.backup.SemestersShardData
+import com.app.grader.domain.model.backup.SubGradesShardData
+import com.app.grader.domain.model.backup.SyncManifestData
+import com.app.grader.domain.model.backup.ThemePalettesShardData
+import com.app.grader.domain.model.backup.TypeGradesShardData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,34 +109,9 @@ class BackupJsonCodecTest {
     }
 
     @Test
-    fun decode_failsOnLegacySchemaVersion1() {
-        val legacyJson = """
-            {
-              "schemaVersion": 1,
-              "exportedAtEpochMillis": 1760000000000,
-              "typeGrades": [
-                { "id": 3, "title": "0-20", "max": 20, "isFromSystem": true }
-              ],
-              "semesters": [
-                { "id": 1, "title": "2026-I" }
-              ]
-            }
-        """.trimIndent()
-
-        assertTrue(BackupJsonCodec.decode(legacyJson).isFailure)
-    }
-
-    @Test
     fun decode_failsOnEmptyOrMalformedJson() {
         assertTrue(BackupJsonCodec.decode("").isFailure)
         assertTrue(BackupJsonCodec.decode("{invalid").isFailure)
-    }
-
-    @Test
-    fun decode_failsOnFutureSchemaVersion() {
-        val future = sampleBackup().copy(schemaVersion = AppBackupData.CURRENT_SCHEMA_VERSION + 1)
-        val encoded = BackupJsonCodec.json.encodeToString(AppBackupData.serializer(), future)
-        assertTrue(BackupJsonCodec.decode(encoded).isFailure)
     }
 
     @Test
@@ -145,5 +128,23 @@ class BackupJsonCodecTest {
             grades = sampleBackup().grades.map { it.copy(weightingPercentage = 0.0) }
         )
         assertTrue(BackupJsonCodec.validate(broken).isFailure)
+    }
+
+    @Test
+    fun shards_encodeAndDecodeRoundTripPreservesAllData() {
+        val sample = sampleBackup()
+        val manifest = SyncManifestData(
+            exportedAtEpochMillis = sample.exportedAtEpochMillis,
+            appVersion = sample.appVersion,
+            shardHashes = mapOf("grades.json" to "abc123"),
+        )
+        assertEquals(manifest, BackupJsonCodec.decodeManifest(BackupJsonCodec.encodeManifest(manifest)).getOrThrow())
+        assertEquals(sample.preferences, BackupJsonCodec.decodePreferencesShard(BackupJsonCodec.encodePreferencesShard(PreferencesShardData(preferences = sample.preferences))).getOrThrow().preferences)
+        assertEquals(sample.typeGrades, BackupJsonCodec.decodeTypeGradesShard(BackupJsonCodec.encodeTypeGradesShard(TypeGradesShardData(items = sample.typeGrades))).getOrThrow().items)
+        assertEquals(sample.themePalettes, BackupJsonCodec.decodeThemePalettesShard(BackupJsonCodec.encodeThemePalettesShard(ThemePalettesShardData(items = sample.themePalettes))).getOrThrow().items)
+        assertEquals(sample.semesters, BackupJsonCodec.decodeSemestersShard(BackupJsonCodec.encodeSemestersShard(SemestersShardData(items = sample.semesters))).getOrThrow().items)
+        assertEquals(sample.courses, BackupJsonCodec.decodeCoursesShard(BackupJsonCodec.encodeCoursesShard(CoursesShardData(items = sample.courses))).getOrThrow().items)
+        assertEquals(sample.grades, BackupJsonCodec.decodeGradesShard(BackupJsonCodec.encodeGradesShard(GradesShardData(items = sample.grades))).getOrThrow().items)
+        assertEquals(sample.subGrades, BackupJsonCodec.decodeSubGradesShard(BackupJsonCodec.encodeSubGradesShard(SubGradesShardData(items = sample.subGrades))).getOrThrow().items)
     }
 }

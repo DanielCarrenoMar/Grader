@@ -9,6 +9,12 @@ import java.util.TimeZone
 class WeeklyBackupPolicyTest {
 
     @Test
+    fun rootFolderName_includesApplicationId() {
+        assertEquals("Grader com.app.grader", WeeklyBackupPolicy.rootFolderName("com.app.grader"))
+        assertEquals("Grader com.app.grader.debug", WeeklyBackupPolicy.rootFolderName("com.app.grader.debug"))
+    }
+
+    @Test
     fun currentWeekKey_formatsIsoWeekCorrectly() {
         val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             set(2026, Calendar.JANUARY, 5, 12, 0, 0)

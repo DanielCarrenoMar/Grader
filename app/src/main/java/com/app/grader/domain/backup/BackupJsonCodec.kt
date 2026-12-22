@@ -8,9 +8,17 @@ import com.app.grader.domain.model.backup.BackupSubGrade
 import com.app.grader.domain.model.backup.BackupThemePalette
 import com.app.grader.domain.model.backup.BackupTombstone
 import com.app.grader.domain.model.backup.BackupTypeGrade
+import com.app.grader.domain.model.backup.CoursesShardData
 import com.app.grader.domain.model.backup.ExternalChangesFile
+import com.app.grader.domain.model.backup.GradesShardData
+import com.app.grader.domain.model.backup.PreferencesShardData
+import com.app.grader.domain.model.backup.SemestersShardData
+import com.app.grader.domain.model.backup.SubGradesShardData
 import com.app.grader.domain.model.backup.SyncEntityType
 import com.app.grader.domain.model.backup.SyncHistoryData
+import com.app.grader.domain.model.backup.SyncManifestData
+import com.app.grader.domain.model.backup.ThemePalettesShardData
+import com.app.grader.domain.model.backup.TypeGradesShardData
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.util.UUID
@@ -34,13 +42,6 @@ object BackupJsonCodec {
         }
         return try {
             val parsed = json.decodeFromString(AppBackupData.serializer(), rawJson)
-            if (parsed.schemaVersion != AppBackupData.CURRENT_SCHEMA_VERSION) {
-                return Result.failure(
-                    IllegalArgumentException(
-                        "Unsupported backup schema version ${parsed.schemaVersion}. Expected version ${AppBackupData.CURRENT_SCHEMA_VERSION}"
-                    )
-                )
-            }
             val normalized = normalize(parsed)
             validate(normalized).map { normalized }
         } catch (e: SerializationException) {
@@ -78,8 +79,67 @@ object BackupJsonCodec {
         }
     }
 
+    fun encodeManifest(data: SyncManifestData): String =
+        json.encodeToString(SyncManifestData.serializer(), data)
+
+    fun decodeManifest(rawJson: String): Result<SyncManifestData> =
+        decodeShard("manifest", rawJson) { json.decodeFromString(SyncManifestData.serializer(), it) }
+
+    fun encodePreferencesShard(data: PreferencesShardData): String =
+        json.encodeToString(PreferencesShardData.serializer(), data)
+
+    fun decodePreferencesShard(rawJson: String): Result<PreferencesShardData> =
+        decodeShard("preferences", rawJson) { json.decodeFromString(PreferencesShardData.serializer(), it) }
+
+    fun encodeTypeGradesShard(data: TypeGradesShardData): String =
+        json.encodeToString(TypeGradesShardData.serializer(), data)
+
+    fun decodeTypeGradesShard(rawJson: String): Result<TypeGradesShardData> =
+        decodeShard("type_grades", rawJson) { json.decodeFromString(TypeGradesShardData.serializer(), it) }
+
+    fun encodeThemePalettesShard(data: ThemePalettesShardData): String =
+        json.encodeToString(ThemePalettesShardData.serializer(), data)
+
+    fun decodeThemePalettesShard(rawJson: String): Result<ThemePalettesShardData> =
+        decodeShard("theme_palettes", rawJson) { json.decodeFromString(ThemePalettesShardData.serializer(), it) }
+
+    fun encodeSemestersShard(data: SemestersShardData): String =
+        json.encodeToString(SemestersShardData.serializer(), data)
+
+    fun decodeSemestersShard(rawJson: String): Result<SemestersShardData> =
+        decodeShard("semesters", rawJson) { json.decodeFromString(SemestersShardData.serializer(), it) }
+
+    fun encodeCoursesShard(data: CoursesShardData): String =
+        json.encodeToString(CoursesShardData.serializer(), data)
+
+    fun decodeCoursesShard(rawJson: String): Result<CoursesShardData> =
+        decodeShard("courses", rawJson) { json.decodeFromString(CoursesShardData.serializer(), it) }
+
+    fun encodeGradesShard(data: GradesShardData): String =
+        json.encodeToString(GradesShardData.serializer(), data)
+
+    fun decodeGradesShard(rawJson: String): Result<GradesShardData> =
+        decodeShard("grades", rawJson) { json.decodeFromString(GradesShardData.serializer(), it) }
+
+    fun encodeSubGradesShard(data: SubGradesShardData): String =
+        json.encodeToString(SubGradesShardData.serializer(), data)
+
+    fun decodeSubGradesShard(rawJson: String): Result<SubGradesShardData> =
+        decodeShard("sub_grades", rawJson) { json.decodeFromString(SubGradesShardData.serializer(), it) }
+
+    private fun <T> decodeShard(name: String, rawJson: String, parser: (String) -> T): Result<T> {
+        if (rawJson.isBlank()) {
+            return Result.failure(IllegalArgumentException("Shard '$name' is empty"))
+        }
+        return try {
+            Result.success(parser(rawJson))
+        } catch (e: SerializationException) {
+            Result.failure(IllegalArgumentException("Invalid $name shard JSON format: ${e.message}", e))
+        }
+    }
+
     /**
-     * Normaliza campos opcionales omitidos por apps externas en backups `schemaVersion = 2`.
+     * Normaliza campos opcionales omitidos por apps externas en backups `schemaVersion = 1`.
      * - Asigna `syncId` deterministas para registros del sistema (`system:<tipo>:<id>`).
      * - Asigna UUID determinista por contenido si una app externa agregó un registro sin `syncId`.
      * - Enlaza referencias padre (`semesterSyncId`, `typeGradeSyncId`, `courseSyncId`, `gradeSyncId`).
@@ -189,13 +249,6 @@ object BackupJsonCodec {
     }
 
     fun validate(data: AppBackupData): Result<Unit> {
-        if (data.schemaVersion != AppBackupData.CURRENT_SCHEMA_VERSION) {
-            return Result.failure(
-                IllegalArgumentException(
-                    "Unsupported backup schema version ${data.schemaVersion}. Expected version ${AppBackupData.CURRENT_SCHEMA_VERSION}"
-                )
-            )
-        }
         if (data.grades.any { it.weightingPercentage <= 0.0 }) {
             return Result.failure(
                 IllegalArgumentException("Backup contains a grade with non-positive weighting percentage")

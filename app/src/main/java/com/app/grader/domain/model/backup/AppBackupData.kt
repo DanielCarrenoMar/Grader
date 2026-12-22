@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  * - Exportación / importación local.
  * - Sincronización automática multidispositivo y backups semanales en Google Drive.
  *
- * `schemaVersion = 2` usa `syncId` (UUID global) como clave canónica para evitar
+ * `schemaVersion = 1` usa `syncId` (UUID global) como clave canónica para evitar
  * colisiones de IDs autoincrementales entre dispositivos y apps externas.
  */
 @Serializable
@@ -25,7 +25,7 @@ data class AppBackupData(
     val tombstones: List<BackupTombstone> = emptyList(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA_VERSION = 2
+        const val CURRENT_SCHEMA_VERSION = 1
         const val MIME_TYPE_JSON = "application/json"
     }
 }

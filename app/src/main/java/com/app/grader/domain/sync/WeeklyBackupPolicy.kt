@@ -11,12 +11,22 @@ object WeeklyBackupPolicy {
     const val DATA_FOLDER_NAME = "data"
     const val BACKUP_FOLDER_NAME = "backup"
     const val ROOT_FOLDER_NAME = "Grader"
-    const val SYNC_FILE_NAME = "grader_sync.json"
+    const val MANIFEST_FILE_NAME = "manifest.json"
+    const val PREFERENCES_FILE_NAME = "preferences.json"
+    const val TYPE_GRADES_FILE_NAME = "type_grades.json"
+    const val THEME_PALETTES_FILE_NAME = "theme_palettes.json"
+    const val SEMESTERS_FILE_NAME = "semesters.json"
+    const val COURSES_FILE_NAME = "courses.json"
+    const val GRADES_FILE_NAME = "grades.json"
+    const val SUB_GRADES_FILE_NAME = "sub_grades.json"
     const val HISTORY_FILE_NAME = "sync_history.json"
     const val EXTERNAL_CHANGES_FILE_NAME = "external_changes.json"
     const val BACKUP_FILE_PREFIX = "grader_backup_"
     const val BACKUP_FILE_SUFFIX = ".json"
     const val DEFAULT_RETENTION_WEEKS = 12
+
+    fun rootFolderName(applicationId: String): String =
+        "$ROOT_FOLDER_NAME $applicationId"
 
     fun currentWeekKey(epochMillis: Long = System.currentTimeMillis()): String {
         val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US).apply {

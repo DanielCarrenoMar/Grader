@@ -11,11 +11,18 @@ Grader crea y mantiene los siguientes archivos bajo `Grader/data/` usando el sco
 ```text
 Grader/
 ├── data/
-│   ├── grader_sync.json        # Estado canónico actual (schemaVersion = 2, por syncId)
+│   ├── manifest.json           # Metadatos y hashes por archivo (schemaVersion = 1)
+│   ├── preferences.json        # Preferencias de la aplicación
+│   ├── type_grades.json        # Escalas de calificación
+│   ├── theme_palettes.json     # Paletas de colores
+│   ├── semesters.json          # Semestres
+│   ├── courses.json            # Materias
+│   ├── grades.json             # Calificaciones
+│   ├── sub_grades.json         # Sub-calificaciones
 │   ├── sync_history.json       # Historial de cambios (CREATE/UPDATE/DELETE) y tombstones
 │   └── external_changes.json   # Buzón de operaciones para aplicaciones externas
 └── backup/
-    └── grader_backup_YYYY-Www.json  # Respaldos semanales (retención de 12 semanas)
+    └── grader_backup_YYYY-Www.json  # Respaldos semanales completos (retención de 12 semanas)
 ```
 
 !!! info "Compatibilidad con `drive.file`"
@@ -180,12 +187,12 @@ Si una operación falla validación (por ejemplo, materia inexistente, `gradeVal
 
 ---
 
-## Edición directa en `grader_sync.json` (alternativa)
+## Edición directa en los archivos de datos (alternativa)
 
-Grader también tolera ediciones directas sobre `Grader/data/grader_sync.json` siempre que se respete `schemaVersion: 2`:
+Grader también tolera ediciones directas sobre los archivos parciales de `Grader/data/` (`semesters.json`, `courses.json`, `grades.json`, `sub_grades.json`, `preferences.json`, `type_grades.json`, `theme_palettes.json`) siempre que se respete `schemaVersion: 1`:
 
 - Si se modifica un registro existente sin actualizar su `updatedAtEpochMillis`, Grader detecta el cambio comparando hashes SHA-256 contra su último estado sincronizado, eleva su marca de tiempo y registra un evento en `sync_history.json` con `sourceId = "external:direct_edit"`.
 - Si se agrega un registro nuevo sin `syncId`, Grader sintetiza un identificador determinista con prefijo `ext:`.
-- Los archivos con `schemaVersion` distinto de `2` son rechazados por seguridad.
+- Los respaldos semanales (`Grader/backup/grader_backup_YYYY-Www.json`) siguen siendo un único archivo completo `schemaVersion: 1`.
 
 Se recomienda usar `external_changes.json` como vía principal para integraciones externas porque ofrece validación por operación, confirmación en `processedOperations` e idempotencia mediante `opId`.

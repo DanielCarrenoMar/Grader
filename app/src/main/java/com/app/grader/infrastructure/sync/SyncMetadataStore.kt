@@ -132,15 +132,6 @@ class SyncMetadataStore @Inject constructor(
         return created
     }
 
-    fun getLastSyncedRemoteMd5(): String? = prefs.getString(KEY_LAST_SYNCED_REMOTE_MD5, null)
-
-    fun setLastSyncedRemoteMd5(md5: String?) {
-        prefs.edit {
-            if (md5.isNullOrBlank()) remove(KEY_LAST_SYNCED_REMOTE_MD5)
-            else putString(KEY_LAST_SYNCED_REMOTE_MD5, md5)
-        }
-    }
-
     fun getEntityBaselineHashes(): Map<String, String> {
         val raw = prefs.getString(KEY_ENTITY_BASELINE_HASHES, null) ?: return emptyMap()
         return runCatching { json.decodeFromString<Map<String, String>>(raw) }
@@ -149,6 +140,26 @@ class SyncMetadataStore @Inject constructor(
 
     fun setEntityBaselineHashes(hashes: Map<String, String>) {
         prefs.edit { putString(KEY_ENTITY_BASELINE_HASHES, json.encodeToString(hashes)) }
+    }
+
+    fun getShardRemoteMd5s(): Map<String, String> {
+        val raw = prefs.getString(KEY_SHARD_REMOTE_MD5S, null) ?: return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, String>>(raw) }
+            .getOrDefault(emptyMap())
+    }
+
+    fun setShardRemoteMd5s(md5s: Map<String, String>) {
+        prefs.edit { putString(KEY_SHARD_REMOTE_MD5S, json.encodeToString(md5s)) }
+    }
+
+    fun getShardLocalHashes(): Map<String, String> {
+        val raw = prefs.getString(KEY_SHARD_LOCAL_HASHES, null) ?: return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, String>>(raw) }
+            .getOrDefault(emptyMap())
+    }
+
+    fun setShardLocalHashes(hashes: Map<String, String>) {
+        prefs.edit { putString(KEY_SHARD_LOCAL_HASHES, json.encodeToString(hashes)) }
     }
 
     private fun updatedAtKey(entityType: SyncEntityType, entityId: Int): String =
@@ -165,8 +176,9 @@ class SyncMetadataStore @Inject constructor(
         private const val KEY_LAST_SYNC_ERROR = "last_sync_error"
         private const val KEY_LAST_BACKUP_WEEK_KEY = "last_backup_week_key"
         private const val KEY_DEVICE_ID = "device_id"
-        private const val KEY_LAST_SYNCED_REMOTE_MD5 = "last_synced_remote_md5"
         private const val KEY_ENTITY_BASELINE_HASHES = "entity_baseline_hashes"
+        private const val KEY_SHARD_REMOTE_MD5S = "shard_remote_md5s"
+        private const val KEY_SHARD_LOCAL_HASHES = "shard_local_hashes"
         private const val TOMBSTONE_RETENTION_MS = 90L * 24L * 60L * 60L * 1000L
     }
 }
