@@ -9,6 +9,8 @@ import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.model.SemesterStatisticsModel
 import com.app.grader.domain.model.SubGradeModel
 import com.app.grader.domain.model.TypeGradeModel
+import com.app.grader.domain.model.backup.SyncEntityType
+import com.app.grader.domain.model.backup.SyncOperation
 import com.app.grader.domain.model.toCourseEntity
 import com.app.grader.domain.model.toCourseModel
 import com.app.grader.domain.model.toGradeEntity
@@ -36,10 +38,13 @@ import com.app.grader.infrastructure.database.dao.TypeGradeDao
 import com.app.grader.infrastructure.database.entitites.TypeGradeEntity
 import com.app.grader.infrastructure.database.entitites.toEntity
 import com.app.grader.infrastructure.database.entitites.toModel
+import com.app.grader.infrastructure.sync.NoOpSyncChangeRecorder
+import com.app.grader.infrastructure.sync.SyncChangeRecorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -52,27 +57,67 @@ class LocalStorageRepositoryImpl @Inject constructor(
     private val themePaletteDao: ThemePaletteDao,
     private val appConfigRepository: AppConfigRepository,
     private val transactionRunner: TransactionRunner = DirectTransactionRunner,
+    private val syncChangeRecorder: SyncChangeRecorder = NoOpSyncChangeRecorder,
 ) : LocalStorageRepository {
 
     override suspend fun saveCourse(courseModel: CourseModel): Long = withContext(Dispatchers.IO) {
-        courseDao.insertCourse(courseModel.toCourseEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = courseDao.insertCourse(courseModel.toCourseEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.CREATE, now, courseModel.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun updateCourse(courseModel: CourseModel): Boolean = withContext(Dispatchers.IO) {
-        courseDao.updateCourseById(
+        val now = System.currentTimeMillis()
+        val updated = courseDao.updateCourseById(
             courseModel.id,
             courseModel.title,
             courseModel.uc,
-            courseModel.typeGradeId
+            courseModel.typeGradeId,
+            now,
         ) == 1
+        if (updated) {
+            courseDao.getSyncIdById(courseModel.id)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.UPDATE, now, courseModel.title)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int = withContext(Dispatchers.IO) {
-        courseDao.updateTypeGradeForAllCourses(typeGradeId)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val updated = courseDao.updateTypeGradeForAllCourses(typeGradeId, now)
+            if (updated > 0) {
+                courseDao.getAllSyncIds().forEach { syncId ->
+                    syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.UPDATE, now)
+                }
+            }
+            updated
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int = withContext(Dispatchers.IO) {
-        courseDao.reassignCoursesTypeGrade(oldTypeGradeId, newTypeGradeId)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val affectedSyncIds = courseDao.getSyncIdsByTypeGradeId(oldTypeGradeId)
+            val updated = courseDao.reassignCoursesTypeGrade(oldTypeGradeId, newTypeGradeId, now)
+            if (updated > 0) {
+                affectedSyncIds.forEach { syncId ->
+                    syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.UPDATE, now)
+                }
+            }
+            updated
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun getAllTypeGrades(): List<TypeGradeModel> = withContext(Dispatchers.IO) {
@@ -88,11 +133,19 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveTypeGrade(typeGradeModel: TypeGradeModel): Long = withContext(Dispatchers.IO) {
-        typeGradeDao.insertTypeGrade(typeGradeModel.toTypeGradeEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = typeGradeDao.insertTypeGrade(typeGradeModel.toTypeGradeEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, syncId, SyncOperation.CREATE, now, typeGradeModel.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun updateTypeGrade(typeGradeModel: TypeGradeModel): Boolean = withContext(Dispatchers.IO) {
-        typeGradeDao.updateTypeGradeById(
+        val now = System.currentTimeMillis()
+        val updated = typeGradeDao.updateTypeGradeById(
             typeGradeId = typeGradeModel.id,
             title = typeGradeModel.title,
             max = typeGradeModel.max,
@@ -100,27 +153,78 @@ class LocalStorageRepositoryImpl @Inject constructor(
             isFromSystem = typeGradeModel.isFromSystem,
             isDirectPercentage = typeGradeModel.isDirectPercentage,
             active = true,
+            updatedAt = now,
         ) == 1
+        if (updated) {
+            typeGradeDao.getSyncIdById(typeGradeModel.id)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, syncId, SyncOperation.UPDATE, now, typeGradeModel.title)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean): Int = withContext(Dispatchers.IO) {
-        typeGradeDao.updateTypeGradeConfigurationForAll(isDirectPercentage)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val updated = typeGradeDao.updateTypeGradeConfigurationForAll(isDirectPercentage, now)
+            if (updated > 0) {
+                typeGradeDao.getAllSyncIds().forEach { syncId ->
+                    syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, syncId, SyncOperation.UPDATE, now)
+                }
+            }
+            updated
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun updateTypeGradeMinToPass(typeGradeId: Int, minToPass: Double?): Boolean = withContext(Dispatchers.IO) {
-        typeGradeDao.updateMinToPassById(typeGradeId, minToPass) == 1
+        val now = System.currentTimeMillis()
+        val updated = typeGradeDao.updateMinToPassById(typeGradeId, minToPass, now) == 1
+        if (updated) {
+            typeGradeDao.getSyncIdById(typeGradeId)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, syncId, SyncOperation.UPDATE, now)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun deleteTypeGradeById(typeGradeId: Int): Boolean = withContext(Dispatchers.IO) {
-        typeGradeDao.deleteTypeGradeFromId(typeGradeId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val syncId = typeGradeDao.getSyncIdById(typeGradeId)
+            val ok = typeGradeDao.deleteTypeGradeFromId(typeGradeId) == 1
+            if (ok && syncId != null) {
+                syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, syncId, SyncOperation.DELETE, now)
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 
     override suspend fun deleteTypeGradeAndReassign(typeGradeId: Int, fallbackTypeGradeId: Int): Boolean =
         withContext(Dispatchers.IO) {
-            transactionRunner.runInTransaction {
-                courseDao.reassignCoursesTypeGrade(typeGradeId, fallbackTypeGradeId)
-                typeGradeDao.deleteTypeGradeFromId(typeGradeId) == 1
+            val now = System.currentTimeMillis()
+            val deleted = transactionRunner.runInTransaction {
+                val reassignedCourseSyncIds = courseDao.getSyncIdsByTypeGradeId(typeGradeId)
+                val typeGradeSyncId = typeGradeDao.getSyncIdById(typeGradeId)
+                courseDao.reassignCoursesTypeGrade(typeGradeId, fallbackTypeGradeId, now)
+                val ok = typeGradeDao.deleteTypeGradeFromId(typeGradeId) == 1
+                if (ok) {
+                    reassignedCourseSyncIds.forEach { courseSyncId ->
+                        syncChangeRecorder.record(SyncEntityType.COURSE, courseSyncId, SyncOperation.UPDATE, now)
+                    }
+                    if (typeGradeSyncId != null) {
+                        syncChangeRecorder.record(SyncEntityType.TYPE_GRADE, typeGradeSyncId, SyncOperation.DELETE, now)
+                    }
+                }
+                ok
             }
+            if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+            deleted
         }
 
     override suspend fun getAllCourses(): List<CourseModel> = withContext(Dispatchers.IO) {
@@ -169,33 +273,114 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteAllCourses(): Int = withContext(Dispatchers.IO) {
-        transactionRunner.runInTransaction {
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getAllSyncIds()
+            val gradeSyncIds = gradeDao.getAllSyncIds()
+            val courseSyncIds = courseDao.getAllSyncIds()
             courseDao.resetIncrementalCourse()
-            courseDao.deleteAllCourses()
+            val deleted = courseDao.deleteAllCourses()
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+                courseSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.COURSE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
         }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteAllCoursesFromSemester(semesterId: Int?): Int = withContext(Dispatchers.IO) {
-        courseDao.deleteAllCoursesFromSemesterId(semesterId)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromSemesterId(semesterId)
+            val gradeSyncIds = gradeDao.getSyncIdsFromSemesterId(semesterId)
+            val courseSyncIds = courseDao.getSyncIdsFromSemesterId(semesterId)
+            val deleted = courseDao.deleteAllCoursesFromSemesterId(semesterId)
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+                courseSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.COURSE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteCourseById(courseId: Int): Boolean = withContext(Dispatchers.IO) {
-        courseDao.deleteCourseFromId(courseId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromCourseId(courseId)
+            val gradeSyncIds = gradeDao.getSyncIdsFromCourseId(courseId)
+            val courseSyncId = courseDao.getSyncIdById(courseId)
+            val ok = courseDao.deleteCourseFromId(courseId) == 1
+            if (ok) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+                if (courseSyncId != null) {
+                    syncChangeRecorder.record(SyncEntityType.COURSE, courseSyncId, SyncOperation.DELETE, now)
+                }
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 
     override suspend fun saveSemester(semesterModel: SemesterModel): Long = withContext(Dispatchers.IO) {
-        semesterDao.insertSemester(semesterModel.toSemesterEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = semesterDao.insertSemester(semesterModel.toSemesterEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.SEMESTER, syncId, SyncOperation.CREATE, now, semesterModel.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun deleteAllSemesters(): Int = withContext(Dispatchers.IO) {
-        transactionRunner.runInTransaction {
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getAllSyncIds()
+            val gradeSyncIds = gradeDao.getAllSyncIds()
+            val courseSyncIds = courseDao.getAllSyncIds()
+            val semesterSyncIds = semesterDao.getAllSyncIds()
             semesterDao.resetIncrementalSemester()
-            semesterDao.deleteAllSemesters()
+            val deleted = semesterDao.deleteAllSemesters()
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+                courseSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.COURSE, it, SyncOperation.DELETE, now) }
+                semesterSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SEMESTER, it, SyncOperation.DELETE, now) }
+            }
+            deleted
         }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteSemesterById(semesterId: Int): Boolean = withContext(Dispatchers.IO) {
-        semesterDao.deleteSemesterById(semesterId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromSemesterId(semesterId)
+            val gradeSyncIds = gradeDao.getSyncIdsFromSemesterId(semesterId)
+            val courseSyncIds = courseDao.getSyncIdsFromSemesterId(semesterId)
+            val semesterSyncId = semesterDao.getSyncIdById(semesterId)
+            val ok = semesterDao.deleteSemesterById(semesterId) == 1
+            if (ok) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+                courseSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.COURSE, it, SyncOperation.DELETE, now) }
+                if (semesterSyncId != null) {
+                    syncChangeRecorder.record(SyncEntityType.SEMESTER, semesterSyncId, SyncOperation.DELETE, now)
+                }
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 
     override suspend fun getAllSemesters(): List<SemesterModel> = withContext(Dispatchers.IO) {
@@ -299,12 +484,32 @@ class LocalStorageRepositoryImpl @Inject constructor(
         }
 
     override suspend fun updateSemester(semesterModel: SemesterModel): Boolean = withContext(Dispatchers.IO) {
-        semesterDao.updateSemesterById(semesterModel.id, semesterModel.title) == 1
+        val now = System.currentTimeMillis()
+        val updated = semesterDao.updateSemesterById(semesterModel.id, semesterModel.title, now) == 1
+        if (updated) {
+            semesterDao.getSyncIdById(semesterModel.id)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.SEMESTER, syncId, SyncOperation.UPDATE, now, semesterModel.title)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun transferSemesterToSemester(semesterIdSender: Int?, semesterIdReceiver: Int?): Int =
         withContext(Dispatchers.IO) {
-            semesterDao.transferSemesterToSemester(semesterIdSender, semesterIdReceiver)
+            val now = System.currentTimeMillis()
+            val count = transactionRunner.runInTransaction {
+                val courseSyncIds = courseDao.getSyncIdsFromSemesterId(semesterIdSender)
+                val moved = semesterDao.transferSemesterToSemester(semesterIdSender, semesterIdReceiver)
+                if (moved > 0) {
+                    courseSyncIds.forEach { syncId ->
+                        syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.UPDATE, now)
+                    }
+                }
+                moved
+            }
+            if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+            count
         }
 
     override suspend fun getAverageFromCourse(courseId: Int): GradeValue = withContext(Dispatchers.IO) {
@@ -362,36 +567,90 @@ class LocalStorageRepositoryImpl @Inject constructor(
         }
 
     override suspend fun saveGrade(gradeModel: GradeModel): Long = withContext(Dispatchers.IO) {
-        gradeDao.insertGrade(gradeModel.toGradeEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = gradeDao.insertGrade(gradeModel.toGradeEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.GRADE, syncId, SyncOperation.CREATE, now, gradeModel.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun saveGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Long =
         withContext(Dispatchers.IO) {
-            transactionRunner.runInTransaction {
-                val gradeId = gradeDao.insertGrade(gradeDetailModel.toGradeEntity())
-                if (gradeId != -1L && gradeDetailModel.subgrades.isNotEmpty()) {
-                    val subGradeEntities = gradeDetailModel.subgrades.map { subGrade ->
-                        subGrade.copy(gradeId = gradeId.toInt()).toSubGradeEntity()
+            val now = System.currentTimeMillis()
+            val gradeSyncId = UUID.randomUUID().toString()
+            val gradeId = transactionRunner.runInTransaction {
+                val id = gradeDao.insertGrade(gradeDetailModel.toGradeEntity().copy(syncId = gradeSyncId, updatedAt = now))
+                if (id != -1L) {
+                    syncChangeRecorder.record(SyncEntityType.GRADE, gradeSyncId, SyncOperation.CREATE, now, gradeDetailModel.title)
+                    if (gradeDetailModel.subgrades.isNotEmpty()) {
+                        val subGradeEntities = gradeDetailModel.subgrades.map { subGrade ->
+                            subGrade.copy(gradeId = id.toInt()).toSubGradeEntity()
+                                .copy(syncId = UUID.randomUUID().toString(), updatedAt = now)
+                        }
+                        subGradeDao.insertSubGrades(subGradeEntities)
+                        subGradeEntities.forEach { sg ->
+                            syncChangeRecorder.record(SyncEntityType.SUB_GRADE, sg.syncId, SyncOperation.CREATE, now, sg.title)
+                        }
                     }
-                    subGradeDao.insertSubGrades(subGradeEntities)
                 }
-                gradeId
+                id
             }
+            if (gradeId != -1L) syncChangeRecorder.notifyLocalDataChanged()
+            gradeId
         }
 
     override suspend fun deleteAllGradesFromCourse(courseId: Int): Int = withContext(Dispatchers.IO) {
-        gradeDao.deleteAllGradesFromCourseId(courseId)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromCourseId(courseId)
+            val gradeSyncIds = gradeDao.getSyncIdsFromCourseId(courseId)
+            val deleted = gradeDao.deleteAllGradesFromCourseId(courseId)
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteAllGrades(): Int = withContext(Dispatchers.IO) {
-        transactionRunner.runInTransaction {
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getAllSyncIds()
+            val gradeSyncIds = gradeDao.getAllSyncIds()
             gradeDao.resetIncrementalGrade()
-            gradeDao.deleteAllGrades()
+            val deleted = gradeDao.deleteAllGrades()
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                gradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.GRADE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
         }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteGradeById(gradeId: Int): Boolean = withContext(Dispatchers.IO) {
-        gradeDao.deleteGradeFromId(gradeId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromGradeId(gradeId)
+            val gradeSyncId = gradeDao.getSyncIdById(gradeId)
+            val ok = gradeDao.deleteGradeFromId(gradeId) == 1
+            if (ok) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+                if (gradeSyncId != null) {
+                    syncChangeRecorder.record(SyncEntityType.GRADE, gradeSyncId, SyncOperation.DELETE, now)
+                }
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 
     override suspend fun getAllGrades(): List<GradeModel> = withContext(Dispatchers.IO) {
@@ -406,41 +665,83 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateGrade(gradeModel: GradeModel): Boolean = withContext(Dispatchers.IO) {
-        gradeDao.updateGradeById(
+        val now = System.currentTimeMillis()
+        val updated = gradeDao.updateGradeById(
             gradeModel.id,
             gradeModel.title,
             gradeModel.description,
             gradeModel.gradeValue.getGradePercentage(),
-            gradeModel.weight.getPercentage()
+            gradeModel.weight.getPercentage(),
+            now,
         ) == 1
+        if (updated) {
+            gradeDao.getSyncIdById(gradeModel.id)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.GRADE, syncId, SyncOperation.UPDATE, now, gradeModel.title)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun updateGradeWithSubGrades(gradeDetailModel: GradeDetailModel): Boolean =
         withContext(Dispatchers.IO) {
-            transactionRunner.runInTransaction {
-                val updated = gradeDao.updateGradeById(
+            val now = System.currentTimeMillis()
+            val updated = transactionRunner.runInTransaction {
+                val ok = gradeDao.updateGradeById(
                     gradeDetailModel.id,
                     gradeDetailModel.title,
                     gradeDetailModel.description,
                     gradeDetailModel.gradeValue.getGradePercentage(),
-                    gradeDetailModel.weight.getPercentage()
+                    gradeDetailModel.weight.getPercentage(),
+                    now,
                 ) == 1
-                if (updated) {
-                    subGradeDao.deleteAllSubGradesFromGradeId(gradeDetailModel.id)
-                    if (gradeDetailModel.subgrades.isNotEmpty()) {
-                        val subGradeEntities = gradeDetailModel.subgrades.map { subGrade ->
-                            subGrade.copy(gradeId = gradeDetailModel.id).toSubGradeEntity()
+                if (ok) {
+                    gradeDao.getSyncIdById(gradeDetailModel.id)?.let { syncId ->
+                        syncChangeRecorder.record(SyncEntityType.GRADE, syncId, SyncOperation.UPDATE, now, gradeDetailModel.title)
+                    }
+                    // Reconciliar sub-calificaciones preservando sus syncId existentes
+                    val existingSubGrades = subGradeDao.getRawSubGradesFromGradeId(gradeDetailModel.id)
+                    val existingById = existingSubGrades.associateBy { it.id }
+                    val keptIds = mutableSetOf<Int>()
+
+                    val toInsert = gradeDetailModel.subgrades.mapNotNull { subGrade ->
+                        val existing = existingById[subGrade.id]
+                        if (existing != null && subGrade.id > 0) {
+                            keptIds.add(existing.id)
+                            val newPct = subGrade.gradeValue.getGradePercentage()
+                            if (existing.title != subGrade.title || existing.gradePercentage != newPct) {
+                                subGradeDao.updateSubGradeById(existing.id, subGrade.title, newPct, now)
+                                syncChangeRecorder.record(SyncEntityType.SUB_GRADE, existing.syncId, SyncOperation.UPDATE, now, subGrade.title)
+                            }
+                            null
+                        } else {
+                            subGrade.copy(gradeId = gradeDetailModel.id, id = 0).toSubGradeEntity()
+                                .copy(syncId = UUID.randomUUID().toString(), updatedAt = now)
                         }
-                        subGradeDao.insertSubGrades(subGradeEntities)
+                    }
+
+                    existingSubGrades.filter { it.id !in keptIds }.forEach { removed ->
+                        subGradeDao.deleteSubGradeFromId(removed.id)
+                        syncChangeRecorder.record(SyncEntityType.SUB_GRADE, removed.syncId, SyncOperation.DELETE, now, removed.title)
+                    }
+
+                    if (toInsert.isNotEmpty()) {
+                        subGradeDao.insertSubGrades(toInsert)
+                        toInsert.forEach { sg ->
+                            syncChangeRecorder.record(SyncEntityType.SUB_GRADE, sg.syncId, SyncOperation.CREATE, now, sg.title)
+                        }
                     }
                 }
-                updated
+                ok
             }
+            if (updated) syncChangeRecorder.notifyLocalDataChanged()
+            updated
         }
 
     override suspend fun updateGrades(grades: List<GradeModel>): Int = withContext(Dispatchers.IO) {
         if (grades.isEmpty()) return@withContext 0
-        transactionRunner.runInTransaction {
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
             var updatedCount = 0
             grades.forEach { gradeModel ->
                 val result = gradeDao.updateGradeById(
@@ -448,12 +749,20 @@ class LocalStorageRepositoryImpl @Inject constructor(
                     gradeModel.title,
                     gradeModel.description,
                     gradeModel.gradeValue.getGradePercentage(),
-                    gradeModel.weight.getPercentage()
+                    gradeModel.weight.getPercentage(),
+                    now,
                 )
-                if (result == 1) updatedCount++
+                if (result == 1) {
+                    updatedCount++
+                    gradeDao.getSyncIdById(gradeModel.id)?.let { syncId ->
+                        syncChangeRecorder.record(SyncEntityType.GRADE, syncId, SyncOperation.UPDATE, now, gradeModel.title)
+                    }
+                }
             }
             updatedCount
         }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun getSubGradesFromGrade(gradeId: Int): List<SubGradeModel> = withContext(Dispatchers.IO) {
@@ -464,22 +773,57 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveSubGrade(subGradeModel: SubGradeModel): Long = withContext(Dispatchers.IO) {
-        subGradeDao.insertSubGrade(subGradeModel.toSubGradeEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = subGradeDao.insertSubGrade(subGradeModel.toSubGradeEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.SUB_GRADE, syncId, SyncOperation.CREATE, now, subGradeModel.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun deleteAllSubGrades(): Int = withContext(Dispatchers.IO) {
-        transactionRunner.runInTransaction {
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getAllSyncIds()
             subGradeDao.resetIncrementalSubGrade()
-            subGradeDao.deleteAllSubGrades()
+            val deleted = subGradeDao.deleteAllSubGrades()
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
         }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteAllSubGradesFromGrade(gradeId: Int): Int = withContext(Dispatchers.IO) {
-        subGradeDao.deleteAllSubGradesFromGradeId(gradeId)
+        val now = System.currentTimeMillis()
+        val count = transactionRunner.runInTransaction {
+            val subGradeSyncIds = subGradeDao.getSyncIdsFromGradeId(gradeId)
+            val deleted = subGradeDao.deleteAllSubGradesFromGradeId(gradeId)
+            if (deleted > 0) {
+                subGradeSyncIds.forEach { syncChangeRecorder.record(SyncEntityType.SUB_GRADE, it, SyncOperation.DELETE, now) }
+            }
+            deleted
+        }
+        if (count > 0) syncChangeRecorder.notifyLocalDataChanged()
+        count
     }
 
     override suspend fun deleteSubGradeById(subGradeId: Int): Boolean = withContext(Dispatchers.IO) {
-        subGradeDao.deleteSubGradeFromId(subGradeId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val syncId = subGradeDao.getSyncIdById(subGradeId)
+            val ok = subGradeDao.deleteSubGradeFromId(subGradeId) == 1
+            if (ok && syncId != null) {
+                syncChangeRecorder.record(SyncEntityType.SUB_GRADE, syncId, SyncOperation.DELETE, now)
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 
     override suspend fun getSubGradeById(subGradeId: Int): SubGradeModel? = withContext(Dispatchers.IO) {
@@ -491,11 +835,20 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateSubGrade(subGradeModel: SubGradeModel): Boolean = withContext(Dispatchers.IO) {
-        subGradeDao.updateSubGradeById(
+        val now = System.currentTimeMillis()
+        val updated = subGradeDao.updateSubGradeById(
             subGradeModel.id,
             subGradeModel.title,
             subGradeModel.gradeValue.getGradePercentage(),
+            now,
         ) == 1
+        if (updated) {
+            subGradeDao.getSyncIdById(subGradeModel.id)?.let { syncId ->
+                syncChangeRecorder.record(SyncEntityType.SUB_GRADE, syncId, SyncOperation.UPDATE, now, subGradeModel.title)
+            }
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun getAllThemePalettes(): List<AppColorPalette> = withContext(Dispatchers.IO) {
@@ -515,14 +868,38 @@ class LocalStorageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveThemePalette(palette: AppColorPalette): Long = withContext(Dispatchers.IO) {
-        themePaletteDao.insertThemePalette(palette.toEntity())
+        val now = System.currentTimeMillis()
+        val syncId = UUID.randomUUID().toString()
+        val id = themePaletteDao.insertThemePalette(palette.toEntity().copy(syncId = syncId, updatedAt = now))
+        if (id != -1L) {
+            syncChangeRecorder.record(SyncEntityType.THEME_PALETTE, syncId, SyncOperation.CREATE, now, palette.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        id
     }
 
     override suspend fun updateThemePalette(palette: AppColorPalette): Boolean = withContext(Dispatchers.IO) {
-        themePaletteDao.updateThemePalette(palette.toEntity()) == 1
+        val now = System.currentTimeMillis()
+        val existingSyncId = themePaletteDao.getSyncIdById(palette.id) ?: UUID.randomUUID().toString()
+        val updated = themePaletteDao.updateThemePalette(palette.toEntity().copy(syncId = existingSyncId, updatedAt = now)) == 1
+        if (updated) {
+            syncChangeRecorder.record(SyncEntityType.THEME_PALETTE, existingSyncId, SyncOperation.UPDATE, now, palette.title)
+            syncChangeRecorder.notifyLocalDataChanged()
+        }
+        updated
     }
 
     override suspend fun deleteThemePaletteById(paletteId: Int): Boolean = withContext(Dispatchers.IO) {
-        themePaletteDao.deleteThemePaletteById(paletteId) == 1
+        val now = System.currentTimeMillis()
+        val deleted = transactionRunner.runInTransaction {
+            val syncId = themePaletteDao.getSyncIdById(paletteId)
+            val ok = themePaletteDao.deleteThemePaletteById(paletteId) == 1
+            if (ok && syncId != null) {
+                syncChangeRecorder.record(SyncEntityType.THEME_PALETTE, syncId, SyncOperation.DELETE, now)
+            }
+            ok
+        }
+        if (deleted) syncChangeRecorder.notifyLocalDataChanged()
+        deleted
     }
 }

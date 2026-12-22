@@ -31,8 +31,26 @@ interface SubGradeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSubGrades(subGrades: List<SubGradeEntity>): List<Long>
 
-    @Query("UPDATE sub_grade SET title = :title, grade_percentage = :gradePercentage WHERE id = :subGradeId")
-    suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?): Int
+    @Query("SELECT * FROM sub_grade WHERE grade_id = :gradeId ORDER BY id ASC")
+    suspend fun getRawSubGradesFromGradeId(gradeId: Int): List<SubGradeEntity>
+
+    @Query("SELECT sync_id FROM sub_grade WHERE id = :subGradeId")
+    suspend fun getSyncIdById(subGradeId: Int): String?
+
+    @Query("SELECT sync_id FROM sub_grade WHERE grade_id = :gradeId")
+    suspend fun getSyncIdsFromGradeId(gradeId: Int): List<String>
+
+    @Query("SELECT sg.sync_id FROM sub_grade sg INNER JOIN grade g ON g.id = sg.grade_id WHERE g.course_id = :courseId")
+    suspend fun getSyncIdsFromCourseId(courseId: Int): List<String>
+
+    @Query("SELECT sg.sync_id FROM sub_grade sg INNER JOIN grade g ON g.id = sg.grade_id INNER JOIN course c ON c.id = g.course_id WHERE ((:semesterId IS NULL AND c.semester_id IS NULL) OR c.semester_id = :semesterId)")
+    suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String>
+
+    @Query("SELECT sync_id FROM sub_grade")
+    suspend fun getAllSyncIds(): List<String>
+
+    @Query("UPDATE sub_grade SET title = :title, grade_percentage = :gradePercentage, updated_at = :updatedAt WHERE id = :subGradeId")
+    suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?, updatedAt: Long = System.currentTimeMillis()): Int
 
     @Query("DELETE FROM sub_grade WHERE grade_id = :gradeId")
     suspend fun deleteAllSubGradesFromGradeId(gradeId: Int): Int

@@ -1,8 +1,19 @@
 package com.app.grader.domain.backup
 
 import com.app.grader.domain.model.backup.AppBackupData
+import com.app.grader.domain.model.backup.BackupCourse
+import com.app.grader.domain.model.backup.BackupGrade
+import com.app.grader.domain.model.backup.BackupSemester
+import com.app.grader.domain.model.backup.BackupSubGrade
+import com.app.grader.domain.model.backup.BackupThemePalette
+import com.app.grader.domain.model.backup.BackupTombstone
+import com.app.grader.domain.model.backup.BackupTypeGrade
+import com.app.grader.domain.model.backup.ExternalChangesFile
+import com.app.grader.domain.model.backup.SyncEntityType
+import com.app.grader.domain.model.backup.SyncHistoryData
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 object BackupJsonCodec {
     val json: Json = Json {
@@ -13,7 +24,8 @@ object BackupJsonCodec {
     }
 
     fun encode(data: AppBackupData): String {
-        return json.encodeToString(AppBackupData.serializer(), data)
+        val normalized = normalize(data)
+        return json.encodeToString(AppBackupData.serializer(), normalized)
     }
 
     fun decode(rawJson: String): Result<AppBackupData> {
@@ -22,7 +34,15 @@ object BackupJsonCodec {
         }
         return try {
             val parsed = json.decodeFromString(AppBackupData.serializer(), rawJson)
-            validate(parsed).map { parsed }
+            if (parsed.schemaVersion != AppBackupData.CURRENT_SCHEMA_VERSION) {
+                return Result.failure(
+                    IllegalArgumentException(
+                        "Unsupported backup schema version ${parsed.schemaVersion}. Expected version ${AppBackupData.CURRENT_SCHEMA_VERSION}"
+                    )
+                )
+            }
+            val normalized = normalize(parsed)
+            validate(normalized).map { normalized }
         } catch (e: SerializationException) {
             Result.failure(IllegalArgumentException("Invalid backup JSON format: ${e.message}", e))
         } catch (e: IllegalArgumentException) {
@@ -30,16 +50,149 @@ object BackupJsonCodec {
         }
     }
 
-    fun validate(data: AppBackupData): Result<Unit> {
-        if (data.schemaVersion < 1) {
-            return Result.failure(
-                IllegalArgumentException("Unsupported backup schema version: ${data.schemaVersion}")
+    fun encodeHistory(data: SyncHistoryData): String =
+        json.encodeToString(SyncHistoryData.serializer(), data)
+
+    fun decodeHistory(rawJson: String): Result<SyncHistoryData> {
+        if (rawJson.isBlank()) {
+            return Result.success(SyncHistoryData())
+        }
+        return try {
+            Result.success(json.decodeFromString(SyncHistoryData.serializer(), rawJson))
+        } catch (e: SerializationException) {
+            Result.failure(IllegalArgumentException("Invalid sync history JSON format: ${e.message}", e))
+        }
+    }
+
+    fun encodeExternalChanges(data: ExternalChangesFile): String =
+        json.encodeToString(ExternalChangesFile.serializer(), data)
+
+    fun decodeExternalChanges(rawJson: String): Result<ExternalChangesFile> {
+        if (rawJson.isBlank()) {
+            return Result.success(ExternalChangesFile())
+        }
+        return try {
+            Result.success(json.decodeFromString(ExternalChangesFile.serializer(), rawJson))
+        } catch (e: SerializationException) {
+            Result.failure(IllegalArgumentException("Invalid external changes JSON format: ${e.message}", e))
+        }
+    }
+
+    /**
+     * Normaliza campos opcionales omitidos por apps externas en backups `schemaVersion = 2`.
+     * - Asigna `syncId` deterministas para registros del sistema (`system:<tipo>:<id>`).
+     * - Asigna UUID determinista por contenido si una app externa agregó un registro sin `syncId`.
+     * - Enlaza referencias padre (`semesterSyncId`, `typeGradeSyncId`, `courseSyncId`, `gradeSyncId`).
+     */
+    fun normalize(data: AppBackupData): AppBackupData {
+        val defaultTimestamp = data.exportedAtEpochMillis.takeIf { it > 0L } ?: 0L
+
+        val typeGrades = data.typeGrades.map { item ->
+            val syncId = item.syncId.ifBlank {
+                if (item.isFromSystem && item.id > 0) "system:type_grade:${item.id}"
+                else deterministicSyncId("type_grade", item.title, item.max.toString())
+            }
+            item.copy(syncId = syncId)
+        }
+        val typeGradeSyncById = typeGrades.associateBy({ it.id }, { it.syncId })
+        val fallbackTypeGradeSyncId = typeGradeSyncById[3] ?: typeGrades.firstOrNull()?.syncId ?: "system:type_grade:3"
+
+        val themePalettes = data.themePalettes.map { item ->
+            val syncId = item.syncId.ifBlank {
+                if (item.isFromSystem && item.id > 0) "system:theme_palette:${item.id}"
+                else deterministicSyncId("theme_palette", item.title, item.isDark.toString())
+            }
+            item.copy(syncId = syncId)
+        }
+        val themePaletteSyncById = themePalettes.associateBy({ it.id }, { it.syncId })
+
+        val semesters = data.semesters.map { item ->
+            val syncId = item.syncId.ifBlank { deterministicSyncId("semester", item.title) }
+            item.copy(syncId = syncId)
+        }
+        val semesterSyncById = semesters.associateBy({ it.id }, { it.syncId })
+
+        val courses = data.courses.map { item ->
+            val syncId = item.syncId.ifBlank {
+                deterministicSyncId("course", item.title, item.uc.toString(), item.semesterSyncId ?: item.semesterId?.toString().orEmpty())
+            }
+            val resolvedSemesterSyncId = item.semesterSyncId?.takeIf { it.isNotBlank() }
+                ?: item.semesterId?.let { semesterSyncById[it] }
+            val resolvedTypeGradeSyncId = item.typeGradeSyncId.ifBlank {
+                typeGradeSyncById[item.typeGradeId] ?: fallbackTypeGradeSyncId
+            }
+            item.copy(
+                syncId = syncId,
+                semesterSyncId = resolvedSemesterSyncId,
+                typeGradeSyncId = resolvedTypeGradeSyncId,
             )
         }
-        if (data.schemaVersion > AppBackupData.CURRENT_SCHEMA_VERSION) {
+        val courseSyncById = courses.associateBy({ it.id }, { it.syncId })
+
+        val grades = data.grades.map { item ->
+            val syncId = item.syncId.ifBlank {
+                deterministicSyncId("grade", item.courseSyncId.ifBlank { item.courseId.toString() }, item.title, item.weightingPercentage.toString())
+            }
+            val resolvedCourseSyncId = item.courseSyncId.ifBlank {
+                courseSyncById[item.courseId].orEmpty()
+            }
+            val createdAt = item.createdAtEpochMillis.takeIf { it > 0L }
+                ?: item.updatedAtEpochMillis.takeIf { it > 0L }
+                ?: defaultTimestamp
+            val updatedAt = item.updatedAtEpochMillis.takeIf { it > 0L } ?: createdAt
+            item.copy(
+                syncId = syncId,
+                courseSyncId = resolvedCourseSyncId,
+                createdAtEpochMillis = createdAt,
+                updatedAtEpochMillis = updatedAt,
+            )
+        }
+        val gradeSyncById = grades.associateBy({ it.id }, { it.syncId })
+
+        val subGrades = data.subGrades.map { item ->
+            val syncId = item.syncId.ifBlank {
+                deterministicSyncId("sub_grade", item.gradeSyncId.ifBlank { item.gradeId.toString() }, item.title)
+            }
+            val resolvedGradeSyncId = item.gradeSyncId.ifBlank {
+                gradeSyncById[item.gradeId].orEmpty()
+            }
+            item.copy(
+                syncId = syncId,
+                gradeSyncId = resolvedGradeSyncId,
+            )
+        }
+
+        val tombstones = data.tombstones.filter { it.entitySyncId.isNotBlank() }
+
+        val preferences = data.preferences.copy(
+            selectedThemePaletteSyncId = data.preferences.selectedThemePaletteSyncId.ifBlank {
+                themePaletteSyncById[data.preferences.selectedThemePaletteId]
+                    ?: "system:theme_palette:${data.preferences.selectedThemePaletteId}"
+            },
+            defaultTypeGradeSyncId = data.preferences.defaultTypeGradeSyncId.ifBlank {
+                typeGradeSyncById[data.preferences.defaultTypeGradeId]
+                    ?: fallbackTypeGradeSyncId
+            },
+        )
+
+        return data.copy(
+            schemaVersion = AppBackupData.CURRENT_SCHEMA_VERSION,
+            preferences = preferences,
+            typeGrades = typeGrades,
+            themePalettes = themePalettes,
+            semesters = semesters,
+            courses = courses,
+            grades = grades,
+            subGrades = subGrades,
+            tombstones = tombstones,
+        )
+    }
+
+    fun validate(data: AppBackupData): Result<Unit> {
+        if (data.schemaVersion != AppBackupData.CURRENT_SCHEMA_VERSION) {
             return Result.failure(
                 IllegalArgumentException(
-                    "Backup schema version ${data.schemaVersion} is newer than supported version ${AppBackupData.CURRENT_SCHEMA_VERSION}"
+                    "Unsupported backup schema version ${data.schemaVersion}. Expected version ${AppBackupData.CURRENT_SCHEMA_VERSION}"
                 )
             )
         }
@@ -53,30 +206,37 @@ object BackupJsonCodec {
                 IllegalArgumentException("Backup contains a grading scale with non-positive max value")
             )
         }
-        val semesterIds = data.semesters.map { it.id }.toSet()
-        if (data.courses.any { it.semesterId != null && it.semesterId !in semesterIds }) {
+
+        val normalized = normalize(data)
+        val semesterKeys = normalized.semesters.map { it.syncId }.toSet()
+        if (normalized.courses.any { it.semesterSyncId != null && it.semesterSyncId !in semesterKeys }) {
             return Result.failure(
                 IllegalArgumentException("Backup contains a course referencing a missing semester")
             )
         }
-        val typeGradeIds = data.typeGrades.map { it.id }.toSet()
-        if (data.typeGrades.isNotEmpty() && data.courses.any { it.typeGradeId !in typeGradeIds }) {
+        val typeGradeKeys = normalized.typeGrades.map { it.syncId }.toSet()
+        if (normalized.typeGrades.isNotEmpty() && normalized.courses.any { it.typeGradeSyncId !in typeGradeKeys }) {
             return Result.failure(
                 IllegalArgumentException("Backup contains a course referencing a missing grading scale")
             )
         }
-        val courseIds = data.courses.map { it.id }.toSet()
-        if (data.grades.any { it.courseId !in courseIds }) {
+        val courseKeys = normalized.courses.map { it.syncId }.toSet()
+        if (normalized.grades.any { it.courseSyncId !in courseKeys }) {
             return Result.failure(
                 IllegalArgumentException("Backup contains a grade referencing a missing course")
             )
         }
-        val gradeIds = data.grades.map { it.id }.toSet()
-        if (data.subGrades.any { it.gradeId !in gradeIds }) {
+        val gradeKeys = normalized.grades.map { it.syncId }.toSet()
+        if (normalized.subGrades.any { it.gradeSyncId !in gradeKeys }) {
             return Result.failure(
                 IllegalArgumentException("Backup contains a sub-grade referencing a missing grade")
             )
         }
         return Result.success(Unit)
+    }
+
+    private fun deterministicSyncId(vararg parts: String): String {
+        val raw = parts.joinToString(separator = "|")
+        return "ext:${UUID.nameUUIDFromBytes(raw.toByteArray(Charsets.UTF_8))}"
     }
 }

@@ -481,3 +481,80 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
         }
     }
 }
+
+/**
+ * Migración 12 → 13:
+ * Añade soporte de sincronización multidispositivo:
+ * - Columnas `sync_id` (UUID global único) y `updated_at` (epoch millis) en las 6 tablas.
+ * - Backfill determinista para `type_grade` y `theme_palette` del sistema.
+ * - Nueva tabla `sync_change_log` para el historial de cambios y tombstones.
+ */
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.beginTransaction()
+        try {
+            val tables = listOf("semester", "course", "grade", "sub_grade", "type_grade", "theme_palette")
+            tables.forEach { table ->
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `sync_id` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `updated_at` INTEGER NOT NULL DEFAULT 0")
+            }
+
+            // Backfill determinista para registros del sistema
+            db.execSQL(
+                "UPDATE `type_grade` SET `sync_id` = 'system:type_grade:' || `id` WHERE `is_from_system` = 1"
+            )
+            db.execSQL(
+                "UPDATE `theme_palette` SET `sync_id` = 'system:theme_palette:' || `id` WHERE `is_from_system` = 1"
+            )
+
+            // Backfill UUID v4 en SQLite para todos los registros de usuario sin sync_id
+            val uuidSql = """
+                lower(hex(randomblob(4))) || '-' ||
+                lower(hex(randomblob(2))) || '-4' ||
+                substr(lower(hex(randomblob(2))), 2) || '-' ||
+                substr('89ab', abs(random()) % 4 + 1, 1) ||
+                substr(lower(hex(randomblob(2))), 2) || '-' ||
+                lower(hex(randomblob(6)))
+            """.trimIndent()
+            tables.forEach { table ->
+                db.execSQL("UPDATE `$table` SET `sync_id` = ($uuidSql) WHERE `sync_id` = ''")
+            }
+
+            // Usar created_at como updated_at inicial para grade
+            db.execSQL("UPDATE `grade` SET `updated_at` = `created_at` WHERE `updated_at` = 0")
+
+            tables.forEach { table ->
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_${table}_sync_id` ON `$table` (`sync_id`)"
+                )
+            }
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_change_log` (
+                    `event_id` TEXT NOT NULL,
+                    `entity_type` TEXT NOT NULL,
+                    `entity_sync_id` TEXT NOT NULL,
+                    `operation` TEXT NOT NULL,
+                    `timestamp_epoch_millis` INTEGER NOT NULL,
+                    `source_id` TEXT NOT NULL,
+                    `summary` TEXT,
+                    PRIMARY KEY(`event_id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_change_log_entity_type_entity_sync_id_timestamp_epoch_millis` " +
+                    "ON `sync_change_log` (`entity_type`, `entity_sync_id`, `timestamp_epoch_millis`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_change_log_timestamp_epoch_millis` " +
+                    "ON `sync_change_log` (`timestamp_epoch_millis`)"
+            )
+
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+}

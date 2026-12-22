@@ -8,6 +8,8 @@ import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.types.ThemeType
 import com.app.grader.domain.types.TypeGrade
+import com.app.grader.infrastructure.sync.DriveSyncScheduler
+import com.app.grader.infrastructure.sync.SyncMetadataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,8 +41,19 @@ object AppConfig {
 }
 
 class SharedPreferencesAppConfigRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val syncMetadataStore: SyncMetadataStore?,
+    private val driveSyncScheduler: DriveSyncScheduler?,
 ) : AppConfigRepository {
+
+    constructor(context: Context) : this(context, null, null)
+
+    private fun markPreferencesChanged() {
+        syncMetadataStore?.setPreferencesUpdatedAt(System.currentTimeMillis())
+        if (syncMetadataStore?.isDriveConnected() == true && syncMetadataStore.isDriveSyncEnabled()) {
+            driveSyncScheduler?.scheduleDebouncedSync()
+        }
+    }
 
     private val sharedPreferences: SharedPreferences by lazy {
         context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
@@ -57,7 +70,10 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
 
     override fun setRoundFinalCourseAverage(enabled: Boolean) {
+        val changed = !sharedPreferences.contains(AppConfig.ROUND_AVERAGE_ENABLE) ||
+            sharedPreferences.getBoolean(AppConfig.ROUND_AVERAGE_ENABLE, false) != enabled
         sharedPreferences.edit { putBoolean(AppConfig.ROUND_AVERAGE_ENABLE, enabled) }
+        if (changed) markPreferencesChanged()
     }
 
     override fun isSoundEffectsEnabled(): Boolean {
@@ -65,7 +81,10 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
 
     override fun setSoundEffectsEnabled(enabled: Boolean) {
+        val changed = !sharedPreferences.contains(AppConfig.SOUND_EFFECTS_ENABLED) ||
+            sharedPreferences.getBoolean(AppConfig.SOUND_EFFECTS_ENABLED, true) != enabled
         sharedPreferences.edit { putBoolean(AppConfig.SOUND_EFFECTS_ENABLED, enabled) }
+        if (changed) markPreferencesChanged()
     }
 
     override fun getSelectedThemePaletteId(): Int {
@@ -81,8 +100,11 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
 
     override fun setSelectedThemePaletteId(paletteId: Int) {
+        val changed = !sharedPreferences.contains(AppConfig.SELECTED_THEME_PALETTE_ID) ||
+            sharedPreferences.getInt(AppConfig.SELECTED_THEME_PALETTE_ID, defaultSystemPaletteId()) != paletteId
         sharedPreferences.edit { putInt(AppConfig.SELECTED_THEME_PALETTE_ID, paletteId) }
         _selectedThemePaletteIdFlow.value = paletteId
+        if (changed) markPreferencesChanged()
     }
 
     private fun defaultSystemPaletteId(): Int {
@@ -138,7 +160,9 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
 
     override fun setLanguageTag(languageTag: String) {
+        val changed = (sharedPreferences.getString(AppConfig.LANGUAGE_TAG, "") ?: "") != languageTag
         sharedPreferences.edit { putString(AppConfig.LANGUAGE_TAG, languageTag) }
+        if (changed) markPreferencesChanged()
     }
 
     override fun getDefaultTypeGradeId(): Int {
@@ -149,7 +173,10 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     }
 
     override fun setDefaultTypeGradeId(id: Int) {
+        val changed = !sharedPreferences.contains(AppConfig.DEFAULT_TYPE_GRADE_ID) ||
+            sharedPreferences.getInt(AppConfig.DEFAULT_TYPE_GRADE_ID, 3) != id
         sharedPreferences.edit { putInt(AppConfig.DEFAULT_TYPE_GRADE_ID, id) }
+        if (changed) markPreferencesChanged()
     }
 
     @Deprecated("Use getDefaultTypeGradeId() for course defaults. Deprecated in version 2.0.2")

@@ -42,8 +42,20 @@ interface GradeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGrade(grades: GradeEntity): Long
 
-    @Query("UPDATE grade SET title = :title, description = :description, grade_percentage = :gradePercentage, weighting_percentage = :weightingPercentage WHERE id = :gradeId")
-    suspend fun updateGradeById(gradeId: Int, title: String, description: String, gradePercentage: Double?, weightingPercentage: Double): Int
+    @Query("SELECT sync_id FROM grade WHERE id = :gradeId")
+    suspend fun getSyncIdById(gradeId: Int): String?
+
+    @Query("SELECT sync_id FROM grade WHERE course_id = :courseId")
+    suspend fun getSyncIdsFromCourseId(courseId: Int): List<String>
+
+    @Query("SELECT g.sync_id FROM grade g INNER JOIN course c ON c.id = g.course_id WHERE ((:semesterId IS NULL AND c.semester_id IS NULL) OR c.semester_id = :semesterId)")
+    suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String>
+
+    @Query("SELECT sync_id FROM grade")
+    suspend fun getAllSyncIds(): List<String>
+
+    @Query("UPDATE grade SET title = :title, description = :description, grade_percentage = :gradePercentage, weighting_percentage = :weightingPercentage, updated_at = :updatedAt WHERE id = :gradeId")
+    suspend fun updateGradeById(gradeId: Int, title: String, description: String, gradePercentage: Double?, weightingPercentage: Double, updatedAt: Long = System.currentTimeMillis()): Int
 
     @Query("DELETE FROM grade WHERE course_id = :courseId")
     suspend fun deleteAllGradesFromCourseId(courseId: Int): Int

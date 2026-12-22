@@ -35,6 +35,23 @@ class DriveSyncScheduler @Inject constructor(
         )
     }
 
+    /**
+     * Programa una sincronización con debounce (5s) tras cambios locales.
+     * Agrupa ediciones rápidas y espera conectividad de red si el dispositivo está offline.
+     */
+    fun scheduleDebouncedSync() {
+        val request = OneTimeWorkRequestBuilder<DriveSyncWorker>()
+            .setConstraints(networkConstraints)
+            .setInitialDelay(DEBOUNCE_DELAY_SECONDS, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            DriveSyncWorker.UNIQUE_DEBOUNCED_WORK_NAME,
+            ExistingWorkPolicy.REPLACE,
+            request,
+        )
+    }
+
     fun cancelPeriodicSync() {
         WorkManager.getInstance(context).cancelUniqueWork(DriveSyncWorker.UNIQUE_PERIODIC_WORK_NAME)
     }
@@ -43,6 +60,7 @@ class DriveSyncScheduler @Inject constructor(
         val manager = WorkManager.getInstance(context)
         manager.cancelUniqueWork(DriveSyncWorker.UNIQUE_PERIODIC_WORK_NAME)
         manager.cancelUniqueWork(DriveSyncWorker.UNIQUE_IMMEDIATE_WORK_NAME)
+        manager.cancelUniqueWork(DriveSyncWorker.UNIQUE_DEBOUNCED_WORK_NAME)
     }
 
     private fun hasInternetConnection(): Boolean {
@@ -52,5 +70,9 @@ class DriveSyncScheduler @Inject constructor(
         val capabilities = manager.getNetworkCapabilities(network) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    companion object {
+        private const val DEBOUNCE_DELAY_SECONDS = 5L
     }
 }

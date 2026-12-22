@@ -10,8 +10,10 @@ import com.app.grader.infrastructure.appConfig.SharedPreferencesAppConfigReposit
 import com.app.grader.infrastructure.backup.BackupRepositoryImpl
 import com.app.grader.infrastructure.database.repository.LocalStorageRepositoryImpl
 import com.app.grader.infrastructure.playStore.PlayStoreDistributionRepositoryImp
+import com.app.grader.infrastructure.sync.DefaultSyncChangeRecorder
 import com.app.grader.infrastructure.sync.DriveSyncRepositoryImpl
 import com.app.grader.infrastructure.sync.GoogleDriveAuthProvider
+import com.app.grader.infrastructure.sync.SyncChangeRecorder
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -56,4 +58,10 @@ abstract class RepositoryModule {
     abstract fun bindDriveSyncRepository(
         driveSyncRepositoryImpl: DriveSyncRepositoryImpl
     ): DriveSyncRepository
+
+    @Singleton
+    @Binds
+    abstract fun bindSyncChangeRecorder(
+        defaultSyncChangeRecorder: DefaultSyncChangeRecorder
+    ): SyncChangeRecorder
 }

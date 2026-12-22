@@ -36,7 +36,9 @@ internal class FakeSemesterDao : SemesterDao {
     override suspend fun getAllSemestersWithSummary(): List<SemesterSummaryRow> = emptyList()
     override suspend fun insertSemester(semester: SemesterEntity): Long = 0L
     override suspend fun replaceSemesters(semesters: List<SemesterEntity>): List<Long> = semesters.map { 0L }
-    override suspend fun updateSemesterById(semesterId: Int, title: String): Int = 0
+    override suspend fun updateSemesterById(semesterId: Int, title: String, updatedAt: Long): Int = 0
+    override suspend fun getSyncIdById(semesterId: Int): String? = null
+    override suspend fun getAllSyncIds(): List<String> = emptyList()
     override suspend fun deleteAllSemesters(): Int = 0
     override suspend fun deleteSemesterById(semesterId: Int): Int = 0
     override suspend fun resetIncrementalSemester() = Unit
@@ -78,11 +80,16 @@ internal class FakeCourseDao : CourseDao {
             ?: error("No fake CourseStatistics configured for courseId=$courseId")
     }
 
+    override suspend fun getAllRawCourses(): List<CourseEntity> = emptyList()
+    override suspend fun getSyncIdById(courseId: Int): String? = null
+    override suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String> = emptyList()
+    override suspend fun getSyncIdsByTypeGradeId(typeGradeId: Int): List<String> = emptyList()
+    override suspend fun getAllSyncIds(): List<String> = emptyList()
     override suspend fun insertCourse(course: CourseEntity): Long = 0L
     override suspend fun replaceCourses(courses: List<CourseEntity>): List<Long> = courses.map { 0L }
-    override suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int): Int = 0
-    override suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int = 0
-    override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int = 0
+    override suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int, updatedAt: Long): Int = 0
+    override suspend fun updateTypeGradeForAllCourses(typeGradeId: Int, updatedAt: Long): Int = 0
+    override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int, updatedAt: Long): Int = 0
     override suspend fun deleteAllCourses(): Int = 0
     override suspend fun deleteAllCoursesFromSemesterId(semesterId: Int?): Int = 0
     override suspend fun resetIncrementalCourse() = Unit
@@ -118,12 +125,18 @@ internal class FakeGradeDao : GradeDao {
         return nextInsertId
     }
 
+    override suspend fun getSyncIdById(gradeId: Int): String? = null
+    override suspend fun getSyncIdsFromCourseId(courseId: Int): List<String> = emptyList()
+    override suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String> = emptyList()
+    override suspend fun getAllSyncIds(): List<String> = emptyList()
+
     override suspend fun updateGradeById(
         gradeId: Int,
         title: String,
         description: String,
         gradePercentage: Double?,
         weightingPercentage: Double,
+        updatedAt: Long,
     ): Int {
         updatedGrades.add(UpdatedGradeCall(gradeId, title, description, gradePercentage, weightingPercentage))
         return updateResult
@@ -144,7 +157,13 @@ internal class FakeSubGradeDao : SubGradeDao {
     override suspend fun replaceSubGrades(subGrades: List<SubGradeEntity>): List<Long> = subGrades.map { 0L }
     override suspend fun insertSubGrade(subGrade: SubGradeEntity): Long = 0L
     override suspend fun insertSubGrades(subGrades: List<SubGradeEntity>): List<Long> = subGrades.map { 0L }
-    override suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?): Int = 0
+    override suspend fun getRawSubGradesFromGradeId(gradeId: Int): List<SubGradeEntity> = emptyList()
+    override suspend fun getSyncIdById(subGradeId: Int): String? = null
+    override suspend fun getSyncIdsFromGradeId(gradeId: Int): List<String> = emptyList()
+    override suspend fun getSyncIdsFromCourseId(courseId: Int): List<String> = emptyList()
+    override suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String> = emptyList()
+    override suspend fun getAllSyncIds(): List<String> = emptyList()
+    override suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?, updatedAt: Long): Int = 0
     override suspend fun deleteAllSubGradesFromGradeId(gradeId: Int): Int = 0
     override suspend fun deleteAllSubGrades(): Int = 0
     override suspend fun deleteSubGradeFromId(subGradeId: Int): Int = 0
@@ -162,6 +181,8 @@ internal class FakeTypeGradeDao : TypeGradeDao {
     override suspend fun insertTypeGrade(typeGrade: TypeGradeEntity): Long = 0L
     override suspend fun replaceTypeGrades(typeGrades: List<TypeGradeEntity>): List<Long> = typeGrades.map { 0L }
     override suspend fun deleteAllTypeGrades(): Int = 0
+    override suspend fun getSyncIdById(typeGradeId: Int): String? = null
+    override suspend fun getAllSyncIds(): List<String> = emptyList()
     override suspend fun updateTypeGradeById(
         typeGradeId: Int,
         title: String,
@@ -170,10 +191,11 @@ internal class FakeTypeGradeDao : TypeGradeDao {
         isFromSystem: Boolean,
         isDirectPercentage: Boolean,
         active: Boolean,
+        updatedAt: Long,
     ): Int = 0
 
-    override suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean): Int = 0
-    override suspend fun updateMinToPassById(typeGradeId: Int, minToPass: Double?): Int = 0
+    override suspend fun updateTypeGradeConfigurationForAll(isDirectPercentage: Boolean, updatedAt: Long): Int = 0
+    override suspend fun updateMinToPassById(typeGradeId: Int, minToPass: Double?, updatedAt: Long): Int = 0
     override suspend fun deleteTypeGradeFromId(typeGradeId: Int): Int = 0
 }
 
@@ -204,6 +226,7 @@ internal class FakeThemePaletteDao : ThemePaletteDao {
         palettes[index] = entity
         return 1
     }
+    override suspend fun getSyncIdById(id: Int): String? = palettes.firstOrNull { it.id == id }?.syncId
     override suspend fun deleteThemePaletteById(id: Int): Int {
         return if (palettes.removeAll { it.id == id }) 1 else 0
     }

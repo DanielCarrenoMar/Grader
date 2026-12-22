@@ -4,8 +4,11 @@ import kotlinx.serialization.Serializable
 
 /**
  * Contrato JSON versionado compartido entre:
- * - Exportación / importación local (Tarea 11).
- * - Sincronización automática y backups semanales en Google Drive (Tarea 2).
+ * - Exportación / importación local.
+ * - Sincronización automática multidispositivo y backups semanales en Google Drive.
+ *
+ * `schemaVersion = 2` usa `syncId` (UUID global) como clave canónica para evitar
+ * colisiones de IDs autoincrementales entre dispositivos y apps externas.
  */
 @Serializable
 data class AppBackupData(
@@ -22,7 +25,7 @@ data class AppBackupData(
     val tombstones: List<BackupTombstone> = emptyList(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA_VERSION = 1
+        const val CURRENT_SCHEMA_VERSION = 2
         const val MIME_TYPE_JSON = "application/json"
     }
 }
@@ -30,16 +33,19 @@ data class AppBackupData(
 @Serializable
 data class BackupPreferences(
     val selectedThemePaletteId: Int = 1,
+    val selectedThemePaletteSyncId: String = "",
     val languageTag: String = "",
     val roundFinalCourseAverage: Boolean = false,
     val soundEffectsEnabled: Boolean = true,
     val defaultTypeGradeId: Int = 3,
+    val defaultTypeGradeSyncId: String = "",
     val updatedAtEpochMillis: Long = 0L,
 )
 
 @Serializable
 data class BackupTypeGrade(
-    val id: Int,
+    val id: Int = 0,
+    val syncId: String = "",
     val title: String,
     val max: Int,
     val minToPass: Double? = null,
@@ -51,7 +57,8 @@ data class BackupTypeGrade(
 
 @Serializable
 data class BackupThemePalette(
-    val id: Int,
+    val id: Int = 0,
+    val syncId: String = "",
     val title: String,
     val isDark: Boolean,
     val isFromSystem: Boolean,
@@ -71,16 +78,20 @@ data class BackupThemePalette(
 
 @Serializable
 data class BackupSemester(
-    val id: Int,
+    val id: Int = 0,
+    val syncId: String = "",
     val title: String,
     val updatedAtEpochMillis: Long = 0L,
 )
 
 @Serializable
 data class BackupCourse(
-    val id: Int,
+    val id: Int = 0,
+    val syncId: String = "",
     val semesterId: Int? = null,
-    val typeGradeId: Int,
+    val semesterSyncId: String? = null,
+    val typeGradeId: Int = 3,
+    val typeGradeSyncId: String = "",
     val title: String,
     val uc: Int,
     val updatedAtEpochMillis: Long = 0L,
@@ -88,20 +99,24 @@ data class BackupCourse(
 
 @Serializable
 data class BackupGrade(
-    val id: Int,
-    val courseId: Int,
+    val id: Int = 0,
+    val syncId: String = "",
+    val courseId: Int = 0,
+    val courseSyncId: String = "",
     val title: String,
-    val description: String,
+    val description: String = "",
     val gradePercentage: Double? = null,
     val weightingPercentage: Double,
-    val createdAtEpochMillis: Long,
+    val createdAtEpochMillis: Long = 0L,
     val updatedAtEpochMillis: Long = 0L,
 )
 
 @Serializable
 data class BackupSubGrade(
-    val id: Int,
-    val gradeId: Int,
+    val id: Int = 0,
+    val syncId: String = "",
+    val gradeId: Int = 0,
+    val gradeSyncId: String = "",
     val title: String,
     val gradePercentage: Double? = null,
     val updatedAtEpochMillis: Long = 0L,
@@ -110,7 +125,8 @@ data class BackupSubGrade(
 @Serializable
 data class BackupTombstone(
     val entityType: SyncEntityType,
-    val entityId: Int,
+    val entityId: Int = 0,
+    val entitySyncId: String = "",
     val deletedAtEpochMillis: Long,
 )
 
@@ -122,6 +138,43 @@ enum class SyncEntityType {
     SUB_GRADE,
     TYPE_GRADE,
     THEME_PALETTE,
+    PREFERENCES,
+}
+
+@Serializable
+enum class SyncOperation {
+    CREATE,
+    UPDATE,
+    DELETE,
+}
+
+@Serializable
+data class SyncChangeEvent(
+    val eventId: String,
+    val entityType: SyncEntityType,
+    val entitySyncId: String,
+    val operation: SyncOperation,
+    val timestampEpochMillis: Long,
+    val sourceId: String,
+    val summary: String? = null,
+)
+
+/**
+ * Contenido del archivo `Grader/data/sync_history.json` en Google Drive.
+ * Conserva el historial de cambios (CREATE/UPDATE/DELETE) y tombstones compactados.
+ */
+@Serializable
+data class SyncHistoryData(
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    val updatedAtEpochMillis: Long = 0L,
+    val events: List<SyncChangeEvent> = emptyList(),
+    val tombstones: List<BackupTombstone> = emptyList(),
+) {
+    companion object {
+        const val CURRENT_SCHEMA_VERSION = 1
+        const val MAX_EVENTS = 1000
+        const val RETENTION_MS = 90L * 24L * 60L * 60L * 1000L
+    }
 }
 
 data class BackupImportSummary(

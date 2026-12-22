@@ -49,6 +49,7 @@ class DriveSyncWorker(
     companion object {
         const val UNIQUE_PERIODIC_WORK_NAME = "grader_drive_periodic_sync"
         const val UNIQUE_IMMEDIATE_WORK_NAME = "grader_drive_immediate_sync"
+        const val UNIQUE_DEBOUNCED_WORK_NAME = "grader_drive_debounced_sync"
         private const val MAX_RETRIES = 3
     }
 }

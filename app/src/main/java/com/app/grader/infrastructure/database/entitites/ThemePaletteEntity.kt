@@ -2,10 +2,15 @@ package com.app.grader.infrastructure.database.entitites
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.app.grader.domain.model.AppColorPalette
+import java.util.UUID
 
-@Entity(tableName = "theme_palette")
+@Entity(
+    tableName = "theme_palette",
+    indices = [Index(value = ["sync_id"], unique = true)],
+)
 data class ThemePaletteEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id") val id: Int = 0,
@@ -23,6 +28,8 @@ data class ThemePaletteEntity(
     @ColumnInfo(name = "inverse_surface_color") val inverseSurfaceColor: Long,
     @ColumnInfo(name = "on_background_color") val onBackgroundColor: Long,
     @ColumnInfo(name = "on_surface_color") val onSurfaceColor: Long,
+    @ColumnInfo(name = "sync_id") val syncId: String = UUID.randomUUID().toString(),
+    @ColumnInfo(name = "updated_at") val updatedAt: Long = 0L,
 )
 
 fun ThemePaletteEntity.toModel(): AppColorPalette = AppColorPalette(

@@ -14,56 +14,80 @@ import org.junit.Test
 
 class BackupJsonCodecTest {
 
-    private fun sampleBackup(): AppBackupData = AppBackupData(
-        schemaVersion = AppBackupData.CURRENT_SCHEMA_VERSION,
-        exportedAtEpochMillis = 1_760_000_000_000L,
-        appVersion = "2.2.0",
-        preferences = BackupPreferences(
-            selectedThemePaletteId = 2,
-            languageTag = "es",
-            roundFinalCourseAverage = true,
-            soundEffectsEnabled = false,
-            defaultTypeGradeId = 3,
-            updatedAtEpochMillis = 1_760_000_000_000L,
-        ),
-        typeGrades = listOf(
-            BackupTypeGrade(id = 3, title = "0-20", max = 20, minToPass = 10.0, isFromSystem = true)
-        ),
-        themePalettes = listOf(
-            BackupThemePalette(
-                id = 2,
-                title = "Dark",
-                isDark = true,
-                isFromSystem = true,
-                primaryColor = 0xFF112233,
-                secondaryColor = 0xFF223344,
-                successColor = 0xFF00AA00,
-                warningColor = 0xFFFFAA00,
-                errorColor = 0xFFCC0000,
-                backgroundColor = 0xFF000000,
-                surfaceColor = 0xFF111111,
-                surfaceVariantColor = 0xFF222222,
-                inverseSurfaceColor = 0xFFEEEEEE,
-                onBackgroundColor = 0xFFFFFFFF,
-                onSurfaceColor = 0xFFFFFFFF,
-            )
-        ),
-        semesters = listOf(BackupSemester(id = 1, title = "2026-I")),
-        courses = listOf(BackupCourse(id = 10, semesterId = 1, typeGradeId = 3, title = "Cálculo", uc = 4)),
-        grades = listOf(
-            BackupGrade(
-                id = 100,
-                courseId = 10,
-                title = "Parcial 1",
-                description = "",
-                gradePercentage = 85.0,
-                weightingPercentage = 30.0,
-                createdAtEpochMillis = 1_759_000_000_000L,
-            )
-        ),
-        subGrades = listOf(
-            BackupSubGrade(id = 1000, gradeId = 100, title = "Parte A", gradePercentage = 90.0)
-        ),
+    private fun sampleBackup(): AppBackupData = BackupJsonCodec.normalize(
+        AppBackupData(
+            schemaVersion = AppBackupData.CURRENT_SCHEMA_VERSION,
+            exportedAtEpochMillis = 1_760_000_000_000L,
+            appVersion = "2.2.0",
+            preferences = BackupPreferences(
+                selectedThemePaletteId = 2,
+                languageTag = "es",
+                roundFinalCourseAverage = true,
+                soundEffectsEnabled = false,
+                defaultTypeGradeId = 3,
+                updatedAtEpochMillis = 1_760_000_000_000L,
+            ),
+            typeGrades = listOf(
+                BackupTypeGrade(id = 3, syncId = "system:type_grade:3", title = "0-20", max = 20, minToPass = 10.0, isFromSystem = true)
+            ),
+            themePalettes = listOf(
+                BackupThemePalette(
+                    id = 2,
+                    syncId = "system:theme_palette:2",
+                    title = "Dark",
+                    isDark = true,
+                    isFromSystem = true,
+                    primaryColor = 0xFF112233,
+                    secondaryColor = 0xFF223344,
+                    successColor = 0xFF00AA00,
+                    warningColor = 0xFFFFAA00,
+                    errorColor = 0xFFCC0000,
+                    backgroundColor = 0xFF000000,
+                    surfaceColor = 0xFF111111,
+                    surfaceVariantColor = 0xFF222222,
+                    inverseSurfaceColor = 0xFFEEEEEE,
+                    onBackgroundColor = 0xFFFFFFFF,
+                    onSurfaceColor = 0xFFFFFFFF,
+                )
+            ),
+            semesters = listOf(BackupSemester(id = 1, syncId = "sem-1", title = "2026-I")),
+            courses = listOf(
+                BackupCourse(
+                    id = 10,
+                    syncId = "course-10",
+                    semesterId = 1,
+                    semesterSyncId = "sem-1",
+                    typeGradeId = 3,
+                    typeGradeSyncId = "system:type_grade:3",
+                    title = "Cálculo",
+                    uc = 4,
+                )
+            ),
+            grades = listOf(
+                BackupGrade(
+                    id = 100,
+                    syncId = "grade-100",
+                    courseId = 10,
+                    courseSyncId = "course-10",
+                    title = "Parcial 1",
+                    description = "",
+                    gradePercentage = 85.0,
+                    weightingPercentage = 30.0,
+                    createdAtEpochMillis = 1_759_000_000_000L,
+                    updatedAtEpochMillis = 1_759_000_000_000L,
+                )
+            ),
+            subGrades = listOf(
+                BackupSubGrade(
+                    id = 1000,
+                    syncId = "sub-1000",
+                    gradeId = 100,
+                    gradeSyncId = "grade-100",
+                    title = "Parte A",
+                    gradePercentage = 90.0,
+                )
+            ),
+        )
     )
 
     @Test
@@ -77,6 +101,24 @@ class BackupJsonCodecTest {
     }
 
     @Test
+    fun decode_failsOnLegacySchemaVersion1() {
+        val legacyJson = """
+            {
+              "schemaVersion": 1,
+              "exportedAtEpochMillis": 1760000000000,
+              "typeGrades": [
+                { "id": 3, "title": "0-20", "max": 20, "isFromSystem": true }
+              ],
+              "semesters": [
+                { "id": 1, "title": "2026-I" }
+              ]
+            }
+        """.trimIndent()
+
+        assertTrue(BackupJsonCodec.decode(legacyJson).isFailure)
+    }
+
+    @Test
     fun decode_failsOnEmptyOrMalformedJson() {
         assertTrue(BackupJsonCodec.decode("").isFailure)
         assertTrue(BackupJsonCodec.decode("{invalid").isFailure)
@@ -85,14 +127,14 @@ class BackupJsonCodecTest {
     @Test
     fun decode_failsOnFutureSchemaVersion() {
         val future = sampleBackup().copy(schemaVersion = AppBackupData.CURRENT_SCHEMA_VERSION + 1)
-        val encoded = BackupJsonCodec.encode(future)
+        val encoded = BackupJsonCodec.json.encodeToString(AppBackupData.serializer(), future)
         assertTrue(BackupJsonCodec.decode(encoded).isFailure)
     }
 
     @Test
     fun validate_failsOnMissingCourseForGrade() {
         val broken = sampleBackup().copy(
-            grades = sampleBackup().grades.map { it.copy(courseId = 999) }
+            grades = sampleBackup().grades.map { it.copy(courseId = 999, courseSyncId = "missing") }
         )
         assertTrue(BackupJsonCodec.validate(broken).isFailure)
     }

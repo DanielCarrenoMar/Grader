@@ -12,6 +12,8 @@ object WeeklyBackupPolicy {
     const val BACKUP_FOLDER_NAME = "backup"
     const val ROOT_FOLDER_NAME = "Grader"
     const val SYNC_FILE_NAME = "grader_sync.json"
+    const val HISTORY_FILE_NAME = "sync_history.json"
+    const val EXTERNAL_CHANGES_FILE_NAME = "external_changes.json"
     const val BACKUP_FILE_PREFIX = "grader_backup_"
     const val BACKUP_FILE_SUFFIX = ".json"
     const val DEFAULT_RETENTION_WEEKS = 12

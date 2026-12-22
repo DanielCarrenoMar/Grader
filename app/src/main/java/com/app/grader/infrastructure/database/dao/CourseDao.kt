@@ -51,14 +51,29 @@ interface CourseDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCourse(course: CourseEntity): Long
 
-    @Query("UPDATE course SET title = :title, uc = :uc, type_grade_id = :typeGradeId WHERE id = :courseId")
-    suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int): Int
+    @Query("SELECT * FROM course ORDER BY id ASC")
+    suspend fun getAllRawCourses(): List<CourseEntity>
 
-    @Query("UPDATE course SET type_grade_id = :typeGradeId")
-    suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int
+    @Query("SELECT sync_id FROM course WHERE id = :courseId")
+    suspend fun getSyncIdById(courseId: Int): String?
 
-    @Query("UPDATE course SET type_grade_id = :newTypeGradeId WHERE type_grade_id = :oldTypeGradeId")
-    suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int
+    @Query("SELECT sync_id FROM course WHERE ((:semesterId IS NULL AND semester_id IS NULL) OR semester_id = :semesterId)")
+    suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String>
+
+    @Query("SELECT sync_id FROM course WHERE type_grade_id = :typeGradeId")
+    suspend fun getSyncIdsByTypeGradeId(typeGradeId: Int): List<String>
+
+    @Query("SELECT sync_id FROM course")
+    suspend fun getAllSyncIds(): List<String>
+
+    @Query("UPDATE course SET title = :title, uc = :uc, type_grade_id = :typeGradeId, updated_at = :updatedAt WHERE id = :courseId")
+    suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int, updatedAt: Long = System.currentTimeMillis()): Int
+
+    @Query("UPDATE course SET type_grade_id = :typeGradeId, updated_at = :updatedAt")
+    suspend fun updateTypeGradeForAllCourses(typeGradeId: Int, updatedAt: Long = System.currentTimeMillis()): Int
+
+    @Query("UPDATE course SET type_grade_id = :newTypeGradeId, updated_at = :updatedAt WHERE type_grade_id = :oldTypeGradeId")
+    suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int, updatedAt: Long = System.currentTimeMillis()): Int
 
     @Query("DELETE FROM course")
     suspend fun deleteAllCourses(): Int

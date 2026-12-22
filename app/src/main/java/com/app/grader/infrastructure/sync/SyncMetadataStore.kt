@@ -8,6 +8,7 @@ import com.app.grader.domain.model.backup.SyncEntityType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +47,14 @@ class SyncMetadataStore @Inject constructor(
     fun recordTombstone(entityType: SyncEntityType, entityId: Int, deletedAtEpochMillis: Long) {
         val current = getTombstones().toMutableList()
         current.removeAll { it.entityType == entityType && it.entityId == entityId }
-        current.add(BackupTombstone(entityType, entityId, deletedAtEpochMillis))
+        current.add(
+            BackupTombstone(
+                entityType = entityType,
+                entityId = entityId,
+                entitySyncId = "legacy:${entityType.name.lowercase()}:$entityId",
+                deletedAtEpochMillis = deletedAtEpochMillis,
+            )
+        )
         saveTombstones(current)
     }
 
@@ -116,6 +124,33 @@ class SyncMetadataStore @Inject constructor(
         prefs.edit { putString(KEY_LAST_BACKUP_WEEK_KEY, weekKey) }
     }
 
+    fun getOrCreateDeviceId(): String {
+        val existing = prefs.getString(KEY_DEVICE_ID, null)
+        if (!existing.isNullOrBlank()) return existing
+        val created = UUID.randomUUID().toString()
+        prefs.edit { putString(KEY_DEVICE_ID, created) }
+        return created
+    }
+
+    fun getLastSyncedRemoteMd5(): String? = prefs.getString(KEY_LAST_SYNCED_REMOTE_MD5, null)
+
+    fun setLastSyncedRemoteMd5(md5: String?) {
+        prefs.edit {
+            if (md5.isNullOrBlank()) remove(KEY_LAST_SYNCED_REMOTE_MD5)
+            else putString(KEY_LAST_SYNCED_REMOTE_MD5, md5)
+        }
+    }
+
+    fun getEntityBaselineHashes(): Map<String, String> {
+        val raw = prefs.getString(KEY_ENTITY_BASELINE_HASHES, null) ?: return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, String>>(raw) }
+            .getOrDefault(emptyMap())
+    }
+
+    fun setEntityBaselineHashes(hashes: Map<String, String>) {
+        prefs.edit { putString(KEY_ENTITY_BASELINE_HASHES, json.encodeToString(hashes)) }
+    }
+
     private fun updatedAtKey(entityType: SyncEntityType, entityId: Int): String =
         "upd_${entityType.name}_$entityId"
 
@@ -129,6 +164,9 @@ class SyncMetadataStore @Inject constructor(
         private const val KEY_LAST_SYNC_EPOCH_MILLIS = "last_sync_epoch_millis"
         private const val KEY_LAST_SYNC_ERROR = "last_sync_error"
         private const val KEY_LAST_BACKUP_WEEK_KEY = "last_backup_week_key"
+        private const val KEY_DEVICE_ID = "device_id"
+        private const val KEY_LAST_SYNCED_REMOTE_MD5 = "last_synced_remote_md5"
+        private const val KEY_ENTITY_BASELINE_HASHES = "entity_baseline_hashes"
         private const val TOMBSTONE_RETENTION_MS = 90L * 24L * 60L * 60L * 1000L
     }
 }

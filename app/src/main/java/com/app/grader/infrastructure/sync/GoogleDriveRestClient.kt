@@ -18,6 +18,8 @@ data class DriveFileMetadata(
     val mimeType: String = "",
     val modifiedTime: String? = null,
     val size: String? = null,
+    val md5Checksum: String? = null,
+    val headRevisionId: String? = null,
 )
 
 @Serializable
@@ -66,11 +68,23 @@ class GoogleDriveRestClient @Inject constructor() {
         val query = "name = '$escapedName' and trashed = false$mimeFilter$parentFilter"
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())
         val response = executeRequest(
-            urlString = "$DRIVE_API_BASE/files?q=$encodedQuery&orderBy=createdTime%20asc&fields=files(id,name,mimeType,modifiedTime,size)&pageSize=10",
+            urlString = "$DRIVE_API_BASE/files?q=$encodedQuery&orderBy=createdTime%20asc&fields=$LIST_FIELDS&pageSize=10",
             method = "GET",
             accessToken = accessToken,
         )
         json.decodeFromString(DriveFileListResponse.serializer(), response).files.firstOrNull()
+    }
+
+    suspend fun getFileMetadata(
+        accessToken: String,
+        fileId: String,
+    ): DriveFileMetadata = withContext(Dispatchers.IO) {
+        val response = executeRequest(
+            urlString = "$DRIVE_API_BASE/files/$fileId?fields=$FILE_FIELDS",
+            method = "GET",
+            accessToken = accessToken,
+        )
+        json.decodeFromString(DriveFileMetadata.serializer(), response)
     }
 
     suspend fun listFilesInFolder(
@@ -80,7 +94,7 @@ class GoogleDriveRestClient @Inject constructor() {
         val query = "'$folderId' in parents and trashed = false and mimeType != '$FOLDER_MIME_TYPE'"
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())
         val response = executeRequest(
-            urlString = "$DRIVE_API_BASE/files?q=$encodedQuery&orderBy=modifiedTime%20desc&fields=files(id,name,mimeType,modifiedTime,size)&pageSize=100",
+            urlString = "$DRIVE_API_BASE/files?q=$encodedQuery&orderBy=modifiedTime%20desc&fields=$LIST_FIELDS&pageSize=100",
             method = "GET",
             accessToken = accessToken,
         )
@@ -107,7 +121,7 @@ class GoogleDriveRestClient @Inject constructor() {
     ): DriveFileMetadata = withContext(Dispatchers.IO) {
         if (existingFileId != null) {
             val response = executeRequest(
-                urlString = "$DRIVE_UPLOAD_BASE/files/$existingFileId?uploadType=media&fields=id,name,mimeType,modifiedTime,size",
+                urlString = "$DRIVE_UPLOAD_BASE/files/$existingFileId?uploadType=media&fields=$FILE_FIELDS",
                 method = "PATCH",
                 accessToken = accessToken,
                 contentType = "application/json; charset=UTF-8",
@@ -128,7 +142,7 @@ class GoogleDriveRestClient @Inject constructor() {
             append("\r\n--$boundary--\r\n")
         }
         val response = executeRequest(
-            urlString = "$DRIVE_UPLOAD_BASE/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,size",
+            urlString = "$DRIVE_UPLOAD_BASE/files?uploadType=multipart&fields=$FILE_FIELDS",
             method = "POST",
             accessToken = accessToken,
             contentType = "multipart/related; boundary=$boundary",
@@ -187,6 +201,8 @@ class GoogleDriveRestClient @Inject constructor() {
         private const val DRIVE_API_BASE = "https://www.googleapis.com/drive/v3"
         private const val DRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3"
         private const val FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+        private const val FILE_FIELDS = "id,name,mimeType,modifiedTime,size,md5Checksum,headRevisionId"
+        private const val LIST_FIELDS = "files($FILE_FIELDS)"
         private const val TIMEOUT_MS = 15_000
     }
 }

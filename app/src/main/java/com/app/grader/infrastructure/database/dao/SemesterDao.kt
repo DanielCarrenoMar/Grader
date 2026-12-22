@@ -49,8 +49,14 @@ interface SemesterDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSemester(semester: SemesterEntity): Long
 
-    @Query("UPDATE semester SET title = :title  WHERE id = :semesterId")
-    suspend fun updateSemesterById(semesterId: Int, title: String): Int
+    @Query("UPDATE semester SET title = :title, updated_at = :updatedAt WHERE id = :semesterId")
+    suspend fun updateSemesterById(semesterId: Int, title: String, updatedAt: Long = System.currentTimeMillis()): Int
+
+    @Query("SELECT sync_id FROM semester WHERE id = :semesterId")
+    suspend fun getSyncIdById(semesterId: Int): String?
+
+    @Query("SELECT sync_id FROM semester")
+    suspend fun getAllSyncIds(): List<String>
 
     @Query("DELETE FROM semester")
     suspend fun deleteAllSemesters(): Int

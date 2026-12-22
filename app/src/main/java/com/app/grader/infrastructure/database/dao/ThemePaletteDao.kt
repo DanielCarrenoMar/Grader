@@ -34,6 +34,9 @@ interface ThemePaletteDao {
     @Update
     suspend fun updateThemePalette(entity: ThemePaletteEntity): Int
 
+    @Query("SELECT sync_id FROM theme_palette WHERE id = :id")
+    suspend fun getSyncIdById(id: Int): String?
+
     @Query("DELETE FROM theme_palette WHERE id = :id")
     suspend fun deleteThemePaletteById(id: Int): Int
 }
