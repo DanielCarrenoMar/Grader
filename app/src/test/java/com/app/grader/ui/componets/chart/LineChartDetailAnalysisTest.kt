@@ -153,15 +153,22 @@ class LineChartDetailAnalysisTest {
             weight = Percentage(30.0),
         )
 
-        val pointOnTwenty = gradeToChartDetailPoint(grade, "Cálculo", defaultMaxScale = 20.0)
+        val pointOnTwenty = gradeToChartDetailPoint(
+            grade = grade,
+            courseTitle = "Cálculo",
+            defaultMaxScale = 20.0,
+            semesterTitle = "2026-I",
+        )
         assertEquals(16.0, pointOnTwenty.value, 0.001)
         assertEquals("16", pointOnTwenty.displayLabel)
+        assertEquals("2026-I", pointOnTwenty.semesterLabel)
         assertEquals(16.0, pointOnTwenty.rawGradeValue ?: 0.0, 0.001)
         assertEquals(4.8, pointOnTwenty.absoluteValue, 0.001) // 16 * 0.30
 
         val pointOnHundred = gradeToChartDetailPoint(grade, "Cálculo", defaultMaxScale = 100.0)
         assertEquals(80.0, pointOnHundred.value, 0.001)
         assertEquals("80", pointOnHundred.displayLabel)
+        assertEquals("", pointOnHundred.semesterLabel)
         assertEquals(24.0, pointOnHundred.absoluteValue, 0.001) // 80 * 0.30
     }
 }

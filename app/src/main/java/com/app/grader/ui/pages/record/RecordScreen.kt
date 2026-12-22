@@ -242,15 +242,17 @@ fun InfoRecordCard(
     val coursesById = remember(courses) { courses.associateBy { it.id } }
     val semesterTitlesById = remember(semesters) { semesters.associate { it.id to it.title } }
     val defaultMaxScale = average.getMax()
-    val detailPoints = remember(grades, coursesById, defaultMaxScale) {
+    val detailPoints = remember(grades, coursesById, semesterTitlesById, defaultMaxScale) {
         grades
             .filter { it.gradeValue.isNotBlank() }
             .map { grade ->
                 val course = coursesById[grade.courseId]
+                val semesterTitle = course?.semesterId?.let { semesterTitlesById[it] }.orEmpty()
                 gradeToChartDetailPoint(
                     grade = grade,
                     courseTitle = course?.title.orEmpty(),
                     defaultMaxScale = defaultMaxScale,
+                    semesterTitle = semesterTitle,
                 )
             }
     }

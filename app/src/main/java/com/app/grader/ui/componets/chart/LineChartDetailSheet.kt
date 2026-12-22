@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -78,6 +79,7 @@ data class ChartDetailPoint(
     val displayLabel: String,
     val primaryLabel: String,
     val secondaryLabel: String,
+    val semesterLabel: String = "",
     val dateLabel: String = "",
     val weightPercentage: Double = 0.0,
     val gradePercentage: Double = 0.0,
@@ -113,6 +115,7 @@ fun gradeToChartDetailPoint(
     grade: GradeModel,
     courseTitle: String,
     defaultMaxScale: Double,
+    semesterTitle: String = "",
 ): ChartDetailPoint {
     val pct = grade.getGradePercentage() ?: 0.0
     val scaledValue = if (defaultMaxScale > 0.0) {
@@ -125,6 +128,7 @@ fun gradeToChartDetailPoint(
         displayLabel = GradeValue.formatText(scaledValue),
         primaryLabel = grade.title,
         secondaryLabel = courseTitle,
+        semesterLabel = semesterTitle,
         dateLabel = formatChartDate(grade.createdAt),
         weightPercentage = grade.weight.getPercentage(),
         gradePercentage = pct,
@@ -633,7 +637,7 @@ fun LineChartDetailBottomSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(176.dp),
+                        .heightIn(min = 176.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     if (selectedHighlight != null) {
@@ -724,6 +728,12 @@ private fun SelectedPointDetailCard(
 
         HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
 
+        if (point.semesterLabel.isNotBlank()) {
+            DetailMetaRow(
+                label = stringResource(R.string.chart_detail_semester_label),
+                value = point.semesterLabel,
+            )
+        }
         if (point.secondaryLabel.isNotBlank()) {
             DetailMetaRow(
                 label = stringResource(R.string.chart_detail_course_label),
