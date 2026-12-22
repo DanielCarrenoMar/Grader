@@ -50,4 +50,5 @@ nav:
   - 'Inicio': 'index.md'
   - 'Arquitectura': 'arquitectura.md'
   - 'Diseño': 'diseno.md'
+  - 'Integración externa': 'integracion-externa.md'
   - '¿Como Ejecutar?': 'ejecutar.md'
