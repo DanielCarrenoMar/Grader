@@ -39,6 +39,7 @@ import com.app.grader.R
 import com.app.grader.domain.types.CourseCardType
 import com.app.grader.domain.types.cardTypeFromCourse
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DrivePullToRefreshBox
 import com.app.grader.ui.componets.FloatingMenuComp
 import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.HeaderMenu
@@ -112,15 +113,24 @@ fun HomeScreen(
         navigateToConfig,
         snackbarHostState = snackbarHostState
     ) { innerPadding ->
-        LazyColumn(
+        DrivePullToRefreshBox(
+            onRefresh = {
+                viewModel.getCoursesAndCalTotalAverageFromSemester(null)
+                viewModel.getGradeFromSemester(null)
+            },
+            snackbarHostState = snackbarHostState,
             modifier = Modifier
                 .fillMaxSize()
-                .testTag(TestTags.HOME_SCREEN)
-                .padding(innerPadding)
-                .padding(horizontal = 15.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            state = listState,
+                .padding(innerPadding),
         ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag(TestTags.HOME_SCREEN)
+                    .padding(horizontal = 15.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                state = listState,
+            ) {
             item {
                 Spacer(modifier = Modifier.height(10.dp))
                 InfoSemesterCard(
@@ -187,6 +197,7 @@ fun HomeScreen(
             }
             item {
                 Spacer(Modifier.height(80.dp))
+            }
             }
         }
         val addCourseFirstMsg = stringResource(R.string.home_add_course_first)

@@ -157,6 +157,7 @@
     <string name="config_round_average">Round average for finished courses</string>
     <string name="config_direct_percentage">Use cumulative percentage as grade</string>
     <string name="config_sound_effects">Sound effects</string>
+    <string name="config_backup_sync_title">Backup &amp; sync</string>
     <string name="config_data_section_title">Data &amp; backups</string>
     <string name="config_export_json">Export data (JSON)</string>
     <string name="config_import_json">Import data (JSON)</string>

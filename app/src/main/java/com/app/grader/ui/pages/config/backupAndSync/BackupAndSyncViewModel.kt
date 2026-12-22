@@ -1,4 +1,4 @@
-package com.app.grader.ui.pages.config
+package com.app.grader.ui.pages.config.backupAndSync
 
 import android.content.Context
 import android.content.Intent
@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.grader.domain.model.backup.BackupImportSummary
+import com.app.grader.domain.repository.AppConfigRepository
 import com.app.grader.domain.repository.BackupRepository
 import com.app.grader.domain.repository.DriveBackupFile
 import com.app.grader.domain.repository.DriveSyncRepository
@@ -25,11 +26,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BackupAndSyncViewModel @Inject constructor(
+    private val appConfigRepository: AppConfigRepository,
     private val backupRepository: BackupRepository,
     private val driveSyncRepository: DriveSyncRepository,
     private val driveSyncScheduler: DriveSyncScheduler,
     private val googleDriveAuthProvider: GoogleDriveAuthProvider,
 ) : ViewModel() {
+
+    fun getLanguageTag(): String = appConfigRepository.getLanguageTag()
 
     val isExporting = mutableStateOf(false)
     val isImporting = mutableStateOf(false)

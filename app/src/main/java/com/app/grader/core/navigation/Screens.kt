@@ -25,6 +25,9 @@ object TypeGrades
 data class EditTypeGrade(val typeGradeId: Int)
 
 @Serializable
+object BackupAndSync
+
+@Serializable
 object InitialConfig
 
 @Serializable

@@ -48,6 +48,7 @@ import com.app.grader.domain.model.GradeModel
 import com.app.grader.domain.model.SemesterModel
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DrivePullToRefreshBox
 import com.app.grader.ui.componets.FloatingMenuComp
 import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.HeaderMenu
@@ -112,16 +113,26 @@ fun RecordScreen(
         navigateToConfig,
         snackbarHostState = snackbarHostState
     ) { innerPadding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+        DrivePullToRefreshBox(
+            onRefresh = {
+                viewModel.getAllSemestersAndCalTotalAverage()
+                viewModel.getCurrentSemester()
+                viewModel.getAllGradesLessActualSemester()
+            },
+            snackbarHostState = snackbarHostState,
             modifier = Modifier
                 .fillMaxSize()
-                .testTag(TestTags.RECORD_SCREEN)
-                .padding(innerPadding)
-                .padding(horizontal = 15.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(innerPadding),
         ) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag(TestTags.RECORD_SCREEN)
+                    .padding(horizontal = 15.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -202,6 +213,7 @@ fun RecordScreen(
                         },
                     )
                 }
+            }
             }
         }
 

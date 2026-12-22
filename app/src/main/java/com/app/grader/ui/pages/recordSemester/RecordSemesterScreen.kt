@@ -43,6 +43,7 @@ import com.app.grader.ui.componets.FloatingMenuComp
 import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.card.CourseCard
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DrivePullToRefreshBox
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.MenuAction
 import com.app.grader.ui.componets.card.InfoSemesterCard
@@ -167,15 +168,25 @@ fun RecordSemesterScreen(
             actionIconContentColor = MaterialTheme.colorScheme.primary,
         )
     ) { innerPadding ->
-        LazyColumn(
+        DrivePullToRefreshBox(
+            onRefresh = {
+                viewModel.getCoursesAndCalTotalAverageFromSemester(semesterId)
+                viewModel.getGradeFromSemester(semesterId)
+                viewModel.getSemester(semesterId)
+            },
+            snackbarHostState = snackbarHostState,
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.inverseSurface)
-                .padding(innerPadding)
-                .padding(horizontal = 15.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            state = listState,
+                .padding(innerPadding),
         ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.inverseSurface)
+                    .padding(horizontal = 15.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                state = listState,
+            ) {
             item {
                 Spacer(modifier = Modifier.height(10.dp))
                 InfoSemesterCard(
@@ -237,6 +248,7 @@ fun RecordSemesterScreen(
             }
             item {
                 Spacer(Modifier.height(80.dp))
+            }
             }
         }
         FloatingMenuComp(

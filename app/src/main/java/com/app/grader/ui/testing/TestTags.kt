@@ -50,10 +50,12 @@ object TestTags {
     // AllGrades
     const val ALL_GRADES_SCREEN = "all_grades_screen"
 
-    // Config, TypeGrades, ThemePalette
+    // Config, TypeGrades, ThemePalette, BackupAndSync
     const val CONFIG_SCREEN = "config_screen"
     const val CONFIG_TYPE_GRADES = "config_type_grades"
     const val CONFIG_THEME_PALETTE = "config_theme_palette"
+    const val CONFIG_BACKUP_SYNC = "config_backup_sync"
+    const val BACKUP_SYNC_SCREEN = "backup_sync_screen"
     const val TYPE_GRADES_ADD = "type_grades_add"
     const val EDIT_TYPE_GRADE_TITLE = "edit_type_grade_title"
     const val EDIT_TYPE_GRADE_MAX = "edit_type_grade_max"

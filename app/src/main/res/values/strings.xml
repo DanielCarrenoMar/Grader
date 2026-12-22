@@ -157,6 +157,7 @@
     <string name="config_round_average">Redondear promedio para asignaturas finalizadas</string>
     <string name="config_direct_percentage">Usar porcentaje acumulativo como calificación</string>
     <string name="config_sound_effects">Efectos de sonido</string>
+    <string name="config_backup_sync_title">Copia de seguridad y sincronización</string>
     <string name="config_data_section_title">Datos y copias de seguridad</string>
     <string name="config_export_json">Exportar datos (JSON)</string>
     <string name="config_import_json">Importar datos (JSON)</string>

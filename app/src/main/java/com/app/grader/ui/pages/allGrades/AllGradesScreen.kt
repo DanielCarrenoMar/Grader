@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import com.app.grader.R
 import com.app.grader.domain.model.CourseModel
 import com.app.grader.domain.model.GradeModel
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DrivePullToRefreshBox
 import com.app.grader.ui.componets.GradeBottomSheet
 import com.app.grader.ui.componets.HeaderMenu
 import com.app.grader.ui.componets.card.CardContainer
@@ -75,6 +77,7 @@ fun AllGradesScreen(
     val sheetState = rememberModalBottomSheetState()
     val showBottomSheet = remember { mutableStateOf(false) }
     val showDeleteConfirmation = remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val courses = viewModel.courses.value
     val gradesByCourse = viewModel.grades.value
@@ -117,16 +120,23 @@ fun AllGradesScreen(
         navigateToHome,
         null,
         navigateToRecord,
-        navigateToConfig
+        navigateToConfig,
+        snackbarHostState = snackbarHostState,
     ) { innerPadding ->
-        LazyColumn(
+        DrivePullToRefreshBox(
+            onRefresh = { viewModel.getAllGradesWithCourses() },
+            snackbarHostState = snackbarHostState,
             modifier = Modifier
                 .fillMaxSize()
-                .testTag(TestTags.ALL_GRADES_SCREEN)
-                .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 20.dp)
+                .padding(innerPadding),
         ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag(TestTags.ALL_GRADES_SCREEN)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 20.dp)
+            ) {
             if (viewModel.isLoading.value) {
                 item(key = "loading", contentType = "loading") {
                     Spacer(Modifier.height(10.dp))
@@ -210,6 +220,7 @@ fun AllGradesScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

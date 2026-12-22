@@ -23,6 +23,7 @@ import com.app.grader.ui.pages.initialConfig.InitialConfigScreen
 import com.app.grader.ui.pages.record.RecordScreen
 import com.app.grader.ui.pages.recordSemester.RecordSemesterScreen
 import com.app.grader.ui.pages.transferSemester.TransferSemesterScreen
+import com.app.grader.ui.pages.config.backupAndSync.BackupAndSyncScreen
 import com.app.grader.ui.pages.config.themePalette.EditThemePaletteScreen
 import com.app.grader.ui.pages.config.themePalette.ThemePaletteScreen
 import com.app.grader.ui.pages.config.typeGrades.EditTypeGradeScreen
@@ -98,6 +99,18 @@ fun NavigationWrapper(appConfigRepository: AppConfigRepository) {
                 { navController.navigateSingleTop(Record) },
                 { navController.navigateSingleTop(TypeGrades) },
                 { navController.navigateSingleTop(ThemePalette) },
+                { navController.navigateSingleTop(BackupAndSync) },
+            )
+        }
+
+        composable<BackupAndSync>(
+            enterTransition = { slideInHorizontally(initialOffsetX = { full -> full }, animationSpec = tween(400)) },
+            exitTransition = { slideOutHorizontally(targetOffsetX = { full -> -full }, animationSpec = tween(400)) },
+            popEnterTransition = { slideInHorizontally(initialOffsetX = { full -> -full }, animationSpec = tween(400)) },
+            popExitTransition = { slideOutHorizontally(targetOffsetX = { full -> full }, animationSpec = tween(400)) }
+        ) {
+            BackupAndSyncScreen(
+                navigateBack = { navController.popBackStack() },
             )
         }
 
