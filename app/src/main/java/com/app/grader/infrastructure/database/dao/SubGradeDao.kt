@@ -19,6 +19,12 @@ interface SubGradeDao {
     @Query("SELECT sg.id, sg.grade_id, sg.title, sg.grade_percentage FROM sub_grade sg WHERE sg.grade_id = :gradeId")
     suspend fun getSubGradesFromGradeId(gradeId: Int): List<SubGradeCalculate>
 
+    @Query("SELECT * FROM sub_grade ORDER BY id ASC")
+    suspend fun getAllSubGrades(): List<SubGradeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceSubGrades(subGrades: List<SubGradeEntity>): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSubGrade(subGrade: SubGradeEntity): Long
 

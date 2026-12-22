@@ -45,6 +45,9 @@ interface CourseDao {
     @Query("SELECT COALESCE(SUM(base.weighting_percentage), 0.0) AS total_percentage, COALESCE(SUM(CASE WHEN base.grade_value IS NOT NULL THEN (base.weighting_percentage / 100.0) * base.grade_value ELSE 0.0 END), 0.0) AS accumulate_points, COALESCE(SUM(CASE WHEN base.grade_value IS NOT NULL THEN base.weighting_percentage ELSE 0.0 END), 0.0) AS evaluated_percentage FROM (SELECT g.weighting_percentage, COALESCE(AVG(sg.grade_percentage), g.grade_percentage) AS grade_value FROM grade g LEFT JOIN sub_grade sg ON sg.grade_id = g.id WHERE g.course_id = :courseId GROUP BY g.id) AS base")
     suspend fun getCourseStatistics(courseId: Int): CourseStatistics
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceCourses(courses: List<CourseEntity>): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCourse(course: CourseEntity): Long
 

@@ -43,6 +43,9 @@ interface SemesterDao {
     )
     suspend fun getAllSemestersWithSummary(): List<SemesterSummaryRow>
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceSemesters(semesters: List<SemesterEntity>): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSemester(semester: SemesterEntity): Long
 

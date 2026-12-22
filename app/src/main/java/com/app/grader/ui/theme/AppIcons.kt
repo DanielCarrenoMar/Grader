@@ -6,14 +6,17 @@ import com.composables.icons.materialsymbols.rounded.Add
 import com.composables.icons.materialsymbols.rounded.Arrow_back
 import com.composables.icons.materialsymbols.rounded.Bookmark
 import com.composables.icons.materialsymbols.rounded.Check
+import com.composables.icons.materialsymbols.rounded.Cloud_sync
 import com.composables.icons.materialsymbols.rounded.Content_copy
 import com.composables.icons.materialsymbols.rounded.Dark_mode
 import com.composables.icons.materialsymbols.rounded.Delete
+import com.composables.icons.materialsymbols.rounded.Download
 import com.composables.icons.materialsymbols.rounded.Edit
 import com.composables.icons.materialsymbols.rounded.Error
 import com.composables.icons.materialsymbols.rounded.Favorite
 import com.composables.icons.materialsymbols.rounded.Format_align_left
 import com.composables.icons.materialsymbols.rounded.Help
+import com.composables.icons.materialsymbols.rounded.History
 import com.composables.icons.materialsymbols.rounded.Home
 import com.composables.icons.materialsymbols.rounded.Info
 import com.composables.icons.materialsymbols.rounded.Keyboard_arrow_down
@@ -33,6 +36,7 @@ import com.composables.icons.materialsymbols.rounded.Swap_horiz
 import com.composables.icons.materialsymbols.rounded.Translate
 import com.composables.icons.materialsymbols.rounded.Trending_down
 import com.composables.icons.materialsymbols.rounded.Trending_up
+import com.composables.icons.materialsymbols.rounded.Upload
 import com.composables.icons.materialsymbols.rounded.Volume_off
 import com.composables.icons.materialsymbols.rounded.Volume_up
 import com.composables.icons.materialsymbols.rounded.Weight
@@ -73,6 +77,10 @@ object AppIcons {
     val StarHalf: ImageVector get() = MaterialSymbols.Rounded.Star_half
     val Sun: ImageVector get() = MaterialSymbols.Rounded.Light_mode
     val Delete: ImageVector get() = MaterialSymbols.Rounded.Delete
+    val Download: ImageVector get() = MaterialSymbols.Rounded.Download
+    val Upload: ImageVector get() = MaterialSymbols.Rounded.Upload
+    val CloudSync: ImageVector get() = MaterialSymbols.Rounded.Cloud_sync
+    val History: ImageVector get() = MaterialSymbols.Rounded.History
     val TrendingDown: ImageVector get() = MaterialSymbols.Rounded.Trending_down
     val TrendingUp: ImageVector get() = MaterialSymbols.Rounded.Trending_up
     val VolumeOn: ImageVector get() = MaterialSymbols.Rounded.Volume_up

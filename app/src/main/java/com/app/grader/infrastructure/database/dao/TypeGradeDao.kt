@@ -24,6 +24,12 @@ interface TypeGradeDao {
     )
     suspend fun getTypeGradeFromCourseId(courseId: Int): TypeGradeEntity?
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceTypeGrades(typeGrades: List<TypeGradeEntity>): List<Long>
+
+    @Query("DELETE FROM type_grade")
+    suspend fun deleteAllTypeGrades(): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTypeGrade(typeGrade: TypeGradeEntity): Long
 

@@ -33,6 +33,12 @@ interface GradeDao {
     @Query("SELECT g.id, g.course_id, g.title, g.description, COALESCE(AVG(sg.grade_percentage), g.grade_percentage) AS grade_percentage, g.weighting_percentage, c.type_grade_id, g.created_at FROM course c INNER JOIN grade g ON g.course_id = c.id LEFT JOIN sub_grade sg ON sg.grade_id = g.id WHERE ((:semesterId IS NULL AND c.semester_id IS NOT NULL) OR c.semester_id != :semesterId) GROUP BY g.id ORDER BY g.created_at DESC")
     suspend fun getGradesFromSemesterLessThanId(semesterId: Int?): List<CalculatedGrade>
 
+    @Query("SELECT * FROM grade ORDER BY id ASC")
+    suspend fun getAllRawGrades(): List<GradeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceGrades(grades: List<GradeEntity>): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGrade(grades: GradeEntity): Long
 

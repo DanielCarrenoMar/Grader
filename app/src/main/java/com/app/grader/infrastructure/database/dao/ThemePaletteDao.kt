@@ -22,6 +22,12 @@ interface ThemePaletteDao {
     @Query("SELECT * FROM theme_palette WHERE id = :id")
     fun observeThemePaletteById(id: Int): Flow<ThemePaletteEntity?>
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceThemePalettes(entities: List<ThemePaletteEntity>): List<Long>
+
+    @Query("DELETE FROM theme_palette")
+    suspend fun deleteAllThemePalettes(): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertThemePalette(entity: ThemePaletteEntity): Long
 

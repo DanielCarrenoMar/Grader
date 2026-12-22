@@ -35,6 +35,7 @@ internal class FakeSemesterDao : SemesterDao {
     override suspend fun getAllSemesters(): List<SemesterEntity> = emptyList()
     override suspend fun getAllSemestersWithSummary(): List<SemesterSummaryRow> = emptyList()
     override suspend fun insertSemester(semester: SemesterEntity): Long = 0L
+    override suspend fun replaceSemesters(semesters: List<SemesterEntity>): List<Long> = semesters.map { 0L }
     override suspend fun updateSemesterById(semesterId: Int, title: String): Int = 0
     override suspend fun deleteAllSemesters(): Int = 0
     override suspend fun deleteSemesterById(semesterId: Int): Int = 0
@@ -78,6 +79,7 @@ internal class FakeCourseDao : CourseDao {
     }
 
     override suspend fun insertCourse(course: CourseEntity): Long = 0L
+    override suspend fun replaceCourses(courses: List<CourseEntity>): List<Long> = courses.map { 0L }
     override suspend fun updateCourseById(courseId: Int, title: String, uc: Int, typeGradeId: Int): Int = 0
     override suspend fun updateTypeGradeForAllCourses(typeGradeId: Int): Int = 0
     override suspend fun reassignCoursesTypeGrade(oldTypeGradeId: Int, newTypeGradeId: Int): Int = 0
@@ -105,6 +107,8 @@ internal class FakeGradeDao : GradeDao {
     )
 
     override suspend fun getAllGrades(): List<CalculatedGrade> = gradesById.values.toList()
+    override suspend fun getAllRawGrades(): List<GradeEntity> = insertedGrades.toList()
+    override suspend fun replaceGrades(grades: List<GradeEntity>): List<Long> = grades.map { 0L }
     override suspend fun getGradesFromCourseId(courseId: Int): List<CalculatedGrade> = emptyList()
     override suspend fun getGradesFromSemesterId(semesterId: Int?): List<CalculatedGrade> = emptyList()
     override suspend fun getGradesFromSemesterLessThanId(semesterId: Int?): List<CalculatedGrade> = emptyList()
@@ -136,6 +140,8 @@ internal class FakeGradeDao : GradeDao {
 
 internal class FakeSubGradeDao : SubGradeDao {
     override suspend fun getSubGradesFromGradeId(gradeId: Int): List<SubGradeCalculate> = emptyList()
+    override suspend fun getAllSubGrades(): List<SubGradeEntity> = emptyList()
+    override suspend fun replaceSubGrades(subGrades: List<SubGradeEntity>): List<Long> = subGrades.map { 0L }
     override suspend fun insertSubGrade(subGrade: SubGradeEntity): Long = 0L
     override suspend fun insertSubGrades(subGrades: List<SubGradeEntity>): List<Long> = subGrades.map { 0L }
     override suspend fun updateSubGradeById(subGradeId: Int, title: String, gradePercentage: Double?): Int = 0
@@ -154,6 +160,8 @@ internal class FakeTypeGradeDao : TypeGradeDao {
     override suspend fun getTypeGradeById(typeGradeId: Int): TypeGradeEntity? = typeGradesById[typeGradeId]
     override suspend fun getTypeGradeFromCourseId(courseId: Int): TypeGradeEntity? = typeGradesByCourseId[courseId]
     override suspend fun insertTypeGrade(typeGrade: TypeGradeEntity): Long = 0L
+    override suspend fun replaceTypeGrades(typeGrades: List<TypeGradeEntity>): List<Long> = typeGrades.map { 0L }
+    override suspend fun deleteAllTypeGrades(): Int = 0
     override suspend fun updateTypeGradeById(
         typeGradeId: Int,
         title: String,
@@ -180,6 +188,15 @@ internal class FakeThemePaletteDao : ThemePaletteDao {
         val nextId = (palettes.maxOfOrNull { it.id } ?: 0) + 1
         palettes.add(entity.copy(id = nextId))
         return nextId.toLong()
+    }
+    override suspend fun replaceThemePalettes(entities: List<ThemePaletteEntity>): List<Long> {
+        palettes.addAll(entities)
+        return entities.map { it.id.toLong() }
+    }
+    override suspend fun deleteAllThemePalettes(): Int {
+        val count = palettes.size
+        palettes.clear()
+        return count
     }
     override suspend fun updateThemePalette(entity: ThemePaletteEntity): Int {
         val index = palettes.indexOfFirst { it.id == entity.id }

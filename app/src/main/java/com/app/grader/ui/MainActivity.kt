@@ -15,7 +15,9 @@ import com.app.grader.core.locale.AppLocaleManager
 import com.app.grader.core.navigation.NavigationWrapper
 import com.app.grader.domain.model.AppColorPalette
 import com.app.grader.domain.repository.AppConfigRepository
+import com.app.grader.domain.repository.DriveSyncRepository
 import com.app.grader.domain.repository.LocalStorageRepository
+import com.app.grader.infrastructure.sync.DriveSyncScheduler
 import com.app.grader.ui.theme.NavigationGuideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var soundEffectManager: SoundEffectManager
+
+    @Inject
+    lateinit var driveSyncRepository: DriveSyncRepository
+
+    @Inject
+    lateinit var driveSyncScheduler: DriveSyncScheduler
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
@@ -63,6 +71,15 @@ class MainActivity : ComponentActivity() {
             ) {
                 NavigationWrapper(appConfigRepository)
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        driveSyncScheduler.cancelPeriodicSync()
+        val status = driveSyncRepository.getStatus()
+        if (status.isAuthConfigured && status.isSyncEnabled) {
+            driveSyncScheduler.enqueueImmediateSync()
         }
     }
 
