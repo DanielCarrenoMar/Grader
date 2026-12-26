@@ -44,6 +44,9 @@ class EditCourseViewModel @Inject constructor(
     private val _isSaving = mutableStateOf(false)
     val isSaving = _isSaving
 
+    private val _externalSource = mutableStateOf<String?>(null)
+    val externalSource = _externalSource
+
     init {
         loadTypeGrades()
     }
@@ -74,12 +77,13 @@ class EditCourseViewModel @Inject constructor(
             getCourseByIdUseCase(courseId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        val course = result.data!!
+                        val course = result.data ?: return@collect
                         _title.value = course.title
                         _showTitle.value = course.title
                         _uc.intValue = course.uc
                         _showUc.value = course.uc.toString()
                         _selectedTypeGradeId.intValue = course.typeGradeId
+                        _externalSource.value = course.externalSource
                     }
                     is Resource.Loading -> {
                         // Handle loading state if needed

@@ -1,7 +1,10 @@
 package com.app.grader.ui.pages.config.backupAndSync
 
+import android.accounts.AccountManager
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -21,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +53,8 @@ import com.app.grader.ui.componets.card.IconCardButton
 import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
+import com.google.android.gms.auth.api.identity.Identity
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +63,12 @@ fun BackupAndSyncScreen(
     viewModel: BackupAndSyncViewModel = hiltViewModel(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val showSnackbar: (String, SnackbarDuration) -> Unit = { message, duration ->
+        coroutineScope.launch {
+            snackbarHostState.showSnackbar(message = message, duration = duration)
+        }
+    }
     val pendingImportUri = remember { mutableStateOf<Uri?>(null) }
     val showWeeklyBackupsDialog = remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -84,12 +97,52 @@ fun BackupAndSyncScreen(
             viewModel.handleDriveAuthResult(
                 data = activityResult.data,
                 onConnected = {
-                    Toast.makeText(context, driveConnectedMsg, Toast.LENGTH_SHORT).show()
+                    showSnackbar(driveConnectedMsg, SnackbarDuration.Short)
                 },
                 onError = { message ->
-                    Toast.makeText(context, driveConnectErrorTemplate.format(message), Toast.LENGTH_LONG).show()
+                    showSnackbar(driveConnectErrorTemplate.format(message), SnackbarDuration.Long)
                 },
             )
+        } else {
+            val errMsg = activityResult.data?.let { data ->
+                runCatching {
+                    Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data)
+                    null
+                }.exceptionOrNull()?.message
+            }
+            Log.w("BackupAndSyncScreen", "Drive auth canceled/failed: resultCode=${activityResult.resultCode}, error=$errMsg")
+            showSnackbar(
+                driveConnectErrorTemplate.format(errMsg ?: "canceled (code ${activityResult.resultCode})"),
+                SnackbarDuration.Long,
+            )
+        }
+    }
+
+    val accountPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { activityResult ->
+        if (activityResult.resultCode == Activity.RESULT_OK) {
+            val email = activityResult.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+            if (!email.isNullOrBlank()) {
+                viewModel.connectGoogleDrive(
+                    accountEmail = email,
+                    onNeedsConsent = { intentSender ->
+                        driveAuthLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                    },
+                    onConnected = {
+                        showSnackbar(driveConnectedMsg, SnackbarDuration.Short)
+                    },
+                    onError = { message ->
+                        showSnackbar(driveConnectErrorTemplate.format(message), SnackbarDuration.Long)
+                    },
+                )
+            } else {
+                Log.w("BackupAndSyncScreen", "Account picker returned OK with blank email")
+                showSnackbar(
+                    driveConnectErrorTemplate.format("no account email returned"),
+                    SnackbarDuration.Long,
+                )
+            }
         }
     }
 
@@ -301,6 +354,11 @@ fun BackupAndSyncScreen(
                     driveStatus.lastSyncEpochMillis <= 0L -> stringResource(
                         R.string.config_drive_status_connected_never_synced,
                     )
+                    !driveStatus.accountEmail.isNullOrBlank() -> stringResource(
+                        R.string.config_drive_status_connected_last_sync,
+                        driveStatus.accountEmail,
+                        viewModel.formatTimestamp(driveStatus.lastSyncEpochMillis),
+                    )
                     else -> stringResource(
                         R.string.config_drive_status_last_sync,
                         viewModel.formatTimestamp(driveStatus.lastSyncEpochMillis),
@@ -317,21 +375,26 @@ fun BackupAndSyncScreen(
                         if (driveStatus.isConnected) {
                             viewModel.disconnectGoogleDrive(
                                 onDisconnected = {
-                                    Toast.makeText(context, driveDisconnectedMsg, Toast.LENGTH_SHORT).show()
+                                    showSnackbar(driveDisconnectedMsg, SnackbarDuration.Short)
                                 }
                             )
                         } else {
-                            viewModel.connectGoogleDrive(
-                                onNeedsConsent = { intentSender ->
-                                    driveAuthLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-                                },
-                                onConnected = {
-                                    Toast.makeText(context, driveConnectedMsg, Toast.LENGTH_SHORT).show()
-                                },
-                                onError = { message ->
-                                    Toast.makeText(context, driveConnectErrorTemplate.format(message), Toast.LENGTH_LONG).show()
-                                },
-                            )
+                            try {
+                                accountPickerLauncher.launch(viewModel.createGoogleAccountPickerIntent())
+                            } catch (_: ActivityNotFoundException) {
+                                viewModel.connectGoogleDrive(
+                                    accountEmail = null,
+                                    onNeedsConsent = { intentSender ->
+                                        driveAuthLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                                    },
+                                    onConnected = {
+                                        showSnackbar(driveConnectedMsg, SnackbarDuration.Short)
+                                    },
+                                    onError = { message ->
+                                        showSnackbar(driveConnectErrorTemplate.format(message), SnackbarDuration.Long)
+                                    },
+                                )
+                            }
                         }
                     },
                     contentColor = if (driveStatus.isConnected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,

@@ -428,6 +428,9 @@ class DriveSyncRepositoryImpl @Inject constructor(
         syncMetadataStore.setLastSyncError(null)
         syncMetadataStore.setShardRemoteMd5s(emptyMap())
         syncMetadataStore.setShardLocalHashes(emptyMap())
+        syncMetadataStore.setEntityBaselineHashes(emptyMap())
+        syncMetadataStore.setLastSyncEpochMillis(0L)
+        syncMetadataStore.setLastBackupWeekKey(null)
     }
 
     private fun encodeAllShards(data: AppBackupData): Map<SyncShard, String> =

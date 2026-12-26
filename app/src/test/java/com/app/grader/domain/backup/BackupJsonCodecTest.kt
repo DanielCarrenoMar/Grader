@@ -58,7 +58,7 @@ class BackupJsonCodecTest {
                     onSurfaceColor = 0xFFFFFFFF,
                 )
             ),
-            semesters = listOf(BackupSemester(id = 1, syncId = "sem-1", title = "2026-I")),
+            semesters = listOf(BackupSemester(id = 1, syncId = "sem-1", title = "2026-I", externalSource = "m75")),
             courses = listOf(
                 BackupCourse(
                     id = 10,
@@ -69,6 +69,7 @@ class BackupJsonCodecTest {
                     typeGradeSyncId = "system:type_grade:3",
                     title = "Cálculo",
                     uc = 4,
+                    externalSource = "m75",
                 )
             ),
             grades = listOf(

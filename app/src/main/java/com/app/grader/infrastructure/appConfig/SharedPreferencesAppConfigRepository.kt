@@ -219,4 +219,21 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
     override fun setReviewCompleted(completed: Boolean) {
         sharedPreferences.edit { putBoolean(AppConfig.REVIEW_COMPLETED, completed) }
     }
+
+    override fun applyBackupPreferences(
+        selectedThemePaletteId: Int,
+        languageTag: String,
+        roundFinalCourseAverage: Boolean,
+        soundEffectsEnabled: Boolean,
+        defaultTypeGradeId: Int,
+    ) {
+        sharedPreferences.edit {
+            putInt(AppConfig.SELECTED_THEME_PALETTE_ID, selectedThemePaletteId)
+            putString(AppConfig.LANGUAGE_TAG, languageTag)
+            putBoolean(AppConfig.ROUND_AVERAGE_ENABLE, roundFinalCourseAverage)
+            putBoolean(AppConfig.SOUND_EFFECTS_ENABLED, soundEffectsEnabled)
+            putInt(AppConfig.DEFAULT_TYPE_GRADE_ID, defaultTypeGradeId)
+        }
+        _selectedThemePaletteIdFlow.value = selectedThemePaletteId
+    }
 }

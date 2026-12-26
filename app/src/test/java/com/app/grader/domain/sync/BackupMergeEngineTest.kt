@@ -56,7 +56,7 @@ class BackupMergeEngineTest {
     fun merge_respectsTombstoneSoDeletedRecordsDoNotResurrect() {
         val local = AppBackupData(
             exportedAtEpochMillis = 500L,
-            tombstones = listOf(BackupTombstone(SyncEntityType.COURSE, entityId = 10, entitySyncId = "course-10", deletedAtEpochMillis = 400L)),
+            tombstones = listOf(BackupTombstone(SyncEntityType.COURSE, entitySyncId = "course-10", deletedAtEpochMillis = 400L)),
         )
         val remote = AppBackupData(
             exportedAtEpochMillis = 300L,
@@ -74,7 +74,7 @@ class BackupMergeEngineTest {
     fun merge_allowsNewerUpdateToSupersedeOlderTombstone() {
         val local = AppBackupData(
             exportedAtEpochMillis = 500L,
-            tombstones = listOf(BackupTombstone(SyncEntityType.SEMESTER, entityId = 5, entitySyncId = "sem-5", deletedAtEpochMillis = 200L)),
+            tombstones = listOf(BackupTombstone(SyncEntityType.SEMESTER, entitySyncId = "sem-5", deletedAtEpochMillis = 200L)),
         )
         val remote = AppBackupData(
             exportedAtEpochMillis = 600L,
@@ -85,6 +85,67 @@ class BackupMergeEngineTest {
 
         assertEquals(1, merged.semesters.size)
         assertEquals("Restored", merged.semesters.first().title)
+    }
+
+    @Test
+    fun merge_preservesExternalSourceEvenWhenNewerWinnerOmitsIt() {
+        val local = AppBackupData(
+            exportedAtEpochMillis = 100L,
+            semesters = listOf(
+                BackupSemester(
+                    id = 1,
+                    syncId = "sem-ext",
+                    title = "2026-I",
+                    updatedAtEpochMillis = 100L,
+                    externalSource = "m75",
+                )
+            ),
+            courses = listOf(
+                BackupCourse(
+                    id = 1,
+                    syncId = "course-ext",
+                    semesterSyncId = "sem-ext",
+                    typeGradeId = 3,
+                    typeGradeSyncId = "system:type_grade:3",
+                    title = "Algo",
+                    uc = 4,
+                    updatedAtEpochMillis = 100L,
+                    externalSource = "m75",
+                )
+            ),
+        )
+        val remote = AppBackupData(
+            exportedAtEpochMillis = 300L,
+            semesters = listOf(
+                BackupSemester(
+                    id = 1,
+                    syncId = "sem-ext",
+                    title = "2026-I Editado",
+                    updatedAtEpochMillis = 300L,
+                    externalSource = null,
+                )
+            ),
+            courses = listOf(
+                BackupCourse(
+                    id = 1,
+                    syncId = "course-ext",
+                    semesterSyncId = "sem-ext",
+                    typeGradeId = 3,
+                    typeGradeSyncId = "system:type_grade:3",
+                    title = "Algoritmos",
+                    uc = 4,
+                    updatedAtEpochMillis = 300L,
+                    externalSource = null,
+                )
+            ),
+        )
+
+        val merged = BackupMergeEngine.merge(local, remote)
+
+        assertEquals("2026-I Editado", merged.semesters.single().title)
+        assertEquals("m75", merged.semesters.single().externalSource)
+        assertEquals("Algoritmos", merged.courses.single().title)
+        assertEquals("m75", merged.courses.single().externalSource)
     }
 
     @Test

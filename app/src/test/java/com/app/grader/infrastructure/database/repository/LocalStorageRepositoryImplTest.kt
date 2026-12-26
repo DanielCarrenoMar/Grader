@@ -8,6 +8,7 @@ import com.app.grader.domain.model.TypeGradeModel
 import com.app.grader.domain.types.Percentage
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -121,6 +122,55 @@ class LocalStorageRepositoryImplTest {
             assertEquals(1, gradeDao.updatedGrades.size)
             assertEquals(7, gradeDao.updatedGrades.single().gradeId)
             assertEquals(40.0, gradeDao.updatedGrades.single().weightingPercentage, 0.0)
+        }
+    }
+
+    @Test
+    fun transferSemesterToSemester_passesTimestampAndNotifiesSyncRecorder() {
+        runBlocking {
+            val events = mutableListOf<String>()
+            var notifyCalls = 0
+            val recordingRepo = LocalStorageRepositoryImpl(
+                semesterDao = object : com.app.grader.infrastructure.database.dao.SemesterDao by semesterDao {
+                    override suspend fun transferSemesterToSemester(
+                        semesterIdSender: Int?,
+                        semesterIdReceiver: Int?,
+                        updatedAt: Long,
+                    ): Int {
+                        assertTrue(updatedAt > 0L)
+                        return 2
+                    }
+                },
+                courseDao = object : com.app.grader.infrastructure.database.dao.CourseDao by courseDao {
+                    override suspend fun getSyncIdsFromSemesterId(semesterId: Int?): List<String> =
+                        listOf("c-1", "c-2")
+                },
+                gradeDao = gradeDao,
+                subGradeDao = subGradeDao,
+                typeGradeDao = typeGradeDao,
+                themePaletteDao = themePaletteDao,
+                appConfigRepository = appConfigRepository,
+                syncChangeRecorder = object : com.app.grader.infrastructure.sync.SyncChangeRecorder {
+                    override suspend fun record(
+                        entityType: com.app.grader.domain.model.backup.SyncEntityType,
+                        entitySyncId: String,
+                        operation: com.app.grader.domain.model.backup.SyncOperation,
+                        timestampEpochMillis: Long,
+                        summary: String?,
+                    ) {
+                        events.add(entitySyncId)
+                    }
+
+                    override fun notifyLocalDataChanged() {
+                        notifyCalls++
+                    }
+                },
+            )
+
+            val moved = recordingRepo.transferSemesterToSemester(null, 5)
+            assertEquals(2, moved)
+            assertEquals(listOf("c-1", "c-2"), events)
+            assertEquals(1, notifyCalls)
         }
     }
 }

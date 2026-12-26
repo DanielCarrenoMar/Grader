@@ -83,8 +83,57 @@ class ExternalChangesProcessorTest {
         assertEquals("sem-ext-1", result.backup.courses.first().semesterSyncId)
         assertEquals(80.0, result.backup.grades.first().gradePercentage!!, 0.001)
         assertEquals(90.0, result.backup.subGrades.first().gradePercentage!!, 0.001)
+        assertEquals("portal", result.backup.semesters.first().externalSource)
+        assertEquals("portal", result.backup.courses.first().externalSource)
+        assertEquals("portal", result.backup.grades.first().externalSource)
+        assertEquals("portal", result.backup.subGrades.first().externalSource)
         assertEquals(4, result.history.events.size)
         assertTrue(result.history.events.all { it.sourceId == "external:portal" })
+    }
+
+    @Test
+    fun process_updatePreservesExternalSourceAndEmptySourceFallsBackToExternal() {
+        val addFile = ExternalChangesFile(
+            operations = listOf(
+                ExternalChangeOperation(
+                    opId = "op-add",
+                    timestampEpochMillis = 100L,
+                    sourceApp = "",
+                    action = ExternalOperationAction.ADD_COURSE,
+                    syncId = "c-ext",
+                    title = "Física",
+                    uc = 3,
+                ),
+            )
+        )
+        val afterAdd = ExternalChangesProcessor.process(
+            currentBackup = baseBackup(),
+            currentHistory = SyncHistoryData(),
+            externalFile = addFile,
+            nowMillis = 200L,
+        )
+        assertEquals("external", afterAdd.backup.courses.single().externalSource)
+
+        val updateFile = ExternalChangesFile(
+            operations = listOf(
+                ExternalChangeOperation(
+                    opId = "op-upd",
+                    timestampEpochMillis = 300L,
+                    sourceApp = "m75",
+                    action = ExternalOperationAction.UPDATE_COURSE,
+                    syncId = "c-ext",
+                    title = "Física I",
+                ),
+            )
+        )
+        val afterUpdate = ExternalChangesProcessor.process(
+            currentBackup = afterAdd.backup,
+            currentHistory = afterAdd.history,
+            externalFile = updateFile,
+            nowMillis = 400L,
+        )
+        assertEquals("Física I", afterUpdate.backup.courses.single().title)
+        assertEquals("external", afterUpdate.backup.courses.single().externalSource)
     }
 
     @Test

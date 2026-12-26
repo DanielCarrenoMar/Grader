@@ -28,4 +28,5 @@ data class SubGradeEntity(
     @ColumnInfo(name = "grade_percentage") val gradePercentage: Double?,
     @ColumnInfo(name = "sync_id") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0L,
+    @ColumnInfo(name = "external_source") val externalSource: String? = null,
 )

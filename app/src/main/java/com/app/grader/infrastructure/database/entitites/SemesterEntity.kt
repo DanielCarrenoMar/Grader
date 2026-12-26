@@ -16,4 +16,5 @@ data class SemesterEntity(
     @ColumnInfo(name = "title") val title: String,
     @ColumnInfo(name = "sync_id") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0L,
+    @ColumnInfo(name = "external_source") val externalSource: String? = null,
 )

@@ -85,7 +85,8 @@ object ExternalChangesProcessor {
             processedIds.add(op.opId)
 
             val ts = op.timestampEpochMillis.takeIf { it > 0L } ?: nowMillis
-            val source = "external:${op.sourceApp.ifBlank { "unknown" }}"
+            val externalSourceLabel = op.sourceApp.trim().takeIf { it.isNotBlank() } ?: "external"
+            val source = "external:$externalSourceLabel"
 
             val result: Result<String> = runCatching {
                 when (op.action) {
@@ -95,7 +96,14 @@ object ExternalChangesProcessor {
                             ?: error("ADD_SEMESTER requires 'title'")
                         val syncId = op.syncId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
                         if (semesters.none { it.syncId == syncId }) {
-                            semesters.add(BackupSemester(syncId = syncId, title = title, updatedAtEpochMillis = ts))
+                            semesters.add(
+                                BackupSemester(
+                                    syncId = syncId,
+                                    title = title,
+                                    updatedAtEpochMillis = ts,
+                                    externalSource = externalSourceLabel,
+                                )
+                            )
                         }
                         events.add(event(op.opId, SyncEntityType.SEMESTER, syncId, SyncOperation.CREATE, ts, source, title))
                         syncId
@@ -126,18 +134,18 @@ object ExternalChangesProcessor {
                         subGrades.removeAll { it.gradeSyncId in removedGradeIds }
 
                         removedSubGrades.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.SUB_GRADE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
                         removedGrades.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.GRADE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.GRADE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.GRADE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
                         removedCourses.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.COURSE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.COURSE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.COURSE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
-                        tombstones.add(BackupTombstone(SyncEntityType.SEMESTER, target.id, target.syncId, ts))
+                        tombstones.add(BackupTombstone(SyncEntityType.SEMESTER, target.syncId, ts))
                         events.add(event(op.opId, SyncEntityType.SEMESTER, target.syncId, SyncOperation.DELETE, ts, source, target.title))
                         target.syncId
                     }
@@ -179,6 +187,7 @@ object ExternalChangesProcessor {
                                 title = title,
                                 uc = uc,
                                 updatedAtEpochMillis = ts,
+                                externalSource = externalSourceLabel,
                             )
                         )
                         events.add(event(op.opId, SyncEntityType.COURSE, syncId, SyncOperation.CREATE, ts, source, title))
@@ -222,14 +231,14 @@ object ExternalChangesProcessor {
                         subGrades.removeAll { it.gradeSyncId in removedGradeIds }
 
                         removedSubGrades.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.SUB_GRADE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
                         removedGrades.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.GRADE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.GRADE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.GRADE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
-                        tombstones.add(BackupTombstone(SyncEntityType.COURSE, target.id, target.syncId, ts))
+                        tombstones.add(BackupTombstone(SyncEntityType.COURSE, target.syncId, ts))
                         events.add(event(op.opId, SyncEntityType.COURSE, target.syncId, SyncOperation.DELETE, ts, source, target.title))
                         target.syncId
                     }
@@ -261,6 +270,7 @@ object ExternalChangesProcessor {
                                 weightingPercentage = weighting,
                                 createdAtEpochMillis = ts,
                                 updatedAtEpochMillis = ts,
+                                externalSource = externalSourceLabel,
                             )
                         )
                         events.add(event(op.opId, SyncEntityType.GRADE, syncId, SyncOperation.CREATE, ts, source, title))
@@ -307,10 +317,10 @@ object ExternalChangesProcessor {
                         val removedSubGrades = subGrades.filter { it.gradeSyncId == target.syncId }
                         subGrades.removeAll { it.gradeSyncId == target.syncId }
                         removedSubGrades.forEach {
-                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.id, it.syncId, ts))
+                            tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, it.syncId, ts))
                             events.add(event("${op.opId}-${it.syncId}", SyncEntityType.SUB_GRADE, it.syncId, SyncOperation.DELETE, ts, source, it.title))
                         }
-                        tombstones.add(BackupTombstone(SyncEntityType.GRADE, target.id, target.syncId, ts))
+                        tombstones.add(BackupTombstone(SyncEntityType.GRADE, target.syncId, ts))
                         events.add(event(op.opId, SyncEntityType.GRADE, target.syncId, SyncOperation.DELETE, ts, source, target.title))
                         target.syncId
                     }
@@ -335,6 +345,7 @@ object ExternalChangesProcessor {
                                 title = title,
                                 gradePercentage = percentage,
                                 updatedAtEpochMillis = ts,
+                                externalSource = externalSourceLabel,
                             )
                         )
                         events.add(event(op.opId, SyncEntityType.SUB_GRADE, syncId, SyncOperation.CREATE, ts, source, title))
@@ -373,7 +384,7 @@ object ExternalChangesProcessor {
                                 (op.localId != null && it.id == op.localId)
                         }.takeIf { it >= 0 } ?: error("Sub-grade not found for DELETE_SUB_GRADE")
                         val target = subGrades.removeAt(idx)
-                        tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, target.id, target.syncId, ts))
+                        tombstones.add(BackupTombstone(SyncEntityType.SUB_GRADE, target.syncId, ts))
                         events.add(event(op.opId, SyncEntityType.SUB_GRADE, target.syncId, SyncOperation.DELETE, ts, source, target.title))
                         target.syncId
                     }

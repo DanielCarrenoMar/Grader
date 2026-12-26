@@ -83,4 +83,21 @@ class EditCourseViewModelTest {
 
         assertEquals(repo.typeGrades.first().id, vm.selectedTypeGradeId.intValue)
     }
+
+    @Test
+    fun getCourseFromId_loadsExternalSource() = runTest {
+        val courseId = repo.saveCourse(
+            com.app.grader.domain.model.CourseModel(
+                title = "M75 Course",
+                uc = 3,
+                semesterId = null,
+                typeGradeId = 3,
+                externalSource = "m75",
+            )
+        ).toInt()
+
+        viewModel.getCourseFromId(courseId)
+
+        assertEquals("m75", viewModel.externalSource.value)
+    }
 }

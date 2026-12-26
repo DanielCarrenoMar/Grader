@@ -117,4 +117,21 @@ class CourseViewModelTest {
         viewModel.deactivateCalculationMode()
         assertFalse(viewModel.isCalculationModeActive.value)
     }
+
+    @Test
+    fun reloadCourse_updatesDataAndInvokesOnCourseNotFoundWhenDeleted() = runTest {
+        val typeGrade = repo.getTypeGradeById(3)!!
+        val courseId = repo.saveCourse(CourseModel(title = "Calc", uc = 4, semesterId = null, typeGradeId = 3)).toInt()
+        repo.saveGrade(GradeModel(courseId, "P1", "", 14.0, typeGrade, Percentage(50.0)))
+
+        viewModel.reloadCourse(courseId)
+        assertEquals("Calc", viewModel.course.value.title)
+        assertEquals(1, viewModel.grades.value.size)
+        assertEquals(7.0, viewModel.accumulatePoints.doubleValue, 1e-6)
+
+        repo.deleteCourseById(courseId)
+        var notFoundCalled = false
+        viewModel.reloadCourse(courseId, onCourseNotFound = { notFoundCalled = true })
+        assertTrue(notFoundCalled)
+    }
 }

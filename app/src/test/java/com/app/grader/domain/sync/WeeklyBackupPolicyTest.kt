@@ -26,7 +26,7 @@ class WeeklyBackupPolicyTest {
     @Test
     fun extractWeekKey_parsesValidFileNameAndRejectsInvalid() {
         assertEquals("2026-W02", WeeklyBackupPolicy.extractWeekKey("grader_backup_2026-W02.json"))
-        assertNull(WeeklyBackupPolicy.extractWeekKey("grader_sync.json"))
+        assertNull(WeeklyBackupPolicy.extractWeekKey("manifest.json"))
         assertNull(WeeklyBackupPolicy.extractWeekKey("random.json"))
     }
 

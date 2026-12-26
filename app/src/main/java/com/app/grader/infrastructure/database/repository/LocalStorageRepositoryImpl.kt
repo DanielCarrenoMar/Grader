@@ -397,6 +397,7 @@ class LocalStorageRepositoryImpl @Inject constructor(
                     ),
                     size = row.courseCount,
                     weight = row.totalUc,
+                    externalSource = row.externalSource,
                 )
             }
         } else {
@@ -500,7 +501,7 @@ class LocalStorageRepositoryImpl @Inject constructor(
             val now = System.currentTimeMillis()
             val count = transactionRunner.runInTransaction {
                 val courseSyncIds = courseDao.getSyncIdsFromSemesterId(semesterIdSender)
-                val moved = semesterDao.transferSemesterToSemester(semesterIdSender, semesterIdReceiver)
+                val moved = semesterDao.transferSemesterToSemester(semesterIdSender, semesterIdReceiver, now)
                 if (moved > 0) {
                     courseSyncIds.forEach { syncId ->
                         syncChangeRecorder.record(SyncEntityType.COURSE, syncId, SyncOperation.UPDATE, now)

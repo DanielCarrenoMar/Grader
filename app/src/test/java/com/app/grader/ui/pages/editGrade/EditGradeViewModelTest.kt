@@ -161,4 +161,41 @@ class EditGradeViewModelTest {
         // Verify first subgrade directly reflected in gradeValue
         assertEquals("12", viewModel.uiState.value.gradeValue)
     }
+
+    @Test
+    fun loadGradeFromId_loadsAndPreservesExternalSourceOnSubGradeEdit() = runTest {
+        val typeGrade = repo.getTypeGradeById(3)!!
+        val courseId = repo.saveCourse(CourseModel(title = "Bio", uc = 3, semesterId = null, typeGradeId = 3)).toInt()
+        val gradeId = repo.saveGrade(
+            GradeModel(
+                courseId = courseId,
+                title = "Lab",
+                description = "",
+                gradeValueRaw = 16.0,
+                typeGradeModel = typeGrade,
+                weight = Percentage(50.0),
+                externalSource = "m75",
+            )
+        ).toInt()
+        repo.saveSubGrade(
+            com.app.grader.domain.model.SubGradeModel.create(
+                gradeId = gradeId,
+                title = "Sub 1",
+                gradeValue = 16.0,
+                minToPass = typeGrade.minToPass,
+                max = typeGrade.max,
+                externalSource = "m75",
+            ).getOrThrow()
+        )
+
+        viewModel.setCourseId(courseId, gradeId)
+        viewModel.loadGradeFromId(gradeId)
+        viewModel.loadSubGradesFromGrade(gradeId)
+
+        assertEquals("m75", viewModel.uiState.value.externalSource)
+        assertEquals("m75", viewModel.uiState.value.subGrades.single().externalSource)
+
+        viewModel.setSubGrade(0, "18")
+        assertEquals("m75", viewModel.uiState.value.subGrades.single().externalSource)
+    }
 }

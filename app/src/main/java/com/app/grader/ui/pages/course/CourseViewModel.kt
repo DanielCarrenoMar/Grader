@@ -229,6 +229,8 @@ class CourseViewModel @Inject constructor(
         typeGradeModel = this.typeGradeModel,
         weight = this.weight,
         id = this.id,
+        createdAt = this.createdAt,
+        externalSource = this.externalSource,
     )
 
     fun deleteSelf(navigateTo: () -> Unit) {
@@ -298,7 +300,8 @@ class CourseViewModel @Inject constructor(
             getCourseByIdUseCase(courseId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        _course.value = result.data!!
+                        val loaded = result.data ?: return@collect
+                        _course.value = loaded
                         recalculateNeededGrades()
                     }
                     is Resource.Loading -> {}
@@ -307,6 +310,43 @@ class CourseViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    fun reloadCourse(courseId: Int, onCourseNotFound: () -> Unit = {}) {
+        viewModelScope.launch {
+            val courseResult = getCourseByIdUseCase(courseId).firstOrNull { it !is Resource.Loading }
+            if (courseResult is Resource.Success) {
+                val loadedCourse = courseResult.data
+                if (loadedCourse == null) {
+                    onCourseNotFound()
+                    return@launch
+                }
+                _course.value = loadedCourse
+            } else if (courseResult is Resource.Error) {
+                Log.e("CourseViewModel", "Error reloadCourse getCourse: ${courseResult.message}")
+            }
+
+            val gradesResult = getGradesFromCourseUseCase(courseId).firstOrNull { it !is Resource.Loading }
+            if (gradesResult is Resource.Success) {
+                _grades.value = gradesResult.data.orEmpty()
+                _isLoading.value = false
+            } else if (gradesResult is Resource.Error) {
+                Log.e("CourseViewModel", "Error reloadCourse getGrades: ${gradesResult.message}")
+            }
+
+            val statsResult = getCourseStatisticsUseCase(courseId).firstOrNull { it !is Resource.Loading }
+            if (statsResult is Resource.Success) {
+                statsResult.data?.let { stats ->
+                    _totalPercentage.value = stats.totalPercentage
+                    _accumulatePoints.doubleValue = stats.accumulatePoints
+                    _pendingPoints.doubleValue = stats.pendingPoints
+                }
+            } else if (statsResult is Resource.Error) {
+                Log.e("CourseViewModel", "Error reloadCourse getStats: ${statsResult.message}")
+            }
+
+            recalculateNeededGrades()
         }
     }
 

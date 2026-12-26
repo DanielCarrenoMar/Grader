@@ -25,6 +25,9 @@ open class EditSemesterViewModel(
     private val _isSaving = mutableStateOf(false)
     val isSaving = _isSaving
 
+    private val _externalSource = mutableStateOf<String?>(null)
+    val externalSource = _externalSource
+
     fun setTitle(newTitle: String) {
         if (newTitle.isBlank()) {
             _title.value = "Sin Título"
@@ -39,9 +42,10 @@ open class EditSemesterViewModel(
             getSemesterByIdUseCase(semesteId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        val course = result.data!!
-                        _title.value = course.title
-                        _showTitle.value = course.title
+                        val semester = result.data ?: return@collect
+                        _title.value = semester.title
+                        _showTitle.value = semester.title
+                        _externalSource.value = semester.externalSource
                     }
                     is Resource.Loading -> {
                         // Handle loading state if needed

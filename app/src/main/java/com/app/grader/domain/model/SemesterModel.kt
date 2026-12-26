@@ -9,6 +9,7 @@ data class SemesterModel (
     val size: Int = 0,
     val weight: Int = 0,
     val id: Int = -1,
+    val externalSource: String? = null,
 ){
     companion object {
         val DEFAULT = SemesterModel(
@@ -19,6 +20,7 @@ data class SemesterModel (
 fun SemesterModel.toSemesterEntity():SemesterEntity{
     return SemesterEntity(
         title = this.title,
+        externalSource = this.externalSource,
     )
 }
 fun SemesterEntity.toSemesterModel(average: GradeValue, size: Int, weight: Int):SemesterModel{
@@ -27,6 +29,7 @@ fun SemesterEntity.toSemesterModel(average: GradeValue, size: Int, weight: Int):
         average = average,
         size = size,
         weight = weight,
-        id = this.id
+        id = this.id,
+        externalSource = this.externalSource,
     )
 }

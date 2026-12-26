@@ -58,6 +58,7 @@ data class EditGradeUiState(
     val subGrades: List<SubGradeModel> = emptyList(),
     val subGradeTexts: List<String> = emptyList(),
     val fieldErrors: Map<String, String> = emptyMap(),
+    val externalSource: String? = null,
 )
 
 @HiltViewModel
@@ -240,6 +241,7 @@ class EditGradeViewModel @Inject constructor(
                 minToPass = typeGrade.minToPass,
                 max = typeGrade.max,
                 id = current.id,
+                externalSource = current.externalSource,
             )
         }
         val updatedModels = _subGrades.toMutableList()
@@ -337,13 +339,14 @@ class EditGradeViewModel @Inject constructor(
             getGradeByIdUseCase(gradeId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        val grade = result.data!!
+                        val grade = result.data ?: return@collect
                         _uiState.update {
                             it.copy(
                                 title = grade.title,
                                 description = grade.description,
                                 gradeValue = grade.gradeValue.toString(),
                                 percentage = grade.weight.toString(),
+                                externalSource = grade.externalSource,
                             )
                         }
                         actMax()
@@ -405,6 +408,7 @@ class EditGradeViewModel @Inject constructor(
                     minToPass = newScale.minToPass,
                     max = newScale.max,
                     id = subGrade.id,
+                    externalSource = subGrade.externalSource,
                 ).getOrElse { subGrade.actTypeGrade(newScale) }
             }
             _uiState.update { state ->
@@ -477,6 +481,7 @@ class EditGradeViewModel @Inject constructor(
                     minToPass = typeGrade.minToPass,
                     max = typeGrade.max,
                     id = subgrade.id,
+                    externalSource = subgrade.externalSource,
                 )
             }
             result.getOrElse {
@@ -498,7 +503,8 @@ class EditGradeViewModel @Inject constructor(
             percentage = percentage,
             typeGrade = typeGrade,
             id = gradeId,
-            subgrades = subgradeModels
+            subgrades = subgradeModels,
+            externalSource = state.externalSource,
         )
 
         if (result.isFailure) {

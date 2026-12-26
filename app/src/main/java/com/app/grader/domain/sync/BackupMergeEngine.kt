@@ -33,7 +33,7 @@ data class DirectEditDetectionResult(
  * - Combina historiales de cambios (`sync_history.json`) y tombstones.
  * - Impide que registros eliminados resuciten al sincronizar.
  * - Resuelve conflictos de suma de ponderaciones > 100% priorizando las notas más recientes.
- * - Detecta ediciones directas realizadas por apps externas en `grader_sync.json`.
+ * - Detecta ediciones directas realizadas por apps externas en los shards de `Grader/data/`.
  */
 object BackupMergeEngine {
 
@@ -106,6 +106,9 @@ object BackupMergeEngine {
             updatedAtOf = { it.updatedAtEpochMillis },
             contentHashOf = { hashContent(it.title) },
             tombstones = tombstoneMap,
+            preserveMetadata = { winner, loser ->
+                winner.copy(externalSource = winner.externalSource ?: loser.externalSource)
+            },
         )
         val validSemesterKeys = mergedSemesters.map { it.syncId }.toSet()
 
@@ -117,6 +120,9 @@ object BackupMergeEngine {
             updatedAtOf = { it.updatedAtEpochMillis },
             contentHashOf = { hashContent(it.semesterSyncId, it.typeGradeSyncId, it.title, it.uc) },
             tombstones = tombstoneMap,
+            preserveMetadata = { winner, loser ->
+                winner.copy(externalSource = winner.externalSource ?: loser.externalSource)
+            },
         )
             .filter { it.semesterSyncId == null || it.semesterSyncId in validSemesterKeys }
             .map { course ->
@@ -138,6 +144,9 @@ object BackupMergeEngine {
                 hashContent(it.courseSyncId, it.title, it.description, it.gradePercentage, it.weightingPercentage)
             },
             tombstones = tombstoneMap,
+            preserveMetadata = { winner, loser ->
+                winner.copy(externalSource = winner.externalSource ?: loser.externalSource)
+            },
         ).filter { it.courseSyncId in validCourseKeys }
 
         val adjustmentEvents = mutableListOf<SyncChangeEvent>()
@@ -158,6 +167,9 @@ object BackupMergeEngine {
             updatedAtOf = { it.updatedAtEpochMillis },
             contentHashOf = { hashContent(it.gradeSyncId, it.title, it.gradePercentage) },
             tombstones = tombstoneMap,
+            preserveMetadata = { winner, loser ->
+                winner.copy(externalSource = winner.externalSource ?: loser.externalSource)
+            },
         ).filter { it.gradeSyncId in validGradeKeys }
 
         val finalTombstones = mergeTombstones(combinedTombstones, adjustmentTombstones)
@@ -200,7 +212,7 @@ object BackupMergeEngine {
     }
 
     /**
-     * Detecta ediciones directas hechas sobre `grader_sync.json` por apps externas
+     * Detecta ediciones directas hechas sobre los shards de `Grader/data/` por apps externas
      * comparando el hash de cada entidad contra el último baseline sincronizado.
      * Si el contenido cambió pero `updatedAtEpochMillis` no avanzó, se eleva el timestamp
      * para que el cambio externo prevalezca sobre la copia local y se registra en el historial.
@@ -375,7 +387,6 @@ object BackupMergeEngine {
                         outTombstones.add(
                             BackupTombstone(
                                 entityType = SyncEntityType.GRADE,
-                                entityId = grade.id,
                                 entitySyncId = grade.syncId,
                                 deletedAtEpochMillis = maxOf(grade.updatedAtEpochMillis + 1L, nowMillis),
                             )
@@ -469,6 +480,7 @@ object BackupMergeEngine {
         updatedAtOf: (T) -> Long,
         contentHashOf: (T) -> String,
         tombstones: Map<Pair<SyncEntityType, String>, BackupTombstone>,
+        preserveMetadata: ((winner: T, loser: T) -> T)? = null,
     ): List<T> {
         val merged = LinkedHashMap<String, T>()
         local.forEach { merged[syncIdOf(it)] = it }
@@ -485,9 +497,9 @@ object BackupMergeEngine {
                     remoteTs < localTs -> false
                     else -> contentHashOf(remoteItem) > contentHashOf(localItem)
                 }
-                if (remoteWins) {
-                    merged[key] = remoteItem
-                }
+                val winner = if (remoteWins) remoteItem else localItem
+                val loser = if (remoteWins) localItem else remoteItem
+                merged[key] = preserveMetadata?.invoke(winner, loser) ?: winner
             }
         }
         return merged.values.filter { item ->

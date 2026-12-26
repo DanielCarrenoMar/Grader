@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.app.grader.domain.model.backup.BackupTombstone
-import com.app.grader.domain.model.backup.SyncEntityType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -22,14 +21,6 @@ class SyncMetadataStore @Inject constructor(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun getUpdatedAt(entityType: SyncEntityType, entityId: Int): Long {
-        return prefs.getLong(updatedAtKey(entityType, entityId), 0L)
-    }
-
-    fun setUpdatedAt(entityType: SyncEntityType, entityId: Int, epochMillis: Long) {
-        prefs.edit { putLong(updatedAtKey(entityType, entityId), epochMillis) }
-    }
-
     fun getPreferencesUpdatedAt(): Long {
         return prefs.getLong(KEY_PREFS_UPDATED_AT, 0L)
     }
@@ -42,20 +33,6 @@ class SyncMetadataStore @Inject constructor(
         val raw = prefs.getString(KEY_TOMBSTONES, null) ?: return emptyList()
         return runCatching { json.decodeFromString<List<BackupTombstone>>(raw) }
             .getOrDefault(emptyList())
-    }
-
-    fun recordTombstone(entityType: SyncEntityType, entityId: Int, deletedAtEpochMillis: Long) {
-        val current = getTombstones().toMutableList()
-        current.removeAll { it.entityType == entityType && it.entityId == entityId }
-        current.add(
-            BackupTombstone(
-                entityType = entityType,
-                entityId = entityId,
-                entitySyncId = "legacy:${entityType.name.lowercase()}:$entityId",
-                deletedAtEpochMillis = deletedAtEpochMillis,
-            )
-        )
-        saveTombstones(current)
     }
 
     fun replaceTombstones(tombstones: List<BackupTombstone>) {
@@ -120,8 +97,14 @@ class SyncMetadataStore @Inject constructor(
 
     fun getLastBackupWeekKey(): String? = prefs.getString(KEY_LAST_BACKUP_WEEK_KEY, null)
 
-    fun setLastBackupWeekKey(weekKey: String) {
-        prefs.edit { putString(KEY_LAST_BACKUP_WEEK_KEY, weekKey) }
+    fun setLastBackupWeekKey(weekKey: String?) {
+        prefs.edit {
+            if (weekKey.isNullOrBlank()) {
+                remove(KEY_LAST_BACKUP_WEEK_KEY)
+            } else {
+                putString(KEY_LAST_BACKUP_WEEK_KEY, weekKey)
+            }
+        }
     }
 
     fun getOrCreateDeviceId(): String {
@@ -161,9 +144,6 @@ class SyncMetadataStore @Inject constructor(
     fun setShardLocalHashes(hashes: Map<String, String>) {
         prefs.edit { putString(KEY_SHARD_LOCAL_HASHES, json.encodeToString(hashes)) }
     }
-
-    private fun updatedAtKey(entityType: SyncEntityType, entityId: Int): String =
-        "upd_${entityType.name}_$entityId"
 
     companion object {
         private const val PREFS_NAME = "sync_metadata"

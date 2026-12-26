@@ -43,6 +43,7 @@ import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
+import com.app.grader.ui.componets.ExternalSourceBadgeComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.InfoAlertDialogComp
 import com.app.grader.ui.testing.TestTags
@@ -134,6 +135,15 @@ fun EditCourseScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(10.dp))
+            val externalSource = viewModel.externalSource.value
+            if (courseId != -1 && !externalSource.isNullOrBlank()) {
+                ExternalSourceBadgeComp(
+                    externalSource = externalSource,
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .padding(bottom = 8.dp),
+                )
+            }
             EditScreenInputComp(
                 modifier = Modifier.testTag(TestTags.EDIT_COURSE_TITLE),
                 placeHolderText = stringResource(R.string.label_untitled),

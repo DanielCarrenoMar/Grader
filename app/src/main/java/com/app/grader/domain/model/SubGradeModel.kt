@@ -12,6 +12,7 @@ class SubGradeModel private constructor(
     private val minToPass: Double?,
     private val max: Int,
     val id: Int = -1,
+    val externalSource: String? = null,
 ) {
     val title: String = title?.ifBlank { "Sin título" } ?: "Sin título"
     val gradeValue: GradeValue = GradeValue(gradeValue, minToPass, max)
@@ -23,8 +24,9 @@ class SubGradeModel private constructor(
         minToPass: Double? = this.minToPass,
         max: Int = this.max,
         id: Int = this.id,
+        externalSource: String? = this.externalSource,
     ): SubGradeModel {
-        return create(gradeId, title, gradeValue, minToPass, max, id).getOrThrow()
+        return create(gradeId, title, gradeValue, minToPass, max, id, externalSource).getOrThrow()
     }
 
     companion object {
@@ -35,6 +37,7 @@ class SubGradeModel private constructor(
             minToPass: Double?,
             max: Int,
             id: Int = -1,
+            externalSource: String? = null,
         ): Result<SubGradeModel> {
             if (gradeId <= 0 && gradeId != -1) {
                 return Result.failure(IllegalArgumentException("El parámetro 'gradeId' ($gradeId) debe ser mayor a 0 o -1."))
@@ -48,7 +51,7 @@ class SubGradeModel private constructor(
             if (gradeValue != null && gradeValue !in 0.0..max.toDouble()) {
                 return Result.failure(IllegalArgumentException("La calificación ($gradeValue) debe estar entre 0 y $max."))
             }
-            return Result.success(SubGradeModel(gradeId, title, gradeValue, minToPass, max, id))
+            return Result.success(SubGradeModel(gradeId, title, gradeValue, minToPass, max, id, externalSource))
         }
     }
 }
@@ -58,6 +61,7 @@ fun SubGradeModel.toSubGradeEntity(): SubGradeEntity {
         gradeId = this.gradeId,
         title = this.title,
         gradePercentage = this.gradeValue.getGradePercentage(),
+        externalSource = this.externalSource,
     )
 }
 
@@ -70,6 +74,7 @@ fun SubGradeCalculate.toSubGradeModel(typeGradeModel: TypeGradeModel): SubGradeM
         minToPass = gradeValue.getMinToPass(),
         max = gradeValue.getMax().toInt(),
         id = this.id,
+        externalSource = this.externalSource,
     ).getOrThrow()
 }
 
@@ -88,6 +93,7 @@ fun SubGradeModel.actTypeGrade(typeGrade: TypeGradeModel): SubGradeModel {
     return this.copy(
         gradeValue = normalizedGradeValue.getValue(),
         minToPass = normalizedGradeValue.getMinToPass(),
-        max = normalizedGradeValue.getMax().toInt()
+        max = normalizedGradeValue.getMax().toInt(),
+        externalSource = this.externalSource,
     )
 }

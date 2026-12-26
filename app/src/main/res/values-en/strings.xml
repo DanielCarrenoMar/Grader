@@ -179,6 +179,7 @@
     <string name="config_drive_status_never_synced">Connected (%1$s) · Not synced yet</string>
     <string name="config_drive_status_connected_never_synced">Connected · Not synced yet</string>
     <string name="config_drive_status_last_sync">Last sync: %1$s</string>
+    <string name="config_drive_status_connected_last_sync">Connected (%1$s) · Last sync: %2$s</string>
     <string name="config_drive_connect">Connect Google Drive</string>
     <string name="config_drive_disconnect">Disconnect Google Drive</string>
     <string name="config_drive_connected_toast">Google Drive connected</string>
@@ -190,6 +191,9 @@
     <string name="config_drive_restore_action">Restore</string>
     <string name="config_drive_restore_success">Weekly backup restored (%1$d courses)</string>
     <string name="config_drive_restore_error">Error restoring backup: %1$s</string>
+    <string name="external_source_generic">External</string>
+    <string name="external_source_created_by">Created from %1$s</string>
+    <string name="external_source_cd">External source</string>
     <string name="config_rate_app">Enjoying the app? Rate us!</string>
     <string name="config_report_bug">Report a bug or suggestion</string>
     <string name="config_delete_all">Delete all app data</string>

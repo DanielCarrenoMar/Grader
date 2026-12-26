@@ -29,6 +29,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.EditScreenInputComp
+import com.app.grader.ui.componets.ExternalSourceBadgeComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.theme.AppIcons
 
@@ -82,6 +83,15 @@ fun EditSemesterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(10.dp))
+            val externalSource = viewModel.externalSource.value
+            if (semesterId != -1 && !externalSource.isNullOrBlank()) {
+                ExternalSourceBadgeComp(
+                    externalSource = externalSource,
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .padding(bottom = 8.dp),
+                )
+            }
             EditScreenInputComp(
                 placeHolderText = stringResource(R.string.edit_grade_title_placeholder),
                 value = viewModel.showTitle.value,

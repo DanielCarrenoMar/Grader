@@ -24,6 +24,7 @@ open class GradeModel(
     val weight: Percentage,
     val id: Int = -1,
     val createdAt: Date? = null,
+    val externalSource: String? = null,
 ){
     constructor() : this(
         courseId = -1,
@@ -79,8 +80,9 @@ open class GradeModel(
             weight: Percentage,
             typeGradeModel: TypeGradeModel,
             id: Int = -1,
+            externalSource: String? = null,
         ): Result<GradeModel> = runCatching {
-            GradeModel(courseId, title, description, gradeValue, typeGradeModel, weight, id)
+            GradeModel(courseId, title, description, gradeValue, typeGradeModel, weight, id, externalSource = externalSource)
         }
 
         fun createFromGradePercentage(
@@ -92,13 +94,14 @@ open class GradeModel(
             typeGradeModel: TypeGradeModel,
             id: Int = -1,
             createdAt: Date? = null,
+            externalSource: String? = null,
         ): GradeModel {
             val gradeValueRaw = if (!typeGradeModel.isDirectPercentage) {
                 gradePercentage?.let { it * typeGradeModel.max / 100.0 }
             } else {
                 gradePercentage?.let { it * weight.getPercentage() / 100.0 }
             }
-            return GradeModel(courseId, title, description, gradeValueRaw, typeGradeModel, weight, id, createdAt)
+            return GradeModel(courseId, title, description, gradeValueRaw, typeGradeModel, weight, id, createdAt, externalSource)
         }
     }
 }
@@ -110,6 +113,7 @@ fun GradeModel.toGradeEntity(): GradeEntity {
         description = this.description,
         gradePercentage = this.getGradePercentage(),
         weightingPercentage = this.weight.getPercentage(),
+        externalSource = this.externalSource,
     )
 }
 
@@ -123,5 +127,6 @@ fun CalculatedGrade.toGradeModel(typeGradeModel: TypeGradeModel): GradeModel {
         typeGradeModel = typeGradeModel,
         id = this.id,
         createdAt = this.createdAt,
+        externalSource = this.externalSource,
     )
 }

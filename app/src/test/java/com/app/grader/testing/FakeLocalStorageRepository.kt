@@ -326,6 +326,8 @@ class FakeLocalStorageRepository : LocalStorageRepository {
             typeGradeModel = gradeModel.typeGradeModel,
             weight = gradeModel.weight,
             id = id,
+            createdAt = gradeModel.createdAt,
+            externalSource = gradeModel.externalSource,
         )
         grades.add(saved)
         saveGradeCalls.add(saved)

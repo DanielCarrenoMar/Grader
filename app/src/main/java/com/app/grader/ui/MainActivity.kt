@@ -76,7 +76,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        driveSyncScheduler.cancelPeriodicSync()
         val status = driveSyncRepository.getStatus()
         if (status.isAuthConfigured && status.isSyncEnabled) {
             driveSyncScheduler.enqueueImmediateSync()

@@ -12,11 +12,12 @@ data class SubGradeCalculate(
     @ColumnInfo(name = "grade_id") val gradeId: Int,
     @ColumnInfo(name = "title") val title: String,
     @ColumnInfo(name = "grade_percentage") val gradePercentage: Double?,
+    @ColumnInfo(name = "external_source") val externalSource: String? = null,
 )
 
 @Dao
 interface SubGradeDao {
-    @Query("SELECT sg.id, sg.grade_id, sg.title, sg.grade_percentage FROM sub_grade sg WHERE sg.grade_id = :gradeId")
+    @Query("SELECT sg.id, sg.grade_id, sg.title, sg.grade_percentage, sg.external_source FROM sub_grade sg WHERE sg.grade_id = :gradeId")
     suspend fun getSubGradesFromGradeId(gradeId: Int): List<SubGradeCalculate>
 
     @Query("SELECT * FROM sub_grade ORDER BY id ASC")
@@ -64,6 +65,6 @@ interface SubGradeDao {
     @Query("DELETE FROM sqlite_sequence WHERE name = 'sub_grade'")
     suspend fun resetIncrementalSubGrade()
 
-    @Query("SELECT sg.id, sg.grade_id, sg.title, sg.grade_percentage FROM sub_grade sg WHERE sg.id = :subGradeId")
+    @Query("SELECT sg.id, sg.grade_id, sg.title, sg.grade_percentage, sg.external_source FROM sub_grade sg WHERE sg.id = :subGradeId")
     suspend fun getSubGradeFromId(subGradeId: Int): SubGradeCalculate?
 }

@@ -54,7 +54,7 @@ internal class FakeSemesterDao : SemesterDao {
     override suspend fun getSemestersStatistics(averageCoursesRounded: Boolean): SemesterStatistics =
         SemesterStatistics(totalCourses = 0, totalWeight = 0, totalAverage = null)
 
-    override suspend fun transferSemesterToSemester(semesterIdSender: Int?, semesterIdReceiver: Int?): Int = 0
+    override suspend fun transferSemesterToSemester(semesterIdSender: Int?, semesterIdReceiver: Int?, updatedAt: Long): Int = 0
 }
 
 internal class FakeCourseDao : CourseDao {

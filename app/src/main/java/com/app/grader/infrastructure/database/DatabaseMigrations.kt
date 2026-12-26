@@ -558,3 +558,45 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
         }
     }
 }
+
+/**
+ * Migración 13 → 14:
+ * Añade la columna `external_source` a `semester`, `course`, `grade` y `sub_grade`
+ * para persistir el origen de elementos creados por fuentes externas, con backfill
+ * desde `sync_change_log` para los registros ya importados.
+ */
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.beginTransaction()
+        try {
+            val tableToEntityType = listOf(
+                "semester" to "SEMESTER",
+                "course" to "COURSE",
+                "grade" to "GRADE",
+                "sub_grade" to "SUB_GRADE",
+            )
+            tableToEntityType.forEach { (table, entityType) ->
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `external_source` TEXT DEFAULT NULL")
+                db.execSQL(
+                    """
+                    UPDATE `$table`
+                    SET `external_source` = (
+                        SELECT substr(`source_id`, 10)
+                        FROM `sync_change_log`
+                        WHERE `entity_type` = '$entityType'
+                          AND `entity_sync_id` = `$table`.`sync_id`
+                          AND `operation` = 'CREATE'
+                          AND `source_id` LIKE 'external:%'
+                        ORDER BY `timestamp_epoch_millis` ASC
+                        LIMIT 1
+                    )
+                    WHERE `external_source` IS NULL
+                    """.trimIndent()
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+}

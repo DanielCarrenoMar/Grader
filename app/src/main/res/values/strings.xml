@@ -179,6 +179,7 @@
     <string name="config_drive_status_never_synced">Conectado (%1$s) · Sin sincronizar</string>
     <string name="config_drive_status_connected_never_synced">Conectado · Sin sincronizar</string>
     <string name="config_drive_status_last_sync">Última sincronización: %1$s</string>
+    <string name="config_drive_status_connected_last_sync">Conectado (%1$s) · Última sincronización: %2$s</string>
     <string name="config_drive_connect">Conectar Google Drive</string>
     <string name="config_drive_disconnect">Desconectar Google Drive</string>
     <string name="config_drive_connected_toast">Google Drive conectado</string>
@@ -190,6 +191,9 @@
     <string name="config_drive_restore_action">Restaurar</string>
     <string name="config_drive_restore_success">Copia semanal restaurada (%1$d asignaturas)</string>
     <string name="config_drive_restore_error">Error al restaurar copia: %1$s</string>
+    <string name="external_source_generic">Externo</string>
+    <string name="external_source_created_by">Creado desde %1$s</string>
+    <string name="external_source_cd">Origen externo</string>
     <string name="config_rate_app">¿Te gustó la app? ¡Califícanos!</string>
     <string name="config_report_bug">Reportar bug o sugerencia</string>
     <string name="config_delete_all">Eliminar todos los datos de la app</string>

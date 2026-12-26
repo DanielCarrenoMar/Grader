@@ -13,6 +13,7 @@ data class SemesterSummaryRow(
     @ColumnInfo(name = "course_count") val courseCount: Int,
     @ColumnInfo(name = "total_uc") val totalUc: Int,
     @ColumnInfo(name = "average") val average: Double?,
+    @ColumnInfo(name = "external_source") val externalSource: String? = null,
 )
 
 data class SemesterStatistics(
@@ -32,7 +33,8 @@ interface SemesterDao {
             "COUNT(c.id) AS course_count, " +
             "COALESCE(SUM(c.uc), 0) AS total_uc, " +
             "SUM(CASE WHEN ca.course_average IS NOT NULL THEN ca.course_average * c.uc ELSE 0 END) / " +
-            "NULLIF(SUM(CASE WHEN ca.course_average IS NOT NULL THEN c.uc ELSE 0 END), 0) AS average " +
+            "NULLIF(SUM(CASE WHEN ca.course_average IS NOT NULL THEN c.uc ELSE 0 END), 0) AS average, " +
+            "s.external_source " +
             "FROM semester s " +
             "LEFT JOIN course c ON c.semester_id = s.id " +
             "LEFT JOIN (" +
@@ -111,6 +113,10 @@ interface SemesterDao {
     )
     suspend fun getSemestersStatistics(averageCoursesRounded: Boolean): SemesterStatistics
 
-    @Query("UPDATE course SET semester_id = :semesterIdReceiver WHERE ( (:semesterIdSender IS NULL AND semester_id IS NULL) OR semester_id = :semesterIdSender )")
-    suspend fun transferSemesterToSemester(semesterIdSender: Int?, semesterIdReceiver: Int?): Int
+    @Query("UPDATE course SET semester_id = :semesterIdReceiver, updated_at = :updatedAt WHERE ( (:semesterIdSender IS NULL AND semester_id IS NULL) OR semester_id = :semesterIdSender )")
+    suspend fun transferSemesterToSemester(
+        semesterIdSender: Int?,
+        semesterIdReceiver: Int?,
+        updatedAt: Long = System.currentTimeMillis(),
+    ): Int
 }

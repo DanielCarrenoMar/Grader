@@ -51,14 +51,18 @@ class BackupAndSyncViewModel @Inject constructor(
         driveStatus.value = driveSyncRepository.getStatus()
     }
 
+    fun createGoogleAccountPickerIntent(): Intent =
+        googleDriveAuthProvider.buildAccountPickerIntent()
+
     fun connectGoogleDrive(
+        accountEmail: String? = null,
         onNeedsConsent: (IntentSender) -> Unit,
         onConnected: () -> Unit,
         onError: (String) -> Unit,
     ) {
         viewModelScope.launch {
             try {
-                val result = googleDriveAuthProvider.requestAuthorization()
+                val result = googleDriveAuthProvider.requestAuthorization(accountEmail)
                 if (result.hasResolution()) {
                     val intentSender = result.pendingIntent?.intentSender
                     if (intentSender != null) {
@@ -146,7 +150,7 @@ class BackupAndSyncViewModel @Inject constructor(
                 }
                 backupRepository.importFromJson(rawJson).fold(
                     onSuccess = { summary ->
-                        if (driveStatus.value.isSyncEnabled && driveStatus.value.isAuthConfigured) {
+                        if (driveStatus.value.isConnected && driveStatus.value.isSyncEnabled && driveStatus.value.isAuthConfigured) {
                             driveSyncScheduler.enqueueImmediateSync()
                         }
                         onSuccess(summary)
@@ -166,7 +170,6 @@ class BackupAndSyncViewModel @Inject constructor(
     fun setDriveAutoSyncEnabled(enabled: Boolean) {
         driveSyncRepository.setSyncEnabled(enabled)
         if (enabled && driveSyncRepository.getStatus().isAuthConfigured) {
-            driveSyncScheduler.cancelPeriodicSync()
             driveSyncScheduler.enqueueImmediateSync()
         } else {
             driveSyncScheduler.cancelAll()
@@ -221,7 +224,12 @@ class BackupAndSyncViewModel @Inject constructor(
         isImporting.value = true
         viewModelScope.launch {
             driveSyncRepository.restoreWeeklyBackup(fileId).fold(
-                onSuccess = { summary -> onSuccess(summary) },
+                onSuccess = { summary ->
+                    if (driveStatus.value.isConnected && driveStatus.value.isSyncEnabled && driveStatus.value.isAuthConfigured) {
+                        driveSyncScheduler.scheduleDebouncedSync()
+                    }
+                    onSuccess(summary)
+                },
                 onFailure = { error -> onError(error.message ?: "Failed to restore backup") },
             )
             isImporting.value = false

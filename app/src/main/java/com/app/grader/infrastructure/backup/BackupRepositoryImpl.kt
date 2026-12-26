@@ -36,7 +36,6 @@ import com.app.grader.infrastructure.sync.SyncMetadataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Date
-import java.util.UUID
 import javax.inject.Inject
 
 class BackupRepositoryImpl @Inject constructor(
@@ -108,6 +107,7 @@ class BackupRepositoryImpl @Inject constructor(
                     syncId = entity.syncId,
                     title = entity.title,
                     updatedAtEpochMillis = entity.updatedAt,
+                    externalSource = entity.externalSource,
                 )
             }
             val courses = rawCourses.map { entity ->
@@ -121,6 +121,7 @@ class BackupRepositoryImpl @Inject constructor(
                     title = entity.title,
                     uc = entity.uc,
                     updatedAtEpochMillis = entity.updatedAt,
+                    externalSource = entity.externalSource,
                 )
             }
             val grades = rawGrades.map { entity ->
@@ -135,6 +136,7 @@ class BackupRepositoryImpl @Inject constructor(
                     weightingPercentage = entity.weightingPercentage,
                     createdAtEpochMillis = entity.createdAt.time,
                     updatedAtEpochMillis = entity.updatedAt.takeIf { it > 0L } ?: entity.createdAt.time,
+                    externalSource = entity.externalSource,
                 )
             }
             val subGrades = rawSubGrades.map { entity ->
@@ -146,6 +148,7 @@ class BackupRepositoryImpl @Inject constructor(
                     title = entity.title,
                     gradePercentage = entity.gradePercentage,
                     updatedAtEpochMillis = entity.updatedAt,
+                    externalSource = entity.externalSource,
                 )
             }
             val selectedPaletteId = appConfigRepository.getSelectedThemePaletteId()
@@ -342,6 +345,7 @@ class BackupRepositoryImpl @Inject constructor(
                                 title = item.title,
                                 syncId = item.syncId,
                                 updatedAt = item.updatedAtEpochMillis,
+                                externalSource = item.externalSource,
                             )
                         }
                     )
@@ -362,6 +366,7 @@ class BackupRepositoryImpl @Inject constructor(
                                 uc = item.uc,
                                 syncId = item.syncId,
                                 updatedAt = item.updatedAtEpochMillis,
+                                externalSource = item.externalSource,
                             )
                         }
                     )
@@ -380,6 +385,7 @@ class BackupRepositoryImpl @Inject constructor(
                                 createdAt = Date(item.createdAtEpochMillis),
                                 syncId = item.syncId,
                                 updatedAt = item.updatedAtEpochMillis,
+                                externalSource = item.externalSource,
                             )
                         }
                     )
@@ -395,6 +401,7 @@ class BackupRepositoryImpl @Inject constructor(
                                 gradePercentage = item.gradePercentage,
                                 syncId = item.syncId,
                                 updatedAt = item.updatedAtEpochMillis,
+                                externalSource = item.externalSource,
                             )
                         }
                     )
@@ -430,13 +437,15 @@ class BackupRepositoryImpl @Inject constructor(
                     ?: normalized.preferences.defaultTypeGradeId
             }
 
-            // Restore preferences after DB transaction succeeds
+            // Restore preferences after DB transaction succeeds without re-triggering sync
             val prefs = normalized.preferences
-            appConfigRepository.setSelectedThemePaletteId(resolvedSelectedPaletteId)
-            appConfigRepository.setLanguageTag(prefs.languageTag)
-            appConfigRepository.setRoundFinalCourseAverage(prefs.roundFinalCourseAverage)
-            appConfigRepository.setSoundEffectsEnabled(prefs.soundEffectsEnabled)
-            appConfigRepository.setDefaultTypeGradeId(resolvedDefaultTypeGradeId)
+            appConfigRepository.applyBackupPreferences(
+                selectedThemePaletteId = resolvedSelectedPaletteId,
+                languageTag = prefs.languageTag,
+                roundFinalCourseAverage = prefs.roundFinalCourseAverage,
+                soundEffectsEnabled = prefs.soundEffectsEnabled,
+                defaultTypeGradeId = resolvedDefaultTypeGradeId,
+            )
 
             syncMetadataStore.setPreferencesUpdatedAt(prefs.updatedAtEpochMillis)
             syncMetadataStore.replaceTombstones(history.tombstones)
@@ -455,24 +464,6 @@ class BackupRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
-
-    override suspend fun recordTombstone(
-        entityType: SyncEntityType,
-        entityId: Int,
-        deletedAtEpochMillis: Long,
-    ) {
-        syncMetadataStore.recordTombstone(entityType, entityId, deletedAtEpochMillis)
-        syncChangeLogDao.insertEvent(
-            SyncChangeLogEntity(
-                eventId = UUID.randomUUID().toString(),
-                entityType = entityType.name,
-                entitySyncId = "legacy:${entityType.name.lowercase()}:$entityId",
-                operation = SyncOperation.DELETE.name,
-                timestampEpochMillis = deletedAtEpochMillis,
-                sourceId = "device:${syncMetadataStore.getOrCreateDeviceId()}",
-            )
-        )
     }
 
     private suspend fun collectTombstones(

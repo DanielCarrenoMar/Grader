@@ -32,6 +32,7 @@ data class GradeEntity(
     @ColumnInfo(name = "created_at", defaultValue = "(strftime('%s','now')*1000)") val createdAt: Date = Date(),
     @ColumnInfo(name = "sync_id") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0L,
+    @ColumnInfo(name = "external_source") val externalSource: String? = null,
 ) {
     init {
         require(weightingPercentage > 0.0) { "Weighting percentage must be greater than 0" }

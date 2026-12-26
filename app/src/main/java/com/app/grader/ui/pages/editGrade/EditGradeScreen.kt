@@ -59,6 +59,7 @@ import com.app.grader.ui.common.localizeDomainError
 import com.app.grader.ui.componets.ButtonState
 import com.app.grader.ui.componets.DropdownSelectorComp
 import com.app.grader.ui.componets.EditScreenInputComp
+import com.app.grader.ui.componets.ExternalSourceBadgeComp
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
@@ -183,6 +184,17 @@ fun EditGradeScreen(
         ) {
             item {
                 Spacer(Modifier.height(10.dp))
+                val gradeExternalSource = uiState.externalSource
+                if (gradeId != -1 && !gradeExternalSource.isNullOrBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        horizontalAlignment = Alignment.Start,
+                    ) {
+                        ExternalSourceBadgeComp(externalSource = gradeExternalSource)
+                    }
+                }
                 EditScreenInputComp(
                     modifier = Modifier.testTag(TestTags.EDIT_GRADE_VALUE),
                     enabled = uiState.subGrades.isEmpty(),
@@ -226,7 +238,7 @@ fun EditGradeScreen(
                 items = uiState.subGrades,
                 key = { index, subgrade -> if (subgrade.id > 0) "sub_${subgrade.id}" else "new_$index" },
                 contentType = { _, _ -> "subgrade" },
-            ) { index, _ ->
+            ) { index, subgrade ->
                 val focusRequester = remember { FocusRequester() }
 
                 LaunchedEffect(Unit) {
@@ -235,12 +247,20 @@ fun EditGradeScreen(
                     }
                 }
 
-                EditScreenInputComp(
-                    modifier = Modifier
-                        .animateItem()
-                        .height(65.dp)
-                        .padding(start = 5.dp)
-                        .focusRequester(focusRequester),
+                Column(modifier = Modifier.animateItem().fillMaxWidth()) {
+                    val subExternalSource = subgrade.externalSource
+                    if (!subExternalSource.isNullOrBlank()) {
+                        ExternalSourceBadgeComp(
+                            externalSource = subExternalSource,
+                            compact = true,
+                            modifier = Modifier.padding(start = 5.dp, bottom = 2.dp),
+                        )
+                    }
+                    EditScreenInputComp(
+                        modifier = Modifier
+                            .height(65.dp)
+                            .padding(start = 5.dp)
+                            .focusRequester(focusRequester),
                     placeHolderText = stringResource(R.string.edit_grade_placeholder),
                     value = uiState.subGradeTexts.getOrNull(index).orEmpty(),
                     onValueChange = {
@@ -252,26 +272,27 @@ fun EditGradeScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     leadingIcon = AppIcons.StarHalf,
                     isError = uiState.fieldErrors.containsKey("subgrade:$index"),
-                    maxLength = 5,
-                    suffix = {
-                        IconButton(
-                            onClick = {
-                                if (index in viewModel.uiState.value.subGrades.indices) viewModel.removeSubGrade(
-                                    index
+                        maxLength = 5,
+                        suffix = {
+                            IconButton(
+                                onClick = {
+                                    if (index in viewModel.uiState.value.subGrades.indices) viewModel.removeSubGrade(
+                                        index
+                                    )
+                                },
+                                enabled = !isSubmitting,
+                                modifier = Modifier.size(IconLarge)
+                            ) {
+                                Icon(
+                                    imageVector = AppIcons.Delete,
+                                    contentDescription = "Delete",
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                 )
-                            },
-                            enabled = !isSubmitting,
-                            modifier = Modifier.size(IconLarge)
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Delete,
-                                contentDescription = "Delete",
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    },
-                    maxLines = 1
-                )
+                            }
+                        },
+                        maxLines = 1
+                    )
+                }
             }
 
             item {

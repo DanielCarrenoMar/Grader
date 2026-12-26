@@ -11,7 +11,8 @@ class GradeDetailModel(
     percentage: Percentage,
     id: Int = -1,
     subgrades: List<SubGradeModel> = emptyList(),
-    typeGradeModel: TypeGradeModel
+    typeGradeModel: TypeGradeModel,
+    externalSource: String? = null,
 ): GradeModel(
     courseId,
     title,
@@ -20,6 +21,7 @@ class GradeDetailModel(
     typeGradeModel,
     percentage,
     id,
+    externalSource = externalSource,
 ) {
     private val validationSubgrades = subgrades
     val subgrades = if (isDirectPercentage) emptyList() else subgrades.map { it.actTypeGrade(typeGradeModel) }
@@ -43,6 +45,7 @@ class GradeDetailModel(
             typeGrade: TypeGradeModel,
             id: Int = -1,
             subgrades: List<SubGradeModel> = emptyList(),
+            externalSource: String? = null,
         ): Result<GradeDetailModel> {
             val errors = mutableListOf<GradeFieldError>()
             val maxForGrade = if (typeGrade.isDirectPercentage) {
@@ -73,6 +76,7 @@ class GradeDetailModel(
                 weight = percentage,
                 typeGradeModel = typeGrade,
                 id = id,
+                externalSource = externalSource,
             ).fold(
                 onSuccess = { gradeModel ->
                     try {
@@ -86,6 +90,7 @@ class GradeDetailModel(
                                 id = gradeModel.id,
                                 subgrades = subgrades,
                                 typeGradeModel = typeGrade,
+                                externalSource = gradeModel.externalSource,
                             ),
                         )
                     } catch (e: GradeDetailValidationException) {

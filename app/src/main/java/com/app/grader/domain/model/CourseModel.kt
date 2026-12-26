@@ -15,6 +15,7 @@ data class CourseModel(
     val average: GradeValue = GradeValue(),
     val totalPercentage: Percentage = Percentage(),
     val id: Int = -1,
+    val externalSource: String? = null,
 ){
     companion object {
         val DEFAULT = CourseModel(
@@ -30,6 +31,7 @@ fun CourseModel.toCourseEntity():CourseEntity{
         uc = this.uc,
         semesterId = this.semesterId,
         typeGradeId = this.typeGradeId,
+        externalSource = this.externalSource,
     )
 }
 fun CalculatedCourse.toCourseModel(typeGradeModel: TypeGradeModel): CourseModel {
@@ -41,6 +43,7 @@ fun CalculatedCourse.toCourseModel(typeGradeModel: TypeGradeModel): CourseModel 
         typeGradeId = this.typeGradeId,
         typeGradeModel = typeGradeModel,
         average = GradeValue.createFromGradePercentage(this.average, typeGradeModel.minToPass, typeGradeModel.max),
-        totalPercentage = Percentage(this.totalWeightingPercentage ?: 0.0)
+        totalPercentage = Percentage(this.totalWeightingPercentage ?: 0.0),
+        externalSource = this.externalSource,
     )
 }

@@ -82,6 +82,7 @@ data class BackupSemester(
     val syncId: String = "",
     val title: String,
     val updatedAtEpochMillis: Long = 0L,
+    val externalSource: String? = null,
 )
 
 @Serializable
@@ -95,6 +96,7 @@ data class BackupCourse(
     val title: String,
     val uc: Int,
     val updatedAtEpochMillis: Long = 0L,
+    val externalSource: String? = null,
 )
 
 @Serializable
@@ -109,6 +111,7 @@ data class BackupGrade(
     val weightingPercentage: Double,
     val createdAtEpochMillis: Long = 0L,
     val updatedAtEpochMillis: Long = 0L,
+    val externalSource: String? = null,
 )
 
 @Serializable
@@ -120,12 +123,12 @@ data class BackupSubGrade(
     val title: String,
     val gradePercentage: Double? = null,
     val updatedAtEpochMillis: Long = 0L,
+    val externalSource: String? = null,
 )
 
 @Serializable
 data class BackupTombstone(
     val entityType: SyncEntityType,
-    val entityId: Int = 0,
     val entitySyncId: String = "",
     val deletedAtEpochMillis: Long,
 )

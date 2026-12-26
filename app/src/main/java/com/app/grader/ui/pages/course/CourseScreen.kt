@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +68,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.app.grader.R
 import com.app.grader.domain.types.GradeValue
 import com.app.grader.ui.componets.DeleteConfirmationComp
+import com.app.grader.ui.componets.DrivePullToRefreshBox
 import com.app.grader.ui.componets.FloatingMenuComp
 import com.app.grader.ui.componets.FloatingMenuCompItem
 import com.app.grader.ui.componets.GradeBottomSheet
@@ -188,13 +191,25 @@ fun CourseScreen(
                 MenuAction(stringResource(R.string.action_delete)) { showDeleteSelfConfirmation = true },
             )
         ) { innerPadding ->
+        DrivePullToRefreshBox(
+            enabled = !viewModel.isEditingGrade.value,
+            onRefresh = {
+                viewModel.reloadCourse(
+                    courseId = courseId,
+                    onCourseNotFound = handleNavigateBack,
+                )
+            },
+            snackbarHostState = snackbarHostState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding(),
+        ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag(TestTags.COURSE_SCREEN)
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
                 .let { baseModifier ->
                     if (viewModel.isEditingGrade.value) {
                         baseModifier.clickable(
@@ -342,6 +357,7 @@ fun CourseScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
                                     .padding(16.dp)
                             ) {
                                 Image(
@@ -403,6 +419,7 @@ fun CourseScreen(
                     deleteOnClick = { showDeleteGradeConfirmation = true; showBottomSheet = false }
                 )
             }
+        }
         }
         val fullPercentageMsg = stringResource(R.string.course_grades_full_percentage)
         if (!viewModel.isEditingGrade.value) {
