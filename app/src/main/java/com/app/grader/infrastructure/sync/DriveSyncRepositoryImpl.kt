@@ -53,11 +53,13 @@ class DriveSyncRepositoryImpl @Inject constructor(
     override fun getStatus(): DriveSyncStatus {
         val email = syncMetadataStore.getDriveAccountEmail()
         val isConnected = authProvider.isConfigured && (syncMetadataStore.isDriveConnected() || !email.isNullOrBlank())
+        val isSyncEnabled = syncMetadataStore.isDriveSyncEnabled()
         return DriveSyncStatus(
             isAuthConfigured = authProvider.isConfigured,
             isConnected = isConnected,
             accountEmail = email,
-            isSyncEnabled = syncMetadataStore.isDriveSyncEnabled(),
+            isSyncEnabled = isSyncEnabled,
+            isAutoSyncEnabled = isSyncEnabled && syncMetadataStore.isDriveAutoSyncEnabled(),
             lastSyncEpochMillis = syncMetadataStore.getLastSyncEpochMillis(),
             lastError = syncMetadataStore.getLastSyncError(),
         )
@@ -65,6 +67,16 @@ class DriveSyncRepositoryImpl @Inject constructor(
 
     override fun setSyncEnabled(enabled: Boolean) {
         syncMetadataStore.setDriveSyncEnabled(enabled)
+        if (!enabled) {
+            syncMetadataStore.setDriveAutoSyncEnabled(false)
+        }
+    }
+
+    override fun setAutoSyncEnabled(enabled: Boolean) {
+        if (enabled && !syncMetadataStore.isDriveSyncEnabled()) {
+            syncMetadataStore.setDriveSyncEnabled(true)
+        }
+        syncMetadataStore.setDriveAutoSyncEnabled(enabled)
     }
 
     override suspend fun syncNow(appVersion: String): DriveSyncResult = syncMutex.withLock {
@@ -424,6 +436,7 @@ class DriveSyncRepositoryImpl @Inject constructor(
     override suspend fun disconnect() {
         authProvider.signOut()
         syncMetadataStore.setDriveSyncEnabled(false)
+        syncMetadataStore.setDriveAutoSyncEnabled(false)
         syncMetadataStore.setDriveAccountEmail(null)
         syncMetadataStore.setLastSyncError(null)
         syncMetadataStore.setShardRemoteMd5s(emptyMap())

@@ -13,6 +13,7 @@ import com.app.grader.domain.repository.BackupRepository
 import com.app.grader.domain.repository.DriveBackupFile
 import com.app.grader.domain.repository.DriveSyncRepository
 import com.app.grader.domain.repository.DriveSyncResult
+import com.app.grader.domain.repository.DriveSyncStatus
 import com.app.grader.infrastructure.sync.DriveSyncScheduler
 import com.app.grader.infrastructure.sync.GoogleDriveAuthProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,6 +73,9 @@ class BackupAndSyncViewModel @Inject constructor(
                     }
                 } else {
                     refreshDriveStatus()
+                    if (isAutoSyncReady(driveStatus.value)) {
+                        driveSyncScheduler.enqueueImmediateSync()
+                    }
                     onConnected()
                 }
             } catch (e: Exception) {
@@ -88,6 +92,9 @@ class BackupAndSyncViewModel @Inject constructor(
         googleDriveAuthProvider.handleAuthorizationActivityResult(data).fold(
             onSuccess = {
                 refreshDriveStatus()
+                if (isAutoSyncReady(driveStatus.value)) {
+                    driveSyncScheduler.enqueueImmediateSync()
+                }
                 onConnected()
             },
             onFailure = { error ->
@@ -150,7 +157,9 @@ class BackupAndSyncViewModel @Inject constructor(
                 }
                 backupRepository.importFromJson(rawJson).fold(
                     onSuccess = { summary ->
-                        if (driveStatus.value.isConnected && driveStatus.value.isSyncEnabled && driveStatus.value.isAuthConfigured) {
+                        val currentStatus = driveSyncRepository.getStatus()
+                        driveStatus.value = currentStatus
+                        if (isAutoSyncReady(currentStatus)) {
                             driveSyncScheduler.enqueueImmediateSync()
                         }
                         onSuccess(summary)
@@ -167,15 +176,27 @@ class BackupAndSyncViewModel @Inject constructor(
         }
     }
 
-    fun setDriveAutoSyncEnabled(enabled: Boolean) {
+    fun setDriveSyncEnabled(enabled: Boolean) {
         driveSyncRepository.setSyncEnabled(enabled)
-        if (enabled && driveSyncRepository.getStatus().isAuthConfigured) {
-            driveSyncScheduler.enqueueImmediateSync()
-        } else {
+        if (!enabled) {
             driveSyncScheduler.cancelAll()
         }
         refreshDriveStatus()
     }
+
+    fun setDriveAutoSyncEnabled(enabled: Boolean) {
+        driveSyncRepository.setAutoSyncEnabled(enabled)
+        val updatedStatus = driveSyncRepository.getStatus()
+        if (enabled && isAutoSyncReady(updatedStatus)) {
+            driveSyncScheduler.enqueueImmediateSync()
+        } else if (!enabled) {
+            driveSyncScheduler.cancelAll()
+        }
+        driveStatus.value = updatedStatus
+    }
+
+    private fun isAutoSyncReady(status: DriveSyncStatus): Boolean =
+        status.isAuthConfigured && status.isConnected && status.isSyncEnabled && status.isAutoSyncEnabled
 
     fun syncDriveNow(
         appVersion: String,
@@ -225,7 +246,9 @@ class BackupAndSyncViewModel @Inject constructor(
         viewModelScope.launch {
             driveSyncRepository.restoreWeeklyBackup(fileId).fold(
                 onSuccess = { summary ->
-                    if (driveStatus.value.isConnected && driveStatus.value.isSyncEnabled && driveStatus.value.isAuthConfigured) {
+                    val currentStatus = driveSyncRepository.getStatus()
+                    driveStatus.value = currentStatus
+                    if (isAutoSyncReady(currentStatus)) {
                         driveSyncScheduler.scheduleDebouncedSync()
                     }
                     onSuccess(summary)

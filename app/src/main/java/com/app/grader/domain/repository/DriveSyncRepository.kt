@@ -15,6 +15,7 @@ data class DriveSyncStatus(
     val isConnected: Boolean,
     val accountEmail: String?,
     val isSyncEnabled: Boolean,
+    val isAutoSyncEnabled: Boolean = false,
     val lastSyncEpochMillis: Long,
     val lastError: String?,
 )
@@ -36,6 +37,7 @@ interface DriveAuthProvider {
 interface DriveSyncRepository {
     fun getStatus(): DriveSyncStatus
     fun setSyncEnabled(enabled: Boolean)
+    fun setAutoSyncEnabled(enabled: Boolean)
     suspend fun syncNow(appVersion: String): DriveSyncResult
     suspend fun listWeeklyBackups(): Result<List<DriveBackupFile>>
     suspend fun restoreWeeklyBackup(fileId: String): Result<BackupImportSummary>

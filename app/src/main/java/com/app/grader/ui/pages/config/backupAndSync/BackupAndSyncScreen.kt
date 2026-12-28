@@ -9,7 +9,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,14 +20,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,9 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,10 +58,9 @@ import com.app.grader.core.locale.AppLocaleManager
 import com.app.grader.domain.model.backup.AppBackupData
 import com.app.grader.ui.componets.HeaderBack
 import com.app.grader.ui.componets.SwipeBackContainer
-import com.app.grader.ui.componets.card.IconCardButton
-import com.app.grader.ui.componets.card.SwitchCardComp
 import com.app.grader.ui.testing.TestTags
 import com.app.grader.ui.theme.AppIcons
+import com.app.grader.ui.theme.IconLarge
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.launch
 
@@ -314,34 +322,13 @@ fun BackupAndSyncScreen(
                     .verticalScroll(rememberScrollState()),
             ) {
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.config_data_section_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-                IconCardButton(
-                    onClick = { exportLauncher.launch(viewModel.defaultExportFileName()) },
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    iconColor = MaterialTheme.colorScheme.primary,
-                    icon = AppIcons.Upload,
-                    text = stringResource(R.string.config_export_json),
-                )
-                IconCardButton(
-                    onClick = {
-                        importLauncher.launch(arrayOf(AppBackupData.MIME_TYPE_JSON, "text/plain"))
-                    },
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    iconColor = MaterialTheme.colorScheme.primary,
-                    icon = AppIcons.Download,
-                    text = stringResource(R.string.config_import_json),
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 val driveStatus = viewModel.driveStatus.value
+
                 Text(
                     text = stringResource(R.string.config_drive_section_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(bottom = 2.dp),
                 )
                 val driveStatusText = when {
@@ -368,9 +355,25 @@ fun BackupAndSyncScreen(
                     text = driveStatusText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
-                IconCardButton(
+                BackupActionRow(
+                    icon = AppIcons.CloudSync,
+                    text = if (driveStatus.isConnected) {
+                        stringResource(R.string.config_drive_disconnect)
+                    } else {
+                        stringResource(R.string.config_drive_connect)
+                    },
+                    contentColor = if (driveStatus.isConnected) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    iconColor = if (driveStatus.isConnected) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                     onClick = {
                         if (driveStatus.isConnected) {
                             viewModel.disconnectGoogleDrive(
@@ -397,72 +400,172 @@ fun BackupAndSyncScreen(
                             }
                         }
                     },
-                    contentColor = if (driveStatus.isConnected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    iconColor = if (driveStatus.isConnected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    icon = AppIcons.CloudSync,
-                    text = if (driveStatus.isConnected) {
-                        stringResource(R.string.config_drive_disconnect)
-                    } else {
-                        stringResource(R.string.config_drive_connect)
-                    },
                 )
-                SwitchCardComp(
+                BackupSwitchRow(
+                    text = stringResource(R.string.config_drive_enable_sync),
                     checked = driveStatus.isSyncEnabled,
                     onCheckedChange = { enabled ->
-                        viewModel.setDriveAutoSyncEnabled(enabled)
+                        viewModel.setDriveSyncEnabled(enabled)
                         if (enabled && !driveStatus.isAuthConfigured) {
                             Toast.makeText(context, driveNotConfiguredMsg, Toast.LENGTH_LONG).show()
                         }
                     },
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    iconColor = MaterialTheme.colorScheme.onSurface,
-                    icon = AppIcons.CloudSync,
-                    text = stringResource(R.string.config_drive_auto_sync),
                 )
-                IconCardButton(
-                    onClick = {
-                        viewModel.syncDriveNow(
-                            appVersion = versionName,
-                            onSuccess = { backupCreated ->
-                                Toast.makeText(
-                                    context,
-                                    if (backupCreated) driveSyncBackupCreatedMsg else driveSyncSuccessMsg,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            },
-                            onNotReady = { reason ->
-                                Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
-                            },
-                            onError = { message ->
-                                Toast.makeText(context, driveSyncErrorTemplate.format(message), Toast.LENGTH_LONG).show()
+                AnimatedVisibility(visible = driveStatus.isSyncEnabled) {
+                    Column {
+                        BackupSwitchRow(
+                            text = stringResource(R.string.config_drive_auto_sync),
+                            checked = driveStatus.isAutoSyncEnabled,
+                            onCheckedChange = { enabled ->
+                                viewModel.setDriveAutoSyncEnabled(enabled)
+                                if (enabled && !driveStatus.isAuthConfigured) {
+                                    Toast.makeText(context, driveNotConfiguredMsg, Toast.LENGTH_LONG).show()
+                                }
                             },
                         )
-                    },
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    iconColor = MaterialTheme.colorScheme.primary,
-                    icon = AppIcons.CloudSync,
-                    text = if (viewModel.isSyncing.value) {
-                        stringResource(R.string.config_drive_syncing)
-                    } else {
-                        stringResource(R.string.config_drive_sync_now)
-                    },
-                )
-                IconCardButton(
-                    onClick = {
-                        viewModel.loadWeeklyBackups(
-                            onError = { message ->
-                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                            }
+                        BackupActionRow(
+                            icon = AppIcons.CloudSync,
+                            text = if (viewModel.isSyncing.value) {
+                                stringResource(R.string.config_drive_syncing)
+                            } else {
+                                stringResource(R.string.config_drive_sync_now)
+                            },
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            iconColor = MaterialTheme.colorScheme.primary,
+                            onClick = {
+                                viewModel.syncDriveNow(
+                                    appVersion = versionName,
+                                    onSuccess = { backupCreated ->
+                                        Toast.makeText(
+                                            context,
+                                            if (backupCreated) driveSyncBackupCreatedMsg else driveSyncSuccessMsg,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    },
+                                    onNotReady = { reason ->
+                                        Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+                                    },
+                                    onError = { message ->
+                                        Toast.makeText(context, driveSyncErrorTemplate.format(message), Toast.LENGTH_LONG).show()
+                                    },
+                                )
+                            },
                         )
-                        showWeeklyBackupsDialog.value = true
-                    },
+                        BackupActionRow(
+                            icon = AppIcons.History,
+                            text = stringResource(R.string.config_drive_weekly_backups),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            iconColor = MaterialTheme.colorScheme.primary,
+                            onClick = {
+                                viewModel.loadWeeklyBackups(
+                                    onError = { message ->
+                                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                    }
+                                )
+                                showWeeklyBackupsDialog.value = true
+                            },
+                        )
+                    }
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+                Text(
+                    text = stringResource(R.string.config_data_section_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                BackupActionRow(
+                    icon = AppIcons.Upload,
+                    text = stringResource(R.string.config_export_json),
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     iconColor = MaterialTheme.colorScheme.primary,
-                    icon = AppIcons.History,
-                    text = stringResource(R.string.config_drive_weekly_backups),
+                    onClick = { exportLauncher.launch(viewModel.defaultExportFileName()) },
+                )
+                BackupActionRow(
+                    icon = AppIcons.Download,
+                    text = stringResource(R.string.config_import_json),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    iconColor = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        importLauncher.launch(arrayOf(AppBackupData.MIME_TYPE_JSON, "text/plain"))
+                    },
                 )
                 Spacer(modifier = Modifier.height(20.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun BackupActionRow(
+    icon: ImageVector,
+    text: String,
+    contentColor: Color,
+    iconColor: Color = contentColor,
+    trailingText: String? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = text,
+            tint = iconColor,
+            modifier = Modifier.size(IconLarge),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier
+                .padding(start = 16.dp)
+                .weight(1f),
+        )
+        if (!trailingText.isNullOrBlank()) {
+            Text(
+                text = trailingText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BackupSwitchRow(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Switch) { onCheckedChange(!checked) }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 16.dp),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
     }
 }

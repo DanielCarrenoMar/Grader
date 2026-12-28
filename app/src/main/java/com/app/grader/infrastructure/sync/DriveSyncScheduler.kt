@@ -90,7 +90,7 @@ class DriveSyncScheduler @Inject constructor(
                 if (!hasInternetConnection()) return@launch
                 val repository = driveSyncRepositoryProvider.get()
                 val status = repository.getStatus()
-                if (!status.isAuthConfigured || !status.isConnected || !status.isSyncEnabled) {
+                if (!status.isAuthConfigured || !status.isConnected || !status.isSyncEnabled || !status.isAutoSyncEnabled) {
                     return@launch
                 }
                 val appVersion = runCatching {

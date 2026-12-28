@@ -66,7 +66,10 @@ class DefaultSyncChangeRecorder @Inject constructor(
     }
 
     override fun notifyLocalDataChanged() {
-        if (syncMetadataStore.isDriveConnected() && syncMetadataStore.isDriveSyncEnabled()) {
+        if (syncMetadataStore.isDriveConnected() &&
+            syncMetadataStore.isDriveSyncEnabled() &&
+            syncMetadataStore.isDriveAutoSyncEnabled()
+        ) {
             driveSyncScheduler.scheduleDebouncedSync()
         }
     }

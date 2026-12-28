@@ -47,7 +47,7 @@ class DrivePullToRefreshViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val status = driveSyncRepository.getStatus()
-                val isDriveSynced = if (status.isAuthConfigured && status.isConnected) {
+                val isDriveSynced = if (status.isAuthConfigured && status.isConnected && status.isSyncEnabled) {
                     when (val result = driveSyncRepository.syncNow(appVersion)) {
                         is DriveSyncResult.Error -> {
                             onSyncError(result.message)

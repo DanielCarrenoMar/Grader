@@ -28,7 +28,7 @@ class DriveSyncWorker(
         )
         val repository = entryPoint.driveSyncRepository()
         val status = repository.getStatus()
-        if (!status.isAuthConfigured || !status.isConnected || !status.isSyncEnabled) {
+        if (!status.isAuthConfigured || !status.isConnected || !status.isSyncEnabled || !status.isAutoSyncEnabled) {
             return Result.success()
         }
         val appVersion = runCatching {

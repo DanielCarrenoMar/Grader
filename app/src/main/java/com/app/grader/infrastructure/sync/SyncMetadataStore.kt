@@ -53,10 +53,27 @@ class SyncMetadataStore @Inject constructor(
         }
     }
 
+    private fun ensureAutoSyncKeyInitialized() {
+        if (!prefs.contains(KEY_DRIVE_AUTO_SYNC_ENABLED)) {
+            val legacyValue = prefs.getBoolean(KEY_DRIVE_SYNC_ENABLED, false)
+            prefs.edit { putBoolean(KEY_DRIVE_AUTO_SYNC_ENABLED, legacyValue) }
+        }
+    }
+
     fun isDriveSyncEnabled(): Boolean = prefs.getBoolean(KEY_DRIVE_SYNC_ENABLED, false)
 
     fun setDriveSyncEnabled(enabled: Boolean) {
+        ensureAutoSyncKeyInitialized()
         prefs.edit { putBoolean(KEY_DRIVE_SYNC_ENABLED, enabled) }
+    }
+
+    fun isDriveAutoSyncEnabled(): Boolean {
+        ensureAutoSyncKeyInitialized()
+        return prefs.getBoolean(KEY_DRIVE_AUTO_SYNC_ENABLED, false)
+    }
+
+    fun setDriveAutoSyncEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_DRIVE_AUTO_SYNC_ENABLED, enabled) }
     }
 
     fun isDriveConnected(): Boolean = prefs.getBoolean(KEY_DRIVE_CONNECTED, false)
@@ -150,6 +167,7 @@ class SyncMetadataStore @Inject constructor(
         private const val KEY_PREFS_UPDATED_AT = "prefs_updated_at"
         private const val KEY_TOMBSTONES = "tombstones"
         private const val KEY_DRIVE_SYNC_ENABLED = "drive_sync_enabled"
+        private const val KEY_DRIVE_AUTO_SYNC_ENABLED = "drive_auto_sync_enabled"
         private const val KEY_DRIVE_CONNECTED = "drive_connected"
         private const val KEY_DRIVE_ACCOUNT_EMAIL = "drive_account_email"
         private const val KEY_LAST_SYNC_EPOCH_MILLIS = "last_sync_epoch_millis"

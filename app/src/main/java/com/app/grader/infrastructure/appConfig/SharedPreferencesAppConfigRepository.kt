@@ -50,7 +50,10 @@ class SharedPreferencesAppConfigRepository @Inject constructor(
 
     private fun markPreferencesChanged() {
         syncMetadataStore?.setPreferencesUpdatedAt(System.currentTimeMillis())
-        if (syncMetadataStore?.isDriveConnected() == true && syncMetadataStore.isDriveSyncEnabled()) {
+        if (syncMetadataStore?.isDriveConnected() == true &&
+            syncMetadataStore.isDriveSyncEnabled() &&
+            syncMetadataStore.isDriveAutoSyncEnabled()
+        ) {
             driveSyncScheduler?.scheduleDebouncedSync()
         }
     }

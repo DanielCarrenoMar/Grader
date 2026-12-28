@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         val status = driveSyncRepository.getStatus()
-        if (status.isAuthConfigured && status.isSyncEnabled) {
+        if (status.isAuthConfigured && status.isConnected && status.isSyncEnabled && status.isAutoSyncEnabled) {
             driveSyncScheduler.enqueueImmediateSync()
         }
     }

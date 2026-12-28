@@ -30,6 +30,7 @@ class DrivePullToRefreshViewModelTest {
         var syncCalls = 0
         override fun getStatus(): DriveSyncStatus = currentStatus
         override fun setSyncEnabled(enabled: Boolean) = Unit
+        override fun setAutoSyncEnabled(enabled: Boolean) = Unit
         override suspend fun syncNow(appVersion: String): DriveSyncResult {
             syncCalls++
             return syncResult
@@ -159,6 +160,67 @@ class DrivePullToRefreshViewModelTest {
         runCurrent()
 
         assertEquals("boom", errorMessage)
+        assertFalse(viewModel.isRefreshing.value)
+    }
+
+    @Test
+    fun refresh_whenDriveConnectedButSyncDisabled_doesNotSyncAndHoldsIndicator() = runTest {
+        val repo = FakeDriveSyncRepository(
+            currentStatus = DriveSyncStatus(
+                isAuthConfigured = true,
+                isConnected = true,
+                accountEmail = "user@example.com",
+                isSyncEnabled = false,
+                isAutoSyncEnabled = false,
+                lastSyncEpochMillis = 123L,
+                lastError = null,
+            ),
+        )
+        val viewModel = DrivePullToRefreshViewModel(repo)
+        var reloaded = false
+
+        viewModel.refresh(
+            appVersion = "1.0",
+            onReloadLocal = { reloaded = true },
+            onSyncError = {},
+        )
+        runCurrent()
+
+        assertTrue(reloaded)
+        assertEquals(0, repo.syncCalls)
+        assertTrue(viewModel.isRefreshing.value)
+
+        advanceTimeBy(1_000L)
+        runCurrent()
+        assertFalse(viewModel.isRefreshing.value)
+    }
+
+    @Test
+    fun refresh_whenDriveSyncEnabledButAutoSyncDisabled_stillSyncsManually() = runTest {
+        val repo = FakeDriveSyncRepository(
+            currentStatus = DriveSyncStatus(
+                isAuthConfigured = true,
+                isConnected = true,
+                accountEmail = "user@example.com",
+                isSyncEnabled = true,
+                isAutoSyncEnabled = false,
+                lastSyncEpochMillis = 123L,
+                lastError = null,
+            ),
+            syncResult = DriveSyncResult.Success(syncedAtEpochMillis = 456L, backupCreated = false),
+        )
+        val viewModel = DrivePullToRefreshViewModel(repo)
+        var reloaded = false
+
+        viewModel.refresh(
+            appVersion = "1.0",
+            onReloadLocal = { reloaded = true },
+            onSyncError = {},
+        )
+        runCurrent()
+
+        assertTrue(reloaded)
+        assertEquals(1, repo.syncCalls)
         assertFalse(viewModel.isRefreshing.value)
     }
 }
