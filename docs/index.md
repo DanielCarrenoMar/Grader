@@ -4,6 +4,7 @@ Grader maneja tus calificaciones de manera sencilla y práctica; olvídate de us
 Calcula tu promedio ponderado, conoce cuántos puntos te faltan para aprobar y proyecta notas a futuro rápidamente.
 
 - [Ver en Google Play](https://play.google.com/store/apps/details?id=com.app.grader)
+- [Política de privacidad](https://github.com/DanielCarrenoMar/Grader/blob/main/politica-privacidad.md)
 
 ## ¿Por qué Grader?
 
