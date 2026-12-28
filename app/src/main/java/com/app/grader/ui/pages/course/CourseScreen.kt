@@ -372,7 +372,9 @@ fun CourseScreen(
                                 )
                             }
                         } else {
-                            LazyColumn {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
                                 items(
                                     items = viewModel.grades.value,
                                     key = { it.id },
